@@ -19,7 +19,6 @@ export {
   getBookSummaries,
   getContiguousChapterNumbers,
   getHighlights,
-  getReaderBootstrap,
   getReaderSnapshot,
   getVerses,
   isBibleSeeded,

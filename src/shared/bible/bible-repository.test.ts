@@ -3,9 +3,9 @@ import { beforeEach, describe, expect, it } from "vite-plus/test";
 
 import {
   clearBibleSeed,
+  getBookSummaries,
   getChapterNumbers,
   getHighlights,
-  getReaderBootstrap,
   getReaderSnapshot,
   getVerses,
   isBibleSeeded,
@@ -114,37 +114,21 @@ describe("bible repository", () => {
     });
   });
 
-  describe(getReaderBootstrap, () => {
-    it("returns every book and the requested place", async () => {
+  describe(getBookSummaries, () => {
+    it("lists every seeded book with its chapter count", async () => {
       await markBibleSeeded([
         [1, 2],
         [2, 1],
       ]);
-      await putVerses(versesFor(2, 1, ["c"]));
 
-      const { books, snapshot } = await getReaderBootstrap(2, 1);
-
-      expect(books).toStrictEqual([
+      await expect(getBookSummaries()).resolves.toStrictEqual([
         { chapterCount: 2, id: 1 },
         { chapterCount: 1, id: 2 },
       ]);
-      expect(snapshot?.book).toBe(2);
-      expect(snapshot?.verses.map((v) => v.text)).toStrictEqual(["c"]);
     });
 
-    it("falls back to the first book, and has nothing to show without a seed", async () => {
-      await markBibleSeeded([[1, 1]]);
-
-      await expect(getReaderBootstrap(66, 1)).resolves.toMatchObject({
-        snapshot: { book: 1 },
-      });
-
-      await clearBibleSeed();
-
-      await expect(getReaderBootstrap(1, 1)).resolves.toStrictEqual({
-        books: [],
-        snapshot: null,
-      });
+    it("returns nothing without a seed", async () => {
+      await expect(getBookSummaries()).resolves.toStrictEqual([]);
     });
   });
 

@@ -140,38 +140,6 @@ export const getReaderSnapshot = async (
 };
 
 /**
- * Loads the book list plus the snapshot for the boot chapter.
- *
- * @param book - The requested book number.
- * @param chapter - The requested chapter number.
- * @returns The books and the boot snapshot.
- */
-export const getReaderBootstrap = async (book: number, chapter: number) => {
-  const counts = await readChapterCounts();
-  const books = counts.map(([id, chapterCount]) => ({ chapterCount, id }));
-
-  const selectedBook = books.some((candidate) => candidate.id === book)
-    ? book
-    : books[0]?.id;
-
-  const selectedChapterCount =
-    books.find((candidate) => candidate.id === selectedBook)?.chapterCount ?? 0;
-
-  const chapters = getContiguousChapterNumbers(selectedChapterCount);
-
-  return {
-    books,
-    snapshot:
-      selectedBook === undefined
-        ? null
-        : {
-            book: selectedBook,
-            ...(await readChapterSnapshot(selectedBook, chapters, chapter)),
-          },
-  };
-};
-
-/**
  * Stores parsed verses in bulk.
  *
  * @param verses - The verses to store.
