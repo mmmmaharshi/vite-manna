@@ -144,5 +144,33 @@ describe("reader store", () => {
         pendingBook: null,
       });
     });
+
+    it("closes the book select when nothing is pending", () => {
+      useReaderStore.getState().openBookSelect();
+
+      expect(useReaderStore.getState().isBookSelectOpen).toBeTruthy();
+
+      useReaderStore.getState().closeBookSelect();
+
+      expect(useReaderStore.getState().isBookSelectOpen).toBeFalsy();
+    });
+  });
+
+  describe("reset", () => {
+    it("restores the stored location and clears transient state", () => {
+      useReaderStore.getState().toggleVerseSelection(7);
+      useReaderStore.getState().setPermalinkVerse(16);
+
+      useReaderStore.getState().reset();
+
+      expect(useReaderStore.getState()).toMatchObject({
+        book: 1,
+        chapter: 1,
+        isBookSelectOpen: false,
+        pendingBook: null,
+        permalinkVerse: null,
+        selectedVerseIds: [],
+      });
+    });
   });
 });

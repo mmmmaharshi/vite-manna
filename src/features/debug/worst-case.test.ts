@@ -74,4 +74,29 @@ describe("worst-case highlight seeding", () => {
     expect(useHighlightStore.getState().highlights).toHaveLength(0);
     await expect(db.highlights.count()).resolves.toBe(0);
   });
+
+  it("leaves real user highlights alone when cleaning up", async () => {
+    const real = {
+      book: 1,
+      chapter: 1,
+      color: "yellow",
+      createdAt: 1,
+      text: "real",
+      updatedAt: 1,
+      verse: 1,
+      verseId: 999,
+    };
+
+    await db.verses.bulkPut(verses);
+    await db.highlights.put({ ...real, color: "yellow" });
+    useHighlightStore.getState().upsertLocal(real);
+
+    await seedWorstCaseHighlights();
+    await clearWorstCaseHighlights();
+
+    expect(
+      useHighlightStore.getState().highlights.map((h) => h.verseId)
+    ).toStrictEqual([999]);
+    await expect(db.highlights.count()).resolves.toBe(1);
+  });
 });
