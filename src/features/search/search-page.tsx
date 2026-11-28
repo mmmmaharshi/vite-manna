@@ -105,7 +105,7 @@ const SearchPage = ({ onNavigateToReader }: SearchPageProps) => {
 
   return (
     <Page>
-      <PageHeader title="Search" />
+      <PageHeader title="Search" className="py-3" />
 
       <ScrollShadow hideScrollBar className="flex-1">
         <PageSection className="pt-2">
@@ -135,6 +135,7 @@ const SearchPage = ({ onNavigateToReader }: SearchPageProps) => {
             <PageMessage
               title="Search Bible"
               hint="Search verses by keyword"
+              className="items-center gap-2"
               icon={
                 <Magnifier
                   aria-hidden="true"
@@ -149,6 +150,7 @@ const SearchPage = ({ onNavigateToReader }: SearchPageProps) => {
               title={SEARCH_ERROR_MESSAGE}
               tone="danger"
               announce="alert"
+              className="items-center gap-2"
             />
           )}
 
@@ -156,6 +158,7 @@ const SearchPage = ({ onNavigateToReader }: SearchPageProps) => {
             <PageMessage
               title="No results"
               hint="Try a different search term"
+              className="items-center gap-2"
             />
           )}
 

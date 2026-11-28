@@ -1,15 +1,14 @@
 import { Spinner } from "@heroui/react";
 import { lazy, Suspense, useCallback, useState } from "react";
 import type { ReactNode } from "react";
-import { useSearchParams } from "react-router";
 
-import { WorstCaseBar } from "../features/debug/worst-case-bar";
 import { ReaderScreen } from "../features/reader";
 import { useReaderStore } from "../features/reader/store/reader-store";
 import InstallPrompt from "../features/update/install-prompt";
 import UpdatePrompt from "../features/update/update-prompt";
 import { cn } from "../shared/lib/cn";
 import { URL_PARAM_VERSE } from "../shared/lib/reference";
+import { useSearchParams } from "../shared/lib/search-params";
 import BottomNav from "./bottom-nav";
 import type { TabId } from "./bottom-nav";
 
@@ -82,7 +81,6 @@ const TabLayout = () => {
           <UpdatePrompt />
         </div>
       </div>
-      {import.meta.env.DEV ? <WorstCaseBar /> : null}
     </div>
   );
 };

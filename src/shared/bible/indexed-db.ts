@@ -1,0 +1,498 @@
+import type { BibleVerse, Highlight, MetaEntry } from "./db";
+
+const DB_NAME = "BibleDB";
+const DB_VERSION = 18;
+
+const VERSES_STORE = "verses";
+const META_STORE = "meta";
+const HIGHLIGHTS_STORE = "highlights";
+const LEGACY_V12_STORE = "highlightsV12";
+const LEGACY_HISTORY_STORE = "readingHistory";
+
+const TRIPLE_INDEX = "[book+chapter+verse]";
+const UPDATED_AT_INDEX = "updatedAt";
+const DEAD_VERSE_INDEXES = ["book", "[book+chapter]"];
+
+const READWRITE = "readwrite";
+const READONLY = "readonly";
+const ABORT_MESSAGE = "BibleDB write aborted";
+
+interface LegacyHighlightRow {
+  book: number;
+  chapter: number;
+  color: string;
+  createdAt: number;
+  text: string;
+  updatedAt: number;
+  verse: number;
+  verseId: number;
+}
+
+const isMigratableRow = (value: unknown): value is LegacyHighlightRow => {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+
+  if (!("verseId" in value) || !("updatedAt" in value)) {
+    return false;
+  }
+
+  return Number.isInteger(value.verseId) && Number.isInteger(value.updatedAt);
+};
+
+const dedupeHighlights = (rows: Array<unknown>) => {
+  const latest = new Map<number, LegacyHighlightRow>();
+
+  for (const row of rows) {
+    if (!isMigratableRow(row)) {
+      continue;
+    }
+
+    const prev = latest.get(row.verseId);
+
+    if (prev === undefined || row.updatedAt > prev.updatedAt) {
+      latest.set(row.verseId, row);
+    }
+  }
+
+  return [...latest.values()].map((row) => ({
+    book: row.book,
+    chapter: row.chapter,
+    color: row.color,
+    createdAt: row.createdAt,
+    text: row.text,
+    updatedAt: row.updatedAt,
+    verse: row.verse,
+    verseId: row.verseId,
+  }));
+};
+
+const createFinalHighlights = (db: IDBDatabase) => {
+  const store = db.createObjectStore(HIGHLIGHTS_STORE, { keyPath: "verseId" });
+
+  store.createIndex(UPDATED_AT_INDEX, UPDATED_AT_INDEX);
+};
+
+const ensureVerseStore = (db: IDBDatabase, tx: IDBTransaction) => {
+  const store = db.objectStoreNames.contains(VERSES_STORE)
+    ? tx.objectStore(VERSES_STORE)
+    : db.createObjectStore(VERSES_STORE, { keyPath: "id" });
+
+  for (const dead of DEAD_VERSE_INDEXES) {
+    if (store.indexNames.contains(dead)) {
+      store.deleteIndex(dead);
+    }
+  }
+
+  if (!store.indexNames.contains(TRIPLE_INDEX)) {
+    store.createIndex(TRIPLE_INDEX, ["book", "chapter", "verse"]);
+  }
+};
+
+const migrateHighlights = (db: IDBDatabase, tx: IDBTransaction) => {
+  if (
+    db.objectStoreNames.contains(HIGHLIGHTS_STORE) &&
+    tx.objectStore(HIGHLIGHTS_STORE).keyPath === "verseId"
+  ) {
+    const store = tx.objectStore(HIGHLIGHTS_STORE);
+
+    if (!store.indexNames.contains(UPDATED_AT_INDEX)) {
+      store.createIndex(UPDATED_AT_INDEX, UPDATED_AT_INDEX);
+    }
+
+    if (db.objectStoreNames.contains(LEGACY_V12_STORE)) {
+      db.deleteObjectStore(LEGACY_V12_STORE);
+    }
+
+    return;
+  }
+
+  const source = db.objectStoreNames.contains(HIGHLIGHTS_STORE)
+    ? HIGHLIGHTS_STORE
+    : LEGACY_V12_STORE;
+
+  if (!db.objectStoreNames.contains(source)) {
+    createFinalHighlights(db);
+
+    return;
+  }
+
+  const request = tx.objectStore(source).getAll();
+
+  request.addEventListener("success", () => {
+    const rows = dedupeHighlights(request.result);
+
+    if (db.objectStoreNames.contains(HIGHLIGHTS_STORE)) {
+      db.deleteObjectStore(HIGHLIGHTS_STORE);
+    }
+
+    if (db.objectStoreNames.contains(LEGACY_V12_STORE)) {
+      db.deleteObjectStore(LEGACY_V12_STORE);
+    }
+
+    createFinalHighlights(db);
+
+    const store = tx.objectStore(HIGHLIGHTS_STORE);
+
+    for (const row of rows) {
+      store.put(row);
+    }
+  });
+};
+
+const upgradeDatabase = (db: IDBDatabase, tx: IDBTransaction) => {
+  ensureVerseStore(db, tx);
+
+  if (!db.objectStoreNames.contains(META_STORE)) {
+    db.createObjectStore(META_STORE, { keyPath: "key" });
+  }
+
+  if (db.objectStoreNames.contains(LEGACY_HISTORY_STORE)) {
+    db.deleteObjectStore(LEGACY_HISTORY_STORE);
+  }
+
+  migrateHighlights(db, tx);
+};
+
+let connection: Promise<IDBDatabase> | null = null;
+
+const openDatabase = () => {
+  if (connection === null) {
+    const { promise, resolve, reject } = Promise.withResolvers<IDBDatabase>();
+    const request = indexedDB.open(DB_NAME, DB_VERSION);
+
+    request.addEventListener("upgradeneeded", () => {
+      const db = request.result;
+      const tx = request.transaction;
+
+      if (tx === null) {
+        throw new Error("BibleDB upgrade started without a transaction");
+      }
+
+      upgradeDatabase(db, tx);
+    });
+    request.addEventListener("success", () => {
+      resolve(request.result);
+    });
+    request.addEventListener("error", () => {
+      reject(request.error);
+    });
+    connection = promise;
+  }
+
+  return connection;
+};
+
+/**
+ * Closes the shared connection so tests can delete or rebuild the database.
+ *
+ * @returns Nothing.
+ */
+export const closeDatabase = () => {
+  const current = connection;
+
+  connection = null;
+
+  if (current !== null) {
+    void current.then((db) => db.close());
+  }
+};
+
+const commit = (tx: IDBTransaction) => {
+  const { promise, resolve, reject } = Promise.withResolvers<undefined>();
+
+  tx.addEventListener("complete", () => {
+    resolve(undefined);
+  });
+  tx.addEventListener("error", () => {
+    reject(tx.error);
+  });
+  tx.addEventListener("abort", () => {
+    reject(tx.error ?? new Error(ABORT_MESSAGE));
+  });
+
+  return promise;
+};
+
+const writeRows = (
+  storeName: string,
+  rows: Array<BibleVerse | Highlight | MetaEntry>
+) =>
+  openDatabase().then((db) => {
+    const tx = db.transaction(storeName, READWRITE);
+    const store = tx.objectStore(storeName);
+
+    for (const row of rows) {
+      store.put(row);
+    }
+
+    return commit(tx);
+  });
+
+/**
+ * Reads one meta row by key.
+ *
+ * @param key - The meta key.
+ * @returns The entry, or undefined when missing.
+ */
+export const metaGet = (key: string) =>
+  openDatabase().then((db) => {
+    const { promise, resolve, reject } = Promise.withResolvers<
+      MetaEntry | undefined
+    >();
+
+    const request = db
+      .transaction(META_STORE, READONLY)
+      .objectStore(META_STORE)
+      .get(key);
+
+    request.addEventListener("success", () => {
+      resolve(request.result ?? undefined);
+    });
+    request.addEventListener("error", () => {
+      reject(request.error);
+    });
+
+    return promise;
+  });
+
+/**
+ * Stores one meta row, replacing any previous value.
+ *
+ * @param entry - The entry to store.
+ * @returns A promise that resolves once the write commits.
+ */
+export const metaPut = (entry: MetaEntry) => writeRows(META_STORE, [entry]);
+
+/**
+ * Stores meta rows in one transaction.
+ *
+ * @param entries - The entries to store.
+ * @returns A promise that resolves once the write commits.
+ */
+export const metaBulkPut = (entries: Array<MetaEntry>) =>
+  writeRows(META_STORE, entries);
+
+/**
+ * Deletes meta rows by key.
+ *
+ * @param keys - The keys to delete.
+ * @returns A promise that resolves once the write commits.
+ */
+export const metaBulkDelete = (keys: Array<string>) =>
+  openDatabase().then((db) => {
+    const tx = db.transaction(META_STORE, READWRITE);
+    const store = tx.objectStore(META_STORE);
+
+    for (const key of keys) {
+      store.delete(key);
+    }
+
+    return commit(tx);
+  });
+
+/**
+ * Clears the meta store.
+ *
+ * @returns A promise that resolves once the write commits.
+ */
+export const metaClear = () =>
+  openDatabase().then((db) => {
+    const tx = db.transaction(META_STORE, READWRITE);
+
+    tx.objectStore(META_STORE).clear();
+
+    return commit(tx);
+  });
+
+/**
+ * Stores verses in one transaction, replacing rows with the same id.
+ *
+ * @param rows - The verses to store.
+ * @returns A promise that resolves once the write commits.
+ */
+export const versesBulkPut = (rows: Array<BibleVerse>) =>
+  writeRows(VERSES_STORE, rows);
+
+/**
+ * Clears the verses store.
+ *
+ * @returns A promise that resolves once the write commits.
+ */
+export const versesClear = () =>
+  openDatabase().then((db) => {
+    const tx = db.transaction(VERSES_STORE, READWRITE);
+
+    tx.objectStore(VERSES_STORE).clear();
+
+    return commit(tx);
+  });
+
+/**
+ * Reads every verse whose compound key falls in the range, in index order.
+ *
+ * @param lower - The inclusive lower `[book, chapter, verse]` bound.
+ * @param upper - The inclusive upper bound.
+ * @returns The matching verses.
+ */
+export const versesByRange = (lower: Array<number>, upper: Array<number>) =>
+  openDatabase().then((db) => {
+    const { promise, resolve, reject } =
+      Promise.withResolvers<Array<BibleVerse>>();
+
+    const request = db
+      .transaction(VERSES_STORE, READONLY)
+      .objectStore(VERSES_STORE)
+      .index(TRIPLE_INDEX)
+      .getAll(IDBKeyRange.bound(lower, upper));
+
+    request.addEventListener("success", () => {
+      resolve(request.result);
+    });
+    request.addEventListener("error", () => {
+      reject(request.error);
+    });
+
+    return promise;
+  });
+
+/**
+ * Scans verses in key order, collecting up to `limit` rows that match.
+ *
+ * @param predicate - The row test.
+ * @param limit - The maximum rows to collect.
+ * @returns The matching verses.
+ */
+export const versesMatching = (
+  predicate: (row: BibleVerse) => boolean,
+  limit: number
+) =>
+  openDatabase().then((db) => {
+    const { promise, resolve, reject } =
+      Promise.withResolvers<Array<BibleVerse>>();
+
+    const matches: Array<BibleVerse> = [];
+
+    const request = db
+      .transaction(VERSES_STORE, READONLY)
+      .objectStore(VERSES_STORE)
+      .openCursor();
+
+    request.addEventListener("success", () => {
+      const cursor = request.result;
+
+      if (cursor === null || matches.length >= limit) {
+        resolve(matches);
+
+        return;
+      }
+
+      if (predicate(cursor.value)) {
+        matches.push(cursor.value);
+      }
+
+      cursor.continue();
+    });
+    request.addEventListener("error", () => {
+      reject(request.error);
+    });
+
+    return promise;
+  });
+
+/**
+ * Stores one highlight, replacing the highlight for the same verse.
+ *
+ * @param row - The highlight to store.
+ * @returns A promise that resolves once the write commits.
+ */
+export const highlightsPut = (row: Highlight) =>
+  writeRows(HIGHLIGHTS_STORE, [row]);
+
+/**
+ * Removes the highlight for a verse.
+ *
+ * @param verseId - The verse id.
+ * @returns A promise that resolves once the write commits.
+ */
+export const highlightsDelete = (verseId: number) =>
+  openDatabase().then((db) => {
+    const tx = db.transaction(HIGHLIGHTS_STORE, READWRITE);
+
+    tx.objectStore(HIGHLIGHTS_STORE).delete(verseId);
+
+    return commit(tx);
+  });
+
+/**
+ * Stores highlights in one transaction.
+ *
+ * @param rows - The highlights to store.
+ * @returns A promise that resolves once the write commits.
+ */
+export const highlightsBulkPut = (rows: Array<Highlight>) =>
+  writeRows(HIGHLIGHTS_STORE, rows);
+
+/**
+ * Clears the highlights store.
+ *
+ * @returns A promise that resolves once the write commits.
+ */
+export const highlightsClear = () =>
+  openDatabase().then((db) => {
+    const tx = db.transaction(HIGHLIGHTS_STORE, READWRITE);
+
+    tx.objectStore(HIGHLIGHTS_STORE).clear();
+
+    return commit(tx);
+  });
+
+/**
+ * Counts the stored highlights.
+ *
+ * @returns The highlight count.
+ */
+export const highlightsCount = () =>
+  openDatabase().then((db) => {
+    const { promise, resolve, reject } = Promise.withResolvers<number>();
+
+    const request = db
+      .transaction(HIGHLIGHTS_STORE, READONLY)
+      .objectStore(HIGHLIGHTS_STORE)
+      .count();
+
+    request.addEventListener("success", () => {
+      resolve(request.result);
+    });
+    request.addEventListener("error", () => {
+      reject(request.error);
+    });
+
+    return promise;
+  });
+
+/**
+ * Lists every highlight in `updatedAt` order.
+ *
+ * @returns The highlights, oldest first.
+ */
+export const highlightsByUpdatedAt = () =>
+  openDatabase().then((db) => {
+    const { promise, resolve, reject } =
+      Promise.withResolvers<Array<Highlight>>();
+
+    const request = db
+      .transaction(HIGHLIGHTS_STORE, READONLY)
+      .objectStore(HIGHLIGHTS_STORE)
+      .index(UPDATED_AT_INDEX)
+      .getAll();
+
+    request.addEventListener("success", () => {
+      resolve(request.result);
+    });
+    request.addEventListener("error", () => {
+      reject(request.error);
+    });
+
+    return promise;
+  });

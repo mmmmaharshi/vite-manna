@@ -4,17 +4,15 @@ import {
   markBibleSeeded,
   putVerses,
 } from "../../shared/bible";
+import { clearSnapshotCache } from "../reader/hooks/snapshot-cache";
 import { parseBibleResponse, readBible } from "./bible-parser";
 
 const BIBLE_URL = "/bible.json";
-const BATCH_SIZE = 1000;
 const DOWNLOAD_WEIGHT = 70;
 const PARSED_PERCENT = 75;
-const SAVE_START = 90;
-const SAVE_SPAN = 10;
 
 /**
- * Downloads the Bible JSON once, then stores it in IndexedDB in batches.
+ * Downloads the Bible JSON once, then stores it in IndexedDB in a single write.
  *
  * @param onProgress - Receives download and save progress.
  * @returns True once the Bible is seeded.
@@ -80,24 +78,12 @@ export const initializeBible = async (
     parseBibleResponse(new TextDecoder().decode(bytes))
   );
 
-  const saveBatch = async (start: number) => {
-    if (start >= verses.length) {
-      return;
-    }
-
-    await putVerses(verses.slice(start, start + BATCH_SIZE));
-
-    const saved = Math.min(start + BATCH_SIZE, verses.length);
-
-    onProgress?.(SAVE_START + (saved / verses.length) * SAVE_SPAN);
-
-    await saveBatch(start + BATCH_SIZE);
-  };
-
   // WARNING: seed only after a good download and parse, or a failure destroys the old data.
   await clearBibleSeed();
+  clearSnapshotCache();
   onProgress?.(90);
-  await saveBatch(0);
+  await putVerses(verses);
+
   await markBibleSeeded(chapterCounts);
 
   onProgress?.(100);

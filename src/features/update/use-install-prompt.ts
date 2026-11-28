@@ -1,7 +1,18 @@
-import { useLocalStorage } from "@reactuses/core";
 import { useCallback, useEffect, useState } from "react";
 
+import { recordLastCrash } from "../../shared/lib/persistence";
+
 const DISMISS_KEY = "pwa-install-dismissed";
+
+const readDismissed = () => {
+  try {
+    return window.localStorage.getItem(DISMISS_KEY) === "true";
+  } catch (error) {
+    recordLastCrash("Install prompt read failed", String(error));
+
+    return false;
+  }
+};
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -22,7 +33,7 @@ export const useInstallPrompt = () => {
   const [deferredPrompt, setDeferredPrompt] =
     useState<BeforeInstallPromptEvent | null>(null);
 
-  const [dismissed, setDismissed] = useLocalStorage(DISMISS_KEY, false);
+  const [dismissed, setDismissed] = useState(readDismissed);
 
   const isStandalone =
     typeof window === "undefined"
@@ -58,7 +69,13 @@ export const useInstallPrompt = () => {
 
   const dismiss = useCallback(() => {
     setDismissed(true);
-  }, [setDismissed]);
+
+    try {
+      window.localStorage.setItem(DISMISS_KEY, "true");
+    } catch (error) {
+      recordLastCrash("Install prompt dismiss failed", String(error));
+    }
+  }, []);
 
   const isInstallable = !isStandalone && !dismissed && deferredPrompt !== null;
 

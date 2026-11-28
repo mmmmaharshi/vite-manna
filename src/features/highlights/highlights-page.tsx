@@ -57,7 +57,7 @@ const HighlightsPage = ({ onNavigateToReader }: HighlightsPageProps) => {
 
   return (
     <Page>
-      <PageHeader title="Highlights" />
+      <PageHeader title="Highlights" className="py-3" />
 
       <ScrollShadow hideScrollBar className="flex-1">
         {error !== null && (
@@ -66,6 +66,7 @@ const HighlightsPage = ({ onNavigateToReader }: HighlightsPageProps) => {
             hint="Reopen this tab to try again"
             tone="danger"
             announce="alert"
+            className="items-center gap-2"
           />
         )}
 
@@ -73,6 +74,7 @@ const HighlightsPage = ({ onNavigateToReader }: HighlightsPageProps) => {
           <PageMessage
             title="No highlights yet"
             hint="Select a verse and tap the highlight icon to highlight it"
+            className="items-center gap-2"
             icon={
               <Star
                 aria-hidden="true"
@@ -181,7 +183,7 @@ const HighlightsPage = ({ onNavigateToReader }: HighlightsPageProps) => {
         )}
 
         {!loaded && error === null && (
-          <PageMessage announce="live" className="gap-3">
+          <PageMessage announce="live" className="items-center gap-3">
             <div className="skeleton-shimmer h-32 w-full max-w-sm rounded-lg" />
             <div className="skeleton-shimmer h-20 w-full max-w-sm rounded-lg" />
             <div className="skeleton-shimmer h-20 w-full max-w-sm rounded-lg" />

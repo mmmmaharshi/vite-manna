@@ -1,9 +1,8 @@
 import "./assets/fonts/google-sans-telugu-latin.css";
-import { ToastProvider, toastQueue } from "@heroui/react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter } from "react-router";
 
 import { RootRoutes } from "./app";
+import { DeferredToast } from "./app/deferred-toast";
 import ErrorBoundary from "./shared/ui/error-boundary";
 
 import "./index.css";
@@ -19,10 +18,10 @@ if (!rootElement) {
 }
 
 createRoot(rootElement).render(
-  <BrowserRouter>
-    <ToastProvider placement="top" queue={toastQueue} />
+  <>
+    <DeferredToast />
     <ErrorBoundary>
       <RootRoutes />
     </ErrorBoundary>
-  </BrowserRouter>
+  </>
 );

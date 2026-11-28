@@ -13,10 +13,19 @@ const isChapterCount = (value: unknown): value is [number, number] =>
 const isChapterCounts = (value: unknown): value is ChapterCounts =>
   Array.isArray(value) && value.every(isChapterCount);
 
-const readChapterCounts = async () => {
-  const entry = await db.meta.get(META_CHAPTER_COUNTS);
+let chapterCountsCache: ChapterCounts | null = null;
 
-  return isChapterCounts(entry?.value) ? entry.value : [];
+const readChapterCounts = async () => {
+  if (chapterCountsCache !== null) {
+    return chapterCountsCache;
+  }
+
+  const entry = await db.meta.get(META_CHAPTER_COUNTS);
+  const counts = isChapterCounts(entry?.value) ? entry.value : [];
+
+  chapterCountsCache = counts;
+
+  return counts;
 };
 
 /**
@@ -36,11 +45,23 @@ export const isBibleSeeded = async () => {
  * @param chapterCounts - The `[book, chapterCount]` pairs.
  * @returns A promise that resolves once the flag is stored.
  */
-export const markBibleSeeded = (chapterCounts: ChapterCounts) =>
-  db.meta.bulkPut([
+export const markBibleSeeded = (chapterCounts: ChapterCounts) => {
+  chapterCountsCache = chapterCounts;
+
+  return db.meta.bulkPut([
     { key: META_CHAPTER_COUNTS, value: chapterCounts },
     { key: META_SEEDED, value: true },
   ]);
+};
+
+/**
+ * Clears the in-memory chapter-counts cache (tests and reseed paths).
+ * Verses are immutable once seeded, so the cache is otherwise safe to keep
+ * for the session and every reader snapshot skips one IndexedDB read.
+ */
+export const clearChapterCountsCache = () => {
+  chapterCountsCache = null;
+};
 
 /**
  * Clears the seeded verses and the seed flag.
@@ -50,6 +71,7 @@ export const markBibleSeeded = (chapterCounts: ChapterCounts) =>
 export const clearBibleSeed = async () => {
   await db.verses.clear();
   await db.meta.bulkDelete([META_CHAPTER_COUNTS, META_SEEDED]);
+  chapterCountsCache = null;
 };
 
 /**
@@ -106,14 +128,17 @@ export const getBookSummaries = async () => {
 };
 
 /**
- * Reads every verse of a chapter in verse order.
+ * Reads every verse of a chapter in verse order via one indexed range scan.
  *
  * @param book - The book number.
  * @param chapter - The chapter number.
  * @returns The chapter verses.
  */
 export const getVerses = (book: number, chapter: number) =>
-  db.verses.where("[book+chapter]").equals([book, chapter]).sortBy("verse");
+  db.verses
+    .where("[book+chapter+verse]")
+    .between([book, chapter, 0], [book, chapter, Number.MAX_SAFE_INTEGER])
+    .toArray();
 
 /**
  * Loads the chapter data the reader renders, clamping to a valid chapter.
@@ -151,13 +176,16 @@ export const putVerses = (verses: Array<BibleVerse>) =>
 /**
  * Searches verse text across all books.
  *
+ * Single characters match tens of thousands of verses just to throw most of
+ * them away at the limit, so they skip the full-table scan entirely.
+ *
  * @param query - The search text.
  * @returns Up to 50 matching verses.
  */
 export const searchVerses = (query: string) => {
   const needle = query.trim().toLowerCase();
 
-  if (!needle) {
+  if (needle.length < 2) {
     return Promise.resolve([]);
   }
 

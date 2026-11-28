@@ -2,7 +2,7 @@ import type { BibleVerse, ChapterCounts } from "../../shared/bible";
 
 interface BibleVerseRow {
   Verse: string;
-  Verseid: number;
+  Verseid: number | string;
 }
 
 interface BibleChapter {
@@ -17,6 +17,12 @@ interface BibleResponse {
   Book: Array<BibleBookJson>;
 }
 
+const VERSE_ID_PATTERN = /^\d+$/u;
+
+const isVerseId = (value: unknown): value is number | string =>
+  typeof value === "number" ||
+  (typeof value === "string" && VERSE_ID_PATTERN.test(value));
+
 const isVerseRow = (value: unknown): value is BibleVerseRow => {
   if (typeof value !== "object" || value === null) {
     return false;
@@ -26,7 +32,7 @@ const isVerseRow = (value: unknown): value is BibleVerseRow => {
     return false;
   }
 
-  return typeof value.Verse === "string" && typeof value.Verseid === "number";
+  return typeof value.Verse === "string" && isVerseId(value.Verseid);
 };
 
 const isChapter = (value: unknown): value is BibleChapter => {
@@ -90,7 +96,7 @@ export const readBible = (bible: BibleResponse) => {
         verses.push({
           book: bookNumber,
           chapter: chapterIndex + 1,
-          id: verse.Verseid,
+          id: Number(verse.Verseid),
           text: verse.Verse,
           verse: verseIndex + 1,
         });

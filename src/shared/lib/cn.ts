@@ -1,10 +1,11 @@
 import { clsx } from "clsx";
-import { twMerge } from "tailwind-merge";
 
 /**
- * Merges class names, resolving Tailwind conflicts.
+ * Joins class names, skipping falsy values. Every call site keeps its
+ * utilities conflict-free by construction (no two classes set the same
+ * property), so no merge step is needed.
  *
  * @param inputs - Class values accepted by clsx.
- * @returns The merged class string.
+ * @returns The joined class string.
  */
-export const cn = (...inputs: Parameters<typeof clsx>) => twMerge(clsx(inputs));
+export const cn = (...inputs: Parameters<typeof clsx>) => clsx(inputs);

@@ -1,5 +1,20 @@
-import { Dexie } from "dexie";
-import type { Table } from "dexie";
+import {
+  highlightsBulkPut,
+  highlightsByUpdatedAt,
+  highlightsClear,
+  highlightsCount,
+  highlightsDelete,
+  highlightsPut,
+  metaBulkDelete,
+  metaBulkPut,
+  metaClear,
+  metaGet,
+  metaPut,
+  versesBulkPut,
+  versesByRange,
+  versesClear,
+  versesMatching,
+} from "./indexed-db";
 
 /**
  * A stored Bible verse.
@@ -30,8 +45,7 @@ export type ChapterCounts = Array<[number, number]>;
  */
 export const DEFAULT_HIGHLIGHT_COLOR = "yellow";
 
-const isMigratableHighlight = (row: Highlight) =>
-  Number.isInteger(row.verseId) && Number.isInteger(row.updatedAt);
+export { closeDatabase } from "./indexed-db";
 
 /**
  * A stored highlight.
@@ -47,62 +61,40 @@ export interface Highlight {
   updatedAt: number;
 }
 
-class BibleDB extends Dexie {
-  verses!: Table<BibleVerse, number>;
-  meta!: Table<MetaEntry, string>;
-  highlights!: Table<Highlight, number>;
-
-  constructor() {
-    super("BibleDB");
-
-    this.version(1).stores({
-      highlights: "++id, verseId, book, [book+chapter], updatedAt",
-      meta: "key",
-      verses: "id, book, [book+chapter]",
-    });
-    this.version(11).stores({ readingHistory: null });
-    this.version(12)
-      .stores({ highlightsV12: "verseId, updatedAt" })
-      .upgrade(async (tx) => {
-        const rows = await tx.table<Highlight>("highlights").toArray();
-        const latestByVerse = new Map<number, Highlight>();
-
-        for (const row of rows) {
-          if (!isMigratableHighlight(row)) {
-            continue;
-          }
-
-          const prev = latestByVerse.get(row.verseId);
-
-          if (prev === undefined || row.updatedAt > prev.updatedAt) {
-            latestByVerse.set(row.verseId, row);
-          }
-        }
-
-        await tx.table("highlightsV12").bulkPut(
-          [...latestByVerse.values()].map((row) => ({
-            book: row.book,
-            chapter: row.chapter,
-            color: row.color,
-            createdAt: row.createdAt,
-            text: row.text,
-            updatedAt: row.updatedAt,
-            verse: row.verse,
-            verseId: row.verseId,
-          }))
-        );
-      });
-    this.version(13).stores({ highlights: null });
-    this.version(14)
-      .stores({ highlights: "verseId, updatedAt" })
-      .upgrade(async (tx) => {
-        const rows = await tx.table<Highlight>("highlightsV12").toArray();
-        const valid = rows.filter(isMigratableHighlight);
-
-        await tx.table("highlights").bulkPut(valid);
-      });
-    this.version(15).stores({ highlightsV12: null });
-  }
-}
-
-export const db = new BibleDB();
+/**
+ * The local database behind the repository. Same table shapes the Dexie
+ * version exposed, backed by raw IndexedDB.
+ */
+export const db = {
+  highlights: {
+    bulkPut: highlightsBulkPut,
+    clear: highlightsClear,
+    count: highlightsCount,
+    delete: highlightsDelete,
+    orderBy: (_index: string) => ({
+      toArray: highlightsByUpdatedAt,
+    }),
+    put: highlightsPut,
+  },
+  meta: {
+    bulkDelete: metaBulkDelete,
+    bulkPut: metaBulkPut,
+    clear: metaClear,
+    get: metaGet,
+    put: metaPut,
+  },
+  verses: {
+    bulkPut: versesBulkPut,
+    clear: versesClear,
+    filter: (predicate: (row: BibleVerse) => boolean) => ({
+      limit: (count: number) => ({
+        toArray: () => versesMatching(predicate, count),
+      }),
+    }),
+    where: (_index: string) => ({
+      between: (lower: Array<number>, upper: Array<number>) => ({
+        toArray: () => versesByRange(lower, upper),
+      }),
+    }),
+  },
+};

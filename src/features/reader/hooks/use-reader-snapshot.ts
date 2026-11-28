@@ -4,30 +4,9 @@ import { getReaderSnapshot } from "../../../shared/bible";
 import { recordLastCrash } from "../../../shared/lib/persistence";
 import { useReaderStore } from "../store/reader-store";
 import type { ReaderSnapshot } from "../types";
+import { cacheSnapshot, getCachedSnapshot } from "./snapshot-cache";
 
-const MAX_SNAPSHOT_CACHE_SIZE = 8;
-
-const snapshotCache = new Map<string, ReaderSnapshot>();
-
-const cacheKey = (book: number, chapter: number) => `${book}:${chapter}`;
-
-const cacheSnapshot = (key: string, snapshot: ReaderSnapshot) => {
-  if (
-    !snapshotCache.has(key) &&
-    snapshotCache.size >= MAX_SNAPSHOT_CACHE_SIZE
-  ) {
-    const oldest = snapshotCache.keys().next();
-
-    if (!oldest.done) {
-      snapshotCache.delete(oldest.value);
-    }
-  }
-
-  snapshotCache.set(key, snapshot);
-};
-
-const getCachedSnapshot = (book: number, chapter: number) =>
-  snapshotCache.get(cacheKey(book, chapter)) ?? null;
+export { clearSnapshotCache } from "./snapshot-cache";
 
 /**
  * Prefetches a chapter snapshot in the background; failures are ignored
@@ -43,9 +22,7 @@ export const prefetchReaderSnapshot = async (
   chapter: number,
   chapterCount?: number
 ) => {
-  const key = cacheKey(book, chapter);
-
-  if (snapshotCache.has(key)) {
+  if (getCachedSnapshot(book, chapter) !== null) {
     return;
   }
 
@@ -54,7 +31,7 @@ export const prefetchReaderSnapshot = async (
   );
 
   if (next !== null) {
-    cacheSnapshot(key, next);
+    cacheSnapshot(next);
   }
 };
 
@@ -129,8 +106,18 @@ export const useReaderSnapshot = (
         return;
       }
 
+      const cached = getCachedSnapshot(book, chapter);
+
+      if (cached !== null) {
+        applySnapshot(cached, chapter, { setLoadError, setSnapshot });
+
+        return;
+      }
+
       try {
         const next = await getReaderSnapshot(book, chapter, chapterCount);
+
+        cacheSnapshot(next);
 
         if (!cancelled) {
           applySnapshot(next, chapter, { setLoadError, setSnapshot });
@@ -161,6 +148,7 @@ export const useReaderSnapshot = (
         try {
           const next = await getReaderSnapshot(book, chapter, chapterCount);
 
+          cacheSnapshot(next);
           applySnapshot(next, chapter, { setLoadError, setSnapshot });
         } catch (error) {
           recordLastCrash("Reader snapshot retry failed", String(error));

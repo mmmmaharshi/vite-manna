@@ -147,6 +147,12 @@ describe("shell status", () => {
     expect(status).toStrictEqual({ kind: "splash" });
   });
 
+  it("reaches the reader without waiting for fonts", () => {
+    expect(
+      resolveShellStatus({ ...ready, areFontsReady: false }, handleRetry)
+    ).toStrictEqual({ kind: "ready" });
+  });
+
   it("reaches the reader when everything is ready", () => {
     expect(resolveShellStatus(ready, handleRetry)).toStrictEqual({
       kind: "ready",

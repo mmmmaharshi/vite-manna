@@ -4,19 +4,51 @@ import ultracite from "ultracite/oxfmt";
 import { VitePWA } from "vite-plugin-pwa";
 import { defineConfig, lazyPlugins } from "vite-plus";
 
+const LAZY_HEROUI_COMPONENTS = new Set([
+  "toast",
+  "tooltip",
+  "search-field",
+  "toggle-button",
+  "toggle-button-group",
+  "alert-dialog",
+]);
+
+const lazyHeroUIChunk = (id: string) => {
+  const marker = "@heroui/react/dist/components/";
+  const start = id.indexOf(marker);
+
+  if (start === -1) {
+    return null;
+  }
+
+  const rest = id.slice(start + marker.length);
+  const end = rest.indexOf("/");
+
+  if (end === -1) {
+    return null;
+  }
+
+  return LAZY_HEROUI_COMPONENTS.has(rest.slice(0, end)) ? "heroui-lazy" : null;
+};
+
 export default defineConfig({
   build: {
     rollupOptions: {
       output: {
         manualChunks(id) {
+          const lazyChunk = lazyHeroUIChunk(id);
+
+          if (lazyChunk !== null) {
+            return lazyChunk;
+          }
+
           if (id.includes("@heroui")) {
             return "heroui";
           }
 
           const isVendor =
             id.includes("node_modules/react") ||
-            id.includes("node_modules/react-dom") ||
-            id.includes("node_modules/react-router");
+            id.includes("node_modules/react-dom");
 
           return isVendor ? "vendor" : null;
         },

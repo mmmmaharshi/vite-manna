@@ -1,11 +1,5 @@
-import { Route, Routes } from "react-router";
-
 import AppShell from "./app-shell";
 
-const RootRoutes = () => (
-  <Routes>
-    <Route element={<AppShell />} path="*" />
-  </Routes>
-);
+const RootRoutes = () => <AppShell />;
 
 export default RootRoutes;

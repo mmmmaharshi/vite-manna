@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from "vite-plus/test";
 
 import {
   clearBibleSeed,
+  clearChapterCountsCache,
   getBookSummaries,
   getChapterNumbers,
   getHighlights,
@@ -28,6 +29,7 @@ const versesFor = (book: number, chapter: number, texts: Array<string>) =>
 
 describe("bible repository", () => {
   beforeEach(async () => {
+    clearChapterCountsCache();
     await Promise.all([
       db.verses.clear(),
       db.meta.clear(),
@@ -143,6 +145,14 @@ describe("bible repository", () => {
 
       expect(matches.map((v) => v.id)).toStrictEqual([1]);
       await expect(searchVerses("   ")).resolves.toStrictEqual([]);
+    });
+
+    it("skips one-character queries without scanning the table", async () => {
+      await putVerses([
+        { book: 1, chapter: 1, id: 1, text: "In the beginning God", verse: 1 },
+      ]);
+
+      await expect(searchVerses("a")).resolves.toStrictEqual([]);
     });
 
     it("caps the results", async () => {

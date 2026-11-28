@@ -36,10 +36,7 @@ export const PageHeader = ({
   innerClassName,
 }: PageHeaderProps) => (
   <Surface
-    className={cn(
-      "bg-surface sticky top-0 z-30 border border-b py-3",
-      className
-    )}
+    className={cn("bg-surface sticky top-0 z-30 border border-b", className)}
   >
     <div className={cn("page-shell mx-auto w-full px-2", innerClassName)}>
       {title !== undefined && (
@@ -108,7 +105,7 @@ export const PageMessage = ({
 }: PageMessageProps) => (
   <section
     className={cn(
-      "page-shell mx-auto flex w-full flex-col items-center gap-2 px-2 py-24 text-center",
+      "page-shell mx-auto flex w-full flex-col px-2 py-24 text-center",
       className
     )}
     role={announce === "alert" ? "alert" : undefined}

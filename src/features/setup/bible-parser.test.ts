@@ -61,17 +61,43 @@ describe(readBible, () => {
     ).toThrow("unexpected shape");
   });
 
+  it("accepts the shipped zero-padded string ids and coerces them", () => {
+    const shipped = JSON.stringify({
+      Book: [
+        {
+          Chapter: [
+            {
+              Verse: [
+                { Verse: "ఆదియందు", Verseid: "00000000" },
+                { Verse: "రెండవ", Verseid: "00000001" },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+
+    const { verses } = readBible(parseBibleResponse(shipped));
+
+    expect(verses.map((verse) => verse.id)).toStrictEqual([0, 1]);
+  });
+
   it("rejects verse rows with a bad shape", () => {
     const missingText = JSON.stringify({
       Book: [{ Chapter: [{ Verse: [{ Verseid: 1 }] }] }],
     });
 
     const badId = JSON.stringify({
-      Book: [{ Chapter: [{ Verse: [{ Verse: "x", Verseid: "1" }] }] }],
+      Book: [{ Chapter: [{ Verse: [{ Verse: "x", Verseid: "12x" }] }] }],
+    });
+
+    const emptyId = JSON.stringify({
+      Book: [{ Chapter: [{ Verse: [{ Verse: "x", Verseid: "" }] }] }],
     });
 
     expect(() => parseBibleResponse(missingText)).toThrow("unexpected shape");
     expect(() => parseBibleResponse(badId)).toThrow("unexpected shape");
+    expect(() => parseBibleResponse(emptyId)).toThrow("unexpected shape");
   });
 
   it("rejects invalid JSON", () => {

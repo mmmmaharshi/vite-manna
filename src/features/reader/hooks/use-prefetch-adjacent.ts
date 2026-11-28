@@ -5,19 +5,21 @@ import type { ReaderSnapshot } from "../types";
 import { prefetchReaderSnapshot } from "./use-reader-snapshot";
 
 /**
- * Warms the cache for the chapters next to the one being read.
+ * Warms the cache for the chapters next to the one being read. Fires as soon
+ * as the chapter is known instead of waiting for its snapshot, so the
+ * neighbors load in parallel with the current chapter.
  *
  * @param book - The current book number.
  * @param chapter - The current chapter number.
  * @param selectedBook - The current book summary, if loaded.
- * @param snapshot - The current reader snapshot, if any.
+ * @param _snapshot - Unused; kept so callers don't churn.
  * @returns Nothing.
  */
 export const usePrefetchAdjacent = (
   book: number,
   chapter: number,
   selectedBook: NamedBook | undefined,
-  snapshot: ReaderSnapshot | null
+  _snapshot: ReaderSnapshot | null
 ) => {
   useEffect(() => {
     if (!selectedBook) {
@@ -25,22 +27,13 @@ export const usePrefetchAdjacent = (
     }
 
     const { chapterCount } = selectedBook;
-    const chapters = snapshot?.chapters ?? [];
 
-    const currentIndex = chapters.indexOf(chapter);
-    const prevChapter = currentIndex > 0 ? chapters[currentIndex - 1] : null;
-
-    const nextChapter =
-      currentIndex !== -1 && currentIndex < chapters.length - 1
-        ? chapters[currentIndex + 1]
-        : null;
-
-    if (prevChapter !== null) {
-      void prefetchReaderSnapshot(book, prevChapter, chapterCount);
+    if (chapter > 1) {
+      void prefetchReaderSnapshot(book, chapter - 1, chapterCount);
     }
 
-    if (nextChapter !== null) {
-      void prefetchReaderSnapshot(book, nextChapter, chapterCount);
+    if (chapter < chapterCount) {
+      void prefetchReaderSnapshot(book, chapter + 1, chapterCount);
     }
-  }, [book, chapter, selectedBook, snapshot]);
+  }, [book, chapter, selectedBook]);
 };

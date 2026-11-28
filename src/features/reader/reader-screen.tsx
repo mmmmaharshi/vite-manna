@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight } from "@gravity-ui/icons";
 import { Button, ScrollShadow, Skeleton, Typography } from "@heroui/react";
-import { useEffect, useMemo, useRef } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef } from "react";
 
 import { getContiguousChapterNumbers } from "../../shared/bible";
 import type { NamedBook } from "../../shared/bible";
@@ -15,7 +15,6 @@ import {
 } from "../../shared/ui";
 import BookSelect from "./components/book-select";
 import ChapterStrip from "./components/chapter-strip";
-import VerseActionBar from "./components/verse-action-bar";
 import VerseList from "./components/verse-list";
 import { useBooks } from "./hooks/use-books";
 import { usePrefetchAdjacent } from "./hooks/use-prefetch-adjacent";
@@ -24,6 +23,8 @@ import { useSwipeAndKeyboard } from "./hooks/use-swipe-and-keyboard";
 import { selectIsSelectionMode, useReaderStore } from "./store/reader-store";
 import type { ReaderSnapshot } from "./types";
 import { useUrlSync } from "./use-url-sync";
+
+const VerseActionBar = lazy(() => import("./components/verse-action-bar"));
 
 const SKELETON_LINES = [
   "w-3/4",
@@ -51,7 +52,12 @@ const ReaderStatus = ({
 }: ReaderStatusProps) => {
   if (loadError !== null && snapshot === null && hasLoadedBooks) {
     return (
-      <PageMessage title={loadError} tone="danger" announce="alert">
+      <PageMessage
+        title={loadError}
+        tone="danger"
+        announce="alert"
+        className="items-center gap-2"
+      >
         <Button variant="primary" onPress={onRetry}>
           Retry
         </Button>
@@ -74,6 +80,7 @@ const ReaderStatus = ({
       <PageMessage
         title="No verses in this chapter"
         hint="Try another chapter."
+        className="items-center gap-2"
       />
     );
   }
@@ -253,7 +260,7 @@ const ReaderScreen = () => {
         </Typography.Heading>
         <PageSection
           ref={verseSectionRef}
-          className={cn("py-4", isSelectionMode && "pb-24")}
+          className={isSelectionMode ? "pt-4 pb-24" : "py-4"}
           aria-label={
             selectedBookSummary
               ? formatReference(selectedBookSummary.id, chapter)
@@ -269,7 +276,11 @@ const ReaderScreen = () => {
           />
         </PageSection>
 
-        {snapshot && <VerseActionBar verses={snapshot.verses} />}
+        {snapshot && (
+          <Suspense fallback={null}>
+            <VerseActionBar verses={snapshot.verses} />
+          </Suspense>
+        )}
         <BottomSpacer />
       </ScrollShadow>
     </Page>

@@ -1,5 +1,4 @@
 import { useEffect } from "react";
-import { useSearchParams } from "react-router";
 
 import { parsePositiveInteger } from "../../shared/lib/parse-positive-integer";
 import { saveReaderLocation } from "../../shared/lib/persistence";
@@ -8,6 +7,7 @@ import {
   URL_PARAM_CHAPTER,
   URL_PARAM_VERSE,
 } from "../../shared/lib/reference";
+import { useSearchParams } from "../../shared/lib/search-params";
 import { useReaderStore } from "./store/reader-store";
 
 /**

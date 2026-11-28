@@ -77,15 +77,13 @@ export interface ShellReadiness {
 
 type BootInputs = Pick<
   ShellReadiness,
-  | "bibleStatus"
-  | "isBibleComplete"
-  | "areFontsReady"
-  | "areBooksReady"
-  | "isSnapshotReady"
+  "bibleStatus" | "isBibleComplete" | "areBooksReady" | "isSnapshotReady"
 >;
 
 /**
- * Whether every boot gate has passed.
+ * Whether every boot gate has passed. Fonts are deliberately not a gate:
+ * the stylesheet uses font-display: swap, so the reader paints with a
+ * fallback face and swaps when the variable font arrives.
  *
  * @param inputs - The boot inputs.
  * @returns True when the reader can mount.
@@ -95,7 +93,7 @@ export const isBootReady = (inputs: BootInputs) => {
     return false;
   }
 
-  return inputs.areFontsReady && inputs.areBooksReady && inputs.isSnapshotReady;
+  return inputs.areBooksReady && inputs.isSnapshotReady;
 };
 
 /**
@@ -269,22 +267,16 @@ export const useAppShell = () => {
     loadError,
   };
 
-  const bootReady = isBootReady(readiness);
-
   useEffect(() => {
-    let timeoutId = 0;
-
-    if (bootReady && loadError === null && !isMinSplashElapsed) {
-      timeoutId = setTimeout(
-        () => setIsMinSplashElapsed(true),
-        MINIMUM_SPLASH_DURATION_MS
-      );
-    }
+    const timeoutId = setTimeout(
+      () => setIsMinSplashElapsed(true),
+      MINIMUM_SPLASH_DURATION_MS
+    );
 
     return () => {
       clearTimeout(timeoutId);
     };
-  }, [bootReady, loadError, isMinSplashElapsed]);
+  }, []);
 
   const status = resolveShellStatus(readiness, handleRetry);
 
