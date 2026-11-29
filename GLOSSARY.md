@@ -18,8 +18,11 @@ Offline Telugu Bible reader. The domain is the text itself and where the reader 
 
 **FocusedVerse**: The verse number the reader scrolls to and highlights, set by opening a **Permalink** or by sharing a verse. _Avoid_: permalink verse, selected verse
 
-**Snapshot**: The chapter data loaded for the reader: its **Book**, **Chapter**, chapter list, and **Verses**. _Avoid_: ChapterData, ChapterPayload
+**Snapshot**: The chapter data loaded for one **Book**: its chapter list and **Verses**. **Chapter** is present only when the requested chapter exists. _Avoid_: ChapterData, ChapterPayload
 
-**Location**: Where the reader is: a **Book**, a **Chapter**, and the remembered chapter per book. _Avoid_: reader state
+**Location**: Where the reader is: the current **Book** and **Chapter**, plus the **LastChapter** of every visited book. _Avoid_: reader state
 
-**Seed**: Loading the Bible text into on-device storage on first run, during boot initialization. _Avoid_: import, bootstrap
+**LastChapter**: The chapter the reader last left in a **Book**. **Location** recalls it when the reader returns to that book; it is the app's whole notion of reading progress.
+_Avoid_: last read
+
+**Seed**: Loading the Bible text into on-device storage on first run, or again when the stored text is found incomplete. _Avoid_: import, bootstrap
