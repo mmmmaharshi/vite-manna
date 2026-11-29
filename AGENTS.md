@@ -7,6 +7,8 @@ Bible reading app (manna) built with Vite+ and React 19. Offline-first: all data
 - Follow the `$coding-standards` skill — required reading, must follow for every change. Load it before starting work.
 - Code style is enforced by [Ultracite](https://www.ultracite.ai/): `bun run check` verifies it, `bun run fix` applies it.
 
+For any code search that needs syntax or structure, use ast-grep. Use text search only when the user asks for it.
+
 ## Commands
 
 - Run everything through the scripts in `package.json`.
@@ -15,3 +17,17 @@ Bible reading app (manna) built with Vite+ and React 19. Offline-first: all data
 ## Branching
 
 - Commit and push directly to `main`. No `dev` branch and no PR flow.
+
+## Agent skills
+
+### Issue tracker
+
+Issues live in this repo's GitHub Issues. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default five canonical labels (needs-triage, needs-info, ready-for-agent, ready-for-human, wontfix). See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context layout: root `GLOSSARY.md` + `docs/adr/`. See `docs/agents/domain.md`.
