@@ -134,7 +134,7 @@ const ReaderScreen = () => {
     selectedBookSummary?.chapterCount
   );
 
-  usePrefetchAdjacent(book, chapter, selectedBookSummary, snapshot);
+  usePrefetchAdjacent(book, chapter, selectedBookSummary);
 
   const visibleBook = pendingBook ?? snapshot?.book ?? book;
 

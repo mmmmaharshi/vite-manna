@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo } from "react";
 
 import {
+  countHighlights,
   DEFAULT_HIGHLIGHT_COLOR,
   getHighlights,
   removeHighlight as removeHl,
@@ -8,27 +9,16 @@ import {
   upsertHighlight as upsertHl,
   upsertHighlights as upsertHls,
 } from "../../../shared/bible";
-import type { BibleVerse } from "../../../shared/bible";
+import type { BibleVerse, Highlight } from "../../../shared/bible";
 import { useHighlightStore } from "../store/highlight-store";
 
 export const HIGHLIGHTS_LOAD_ERROR = "Unable to load highlights.";
 
-const buildHighlight = (verse: BibleVerse) => {
-  const now = Date.now();
+export const HIGHLIGHT_SAVE_ERROR = "Unable to save highlight.";
 
-  return {
-    book: verse.book,
-    chapter: verse.chapter,
-    color: DEFAULT_HIGHLIGHT_COLOR,
-    createdAt: now,
-    text: verse.text,
-    updatedAt: now,
-    verse: verse.verse,
-    verseId: verse.id,
-  };
-};
+export const HIGHLIGHT_REMOVE_ERROR = "Unable to remove highlight.";
 
-const toHighlightInput = (verse: BibleVerse) => ({
+const highlightBase = (verse: BibleVerse) => ({
   book: verse.book,
   chapter: verse.chapter,
   text: verse.text,
@@ -36,43 +26,112 @@ const toHighlightInput = (verse: BibleVerse) => ({
   verseId: verse.id,
 });
 
+const buildHighlight = (verse: BibleVerse) => {
+  const now = Date.now();
+
+  return {
+    ...highlightBase(verse),
+    color: DEFAULT_HIGHLIGHT_COLOR,
+    createdAt: now,
+    updatedAt: now,
+  };
+};
+
+const toHighlightInput = (verse: BibleVerse) => highlightBase(verse);
+
+const selectWindow = (
+  highlights: Array<Highlight>,
+  pageSize: number | undefined,
+  loadedFull: boolean
+) => {
+  if (pageSize === undefined) {
+    return highlights;
+  }
+
+  if (loadedFull) {
+    return highlights.slice(0, pageSize);
+  }
+
+  return highlights;
+};
+
 /**
  * Loads highlight state and exposes add/remove actions backed by IndexedDB.
  *
+ * Without `pageSize` the full newest-first list loads once, so reader
+ * membership sees every id. With `pageSize` only the newest window loads
+ * and grows with `pageSize`, so large histories cost one bounded cursor read.
+ *
+ * @param pageSize - The newest rows to keep; omit for the full list.
  * @returns The highlight state and actions.
  */
-export const useHighlights = () => {
+export const useHighlights = (pageSize?: number) => {
   const highlights = useHighlightStore((s) => s.highlights);
+  const loaded = useHighlightStore((s) => s.loaded);
+  const loadedFull = useHighlightStore((s) => s.loadedFull);
+  const total = useHighlightStore((s) => s.total);
+  const error = useHighlightStore((s) => s.error);
 
   const highlightedIds = useMemo(
     () => new Set(highlights.map((highlight) => highlight.verseId)),
     [highlights]
   );
 
-  const loaded = useHighlightStore((s) => s.loaded);
-  const error = useHighlightStore((s) => s.error);
-  const hydrate = useHighlightStore((s) => s.hydrate);
-  const setError = useHighlightStore((s) => s.setError);
-  const upsertLocal = useHighlightStore((s) => s.upsertLocal);
-  const removeLocal = useHighlightStore((s) => s.removeLocal);
-
   useEffect(() => {
     let mounted = true;
 
     const load = async () => {
-      if (loaded) {
+      const state = useHighlightStore.getState();
+
+      if (pageSize === undefined) {
+        if (state.loadedFull) {
+          return;
+        }
+
+        try {
+          const [rows, count] = await Promise.all([
+            getHighlights(),
+            countHighlights(),
+          ]);
+
+          if (!mounted) {
+            return;
+          }
+
+          useHighlightStore.getState().hydrate(rows);
+          useHighlightStore.getState().setTotal(count);
+        } catch {
+          if (mounted) {
+            useHighlightStore.getState().setError(HIGHLIGHTS_LOAD_ERROR);
+          }
+        }
+
+        return;
+      }
+
+      if (state.loadedFull) {
+        return;
+      }
+
+      if (state.loaded && state.highlights.length >= pageSize) {
         return;
       }
 
       try {
-        const hlList = await getHighlights();
+        const [rows, count] = await Promise.all([
+          getHighlights(0, pageSize),
+          countHighlights(),
+        ]);
 
-        if (mounted) {
-          hydrate(hlList);
+        if (!mounted) {
+          return;
         }
+
+        useHighlightStore.getState().hydrate(rows, false);
+        useHighlightStore.getState().setTotal(count);
       } catch {
         if (mounted) {
-          setError(HIGHLIGHTS_LOAD_ERROR);
+          useHighlightStore.getState().setError(HIGHLIGHTS_LOAD_ERROR);
         }
       }
     };
@@ -82,122 +141,132 @@ export const useHighlights = () => {
     return () => {
       mounted = false;
     };
-  }, [loaded, hydrate, setError]);
+  }, [pageSize]);
 
-  const add = useCallback(
-    async (verse: BibleVerse) => {
-      const prev = highlights.find((h) => h.verseId === verse.id);
+  const visibleHighlights = selectWindow(highlights, pageSize, loadedFull);
 
-      upsertLocal(buildHighlight(verse));
+  const hasMore =
+    pageSize !== undefined &&
+    total !== null &&
+    visibleHighlights.length < total;
 
-      try {
-        await upsertHl(toHighlightInput(verse));
+  const add = useCallback(async (verse: BibleVerse) => {
+    const {
+      highlights: current,
+      removeLocal,
+      upsertLocal,
+    } = useHighlightStore.getState();
 
-        return true;
-      } catch {
-        if (prev === undefined) {
-          removeLocal(verse.id);
-        } else {
-          upsertLocal(prev);
-        }
+    const prev = current.find((h) => h.verseId === verse.id);
 
-        return false;
-      }
-    },
-    [highlights, upsertLocal, removeLocal]
-  );
+    upsertLocal(buildHighlight(verse));
 
-  const addMany = useCallback(
-    async (verses: Array<BibleVerse>) => {
-      if (verses.length === 0) {
-        return true;
+    try {
+      await upsertHl(toHighlightInput(verse));
+    } catch {
+      if (prev === undefined) {
+        removeLocal(verse.id);
+      } else {
+        upsertLocal(prev);
       }
 
-      const prev = new Map(highlights.map((h) => [h.verseId, h] as const));
-      const rows = verses.map(buildHighlight);
+      throw new Error(HIGHLIGHT_SAVE_ERROR);
+    }
+  }, []);
 
+  const addMany = useCallback(async (verses: Array<BibleVerse>) => {
+    if (verses.length === 0) {
+      return;
+    }
+
+    const {
+      highlights: current,
+      removeLocal,
+      upsertManyLocal,
+      upsertLocal,
+    } = useHighlightStore.getState();
+
+    const prev = new Map(current.map((h) => [h.verseId, h] as const));
+    const rows = verses.map(buildHighlight);
+
+    upsertManyLocal(rows);
+
+    try {
+      await upsertHls(verses.map(toHighlightInput));
+    } catch {
       for (const row of rows) {
-        upsertLocal(row);
-      }
+        const old = prev.get(row.verseId);
 
-      try {
-        await upsertHls(verses.map(toHighlightInput));
-
-        return true;
-      } catch {
-        for (const row of rows) {
-          const old = prev.get(row.verseId);
-
-          if (old === undefined) {
-            removeLocal(row.verseId);
-          } else {
-            upsertLocal(old);
-          }
+        if (old === undefined) {
+          removeLocal(row.verseId);
+        } else {
+          upsertLocal(old);
         }
-
-        return false;
-      }
-    },
-    [highlights, upsertLocal, removeLocal]
-  );
-
-  const remove = useCallback(
-    async (verseId: number) => {
-      const prev = highlights.find((h) => h.verseId === verseId);
-
-      removeLocal(verseId);
-
-      try {
-        await removeHl(verseId);
-
-        return true;
-      } catch {
-        if (prev !== undefined) {
-          upsertLocal(prev);
-        }
-
-        return false;
-      }
-    },
-    [highlights, removeLocal, upsertLocal]
-  );
-
-  const removeMany = useCallback(
-    async (verseIds: Array<number>) => {
-      if (verseIds.length === 0) {
-        return true;
       }
 
-      const targets = new Set(verseIds);
-      const prev = highlights.filter((h) => targets.has(h.verseId));
+      throw new Error(HIGHLIGHT_SAVE_ERROR);
+    }
+  }, []);
 
-      for (const verseId of targets) {
-        removeLocal(verseId);
+  const remove = useCallback(async (verseId: number) => {
+    const {
+      highlights: current,
+      removeLocal,
+      upsertLocal,
+    } = useHighlightStore.getState();
+
+    const prev = current.find((h) => h.verseId === verseId);
+
+    removeLocal(verseId);
+
+    try {
+      await removeHl(verseId);
+    } catch {
+      if (prev !== undefined) {
+        upsertLocal(prev);
       }
 
-      try {
-        await removeHls([...targets]);
+      throw new Error(HIGHLIGHT_REMOVE_ERROR);
+    }
+  }, []);
 
-        return true;
-      } catch {
-        for (const row of prev) {
-          upsertLocal(row);
-        }
+  const removeMany = useCallback(async (verseIds: Array<number>) => {
+    if (verseIds.length === 0) {
+      return;
+    }
 
-        return false;
+    const {
+      highlights: current,
+      removeManyLocal,
+      upsertManyLocal,
+    } = useHighlightStore.getState();
+
+    const targets = new Set(verseIds);
+    const prev = current.filter((h) => targets.has(h.verseId));
+
+    removeManyLocal([...targets]);
+
+    try {
+      await removeHls([...targets]);
+    } catch {
+      if (prev.length > 0) {
+        upsertManyLocal(prev);
       }
-    },
-    [highlights, removeLocal, upsertLocal]
-  );
+
+      throw new Error(HIGHLIGHT_REMOVE_ERROR);
+    }
+  }, []);
 
   return {
     add,
     addMany,
     error,
+    hasMore,
     highlightedIds,
-    highlights,
     loaded,
     remove,
     removeMany,
+    total,
+    highlights: visibleHighlights,
   };
 };

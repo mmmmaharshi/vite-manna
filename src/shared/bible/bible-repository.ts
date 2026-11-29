@@ -207,7 +207,7 @@ export const searchVerses = (query: string) => {
     .filter((v: BibleVerse & { textSearch?: string }) =>
       v.textSearch
         ? v.textSearch.includes(needle)
-        : v.text.toLowerCase().includes(needle)
+        : v.text.normalize("NFC").toLowerCase().includes(needle)
     )
     .limit(50)
     .toArray();
@@ -289,25 +289,32 @@ export const removeHighlight = (verseId: number) =>
   db.highlights.delete(verseId);
 
 /**
- * Lists highlights newest first.
+ * Counts stored highlights.
  *
- * Pages slice the newest-first list in memory because the store shim
- * exposes no cursor offset/limit; push windowing into
- * highlightsByUpdatedAt if highlight lists grow large.
+ * @returns The highlight count.
+ */
+export const countHighlights = () => db.highlights.count();
+
+/**
+ * Lists highlights newest first, reading one bounded cursor window per page.
  *
  * @param page - The zero-based page; ignored without `pageSize`.
  * @param pageSize - The page size; omit for the full list.
  * @returns The highlights in reverse chronological order.
  */
 export const getHighlights = async (page = 0, pageSize?: number) => {
-  const highlights = await db.highlights.orderBy("updatedAt").toArray();
-  const newestFirst = highlights.toReversed();
-
   if (pageSize === undefined) {
-    return newestFirst;
+    const highlights = await db.highlights.orderBy("updatedAt").toArray();
+
+    return highlights.toReversed();
   }
 
   const start = Math.max(0, page) * pageSize;
 
-  return newestFirst.slice(start, start + pageSize);
+  return db.highlights
+    .orderBy("updatedAt")
+    .newestFirst()
+    .offset(start)
+    .limit(pageSize)
+    .toArray();
 };

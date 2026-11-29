@@ -72,19 +72,36 @@ const ChapterStripComponent = ({
 
     if (!isReaderTransitioning) {
       const chapterStrip = chapterStripRef.current;
-      const activeChapter = buttonEls.current.get(visibleChapter);
 
-      if (chapterStrip && activeChapter) {
-        const savedScrollLeft = scrollByBookRef.current.get(currentBook);
+      if (chapterStrip) {
+        const restoreStripScroll = () => {
+          const savedScrollLeft = scrollByBookRef.current.get(currentBook);
 
-        if (savedScrollLeft === undefined) {
+          if (savedScrollLeft === undefined) {
+            return false;
+          }
+
+          chapterStrip.scrollLeft = savedScrollLeft;
+
+          return true;
+        };
+
+        const centerActiveChapter = () => {
+          const activeChapter = buttonEls.current.get(visibleChapter);
+
+          if (!activeChapter) {
+            return;
+          }
+
           activeChapter.scrollIntoView({
             behavior: hasCenteredRef.current ? "smooth" : "instant",
             block: "nearest",
             inline: "center",
           });
-        } else {
-          chapterStrip.scrollLeft = savedScrollLeft;
+        };
+
+        if (!restoreStripScroll()) {
+          centerActiveChapter();
         }
 
         hasCenteredRef.current = true;

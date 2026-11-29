@@ -19,6 +19,8 @@ describe("highlight store", () => {
       error: null,
       highlights: [],
       loaded: false,
+      loadedFull: false,
+      total: null,
     });
   });
 
@@ -32,6 +34,28 @@ describe("highlight store", () => {
       expect(state.loaded).toBeTruthy();
       expect(state.error).toBeNull();
       expect(state.highlights).toHaveLength(2);
+    });
+  });
+
+  describe("upsertManyLocal", () => {
+    it("prepends the batch in order with one state update", () => {
+      useHighlightStore.getState().hydrate([highlight(1)]);
+      useHighlightStore
+        .getState()
+        .upsertManyLocal([highlight(2), highlight(3)]);
+
+      expect(
+        useHighlightStore.getState().highlights.map((h) => h.verseId)
+      ).toStrictEqual([2, 3, 1]);
+    });
+  });
+
+  describe("removeManyLocal", () => {
+    it("drops the batch in one state update", () => {
+      useHighlightStore.getState().hydrate([highlight(1), highlight(2)]);
+      useHighlightStore.getState().removeManyLocal([1, 2]);
+
+      expect(useHighlightStore.getState().highlights).toStrictEqual([]);
     });
   });
 

@@ -1,7 +1,6 @@
 import { useEffect, useRef } from "react";
 
 import type { NamedBook } from "../../../shared/bible";
-import type { ReaderSnapshot } from "../types";
 import { prefetchReaderSnapshot } from "./use-reader-snapshot";
 
 const schedulePrefetch = (
@@ -39,14 +38,12 @@ const schedulePrefetch = (
  * @param book - The current book number.
  * @param chapter - The current chapter number.
  * @param selectedBook - The current book summary, if loaded.
- * @param _snapshot - Unused; kept so callers don't churn.
  * @returns Nothing.
  */
 export const usePrefetchAdjacent = (
   book: number,
   chapter: number,
-  selectedBook: NamedBook | undefined,
-  _snapshot: ReaderSnapshot | null
+  selectedBook: NamedBook | undefined
 ) => {
   const prev = useRef<{ book: number; chapter: number } | null>(null);
 

@@ -119,9 +119,9 @@ const VerseActionBarInnerComponent = ({ verses }: VerseActionBarProps) => {
   };
 
   const saveHighlights = async (verseList: Array<BibleVerse>) => {
-    const ok = await addHighlights(verseList);
-
-    if (!ok) {
+    try {
+      await addHighlights(verseList);
+    } catch {
       toast("Failed to save highlight", { variant: "danger" });
     }
   };
@@ -136,11 +136,13 @@ const VerseActionBarInnerComponent = ({ verses }: VerseActionBarProps) => {
   };
 
   const deleteHighlights = async (verseList: Array<BibleVerse>) => {
-    const ok = await removeHighlights(verseList.map((verse) => verse.id));
+    try {
+      await removeHighlights(verseList.map((verse) => verse.id));
 
-    toast(ok ? "Highlight removed" : "Failed to remove highlight", {
-      variant: ok ? "success" : "danger",
-    });
+      toast("Highlight removed", { variant: "success" });
+    } catch {
+      toast("Failed to remove highlight", { variant: "danger" });
+    }
   };
 
   const handleRemoveHighlight = () => {

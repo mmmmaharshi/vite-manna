@@ -5,6 +5,7 @@ import {
   highlightsClear,
   highlightsCount,
   highlightsDelete,
+  highlightsPage,
   highlightsPut,
   metaBulkDelete,
   metaBulkPut,
@@ -75,9 +76,40 @@ export const db = {
     clear: highlightsClear,
     count: highlightsCount,
     delete: highlightsDelete,
-    orderBy: (_index: string) => ({
-      toArray: highlightsByUpdatedAt,
-    }),
+    orderBy: (_index: string) => {
+      let desc = false;
+      let skip = 0;
+      let take: number | undefined;
+
+      const chain = {
+        limit: (count: number) => {
+          take = count;
+
+          return chain;
+        },
+        offset: (count: number) => {
+          skip = count;
+
+          return chain;
+        },
+        newestFirst: () => {
+          desc = true;
+
+          return chain;
+        },
+        toArray: () => {
+          if (desc && take !== undefined) {
+            return highlightsPage(skip, take);
+          }
+
+          return highlightsByUpdatedAt().then((rows) =>
+            desc ? [...rows].toReversed() : rows
+          );
+        },
+      };
+
+      return chain;
+    },
     put: highlightsPut,
   },
   meta: {

@@ -43,9 +43,14 @@ export const cacheSnapshot = (snapshot: ReaderSnapshot) => {
     }
   }
 
-  Object.freeze(snapshot);
+  const frozen: ReaderSnapshot = {
+    ...snapshot,
+    verses: Object.freeze([...(snapshot.verses ?? [])]),
+  };
 
-  snapshotCache.set(key, snapshot);
+  Object.freeze(frozen);
+
+  snapshotCache.set(key, frozen);
 };
 
 /**

@@ -16,6 +16,7 @@ export {
 
 export {
   clearBibleSeed,
+  countHighlights,
   getBookSummaries,
   getContiguousChapterNumbers,
   getHighlights,

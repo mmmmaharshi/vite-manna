@@ -252,5 +252,28 @@ describe("bible repository", () => {
 
       expect(afterRemove.map((h) => h.verseId)).toStrictEqual([1]);
     });
+
+    it("pages newest-first through the cursor without loading the full list", async () => {
+      await db.highlights.bulkPut(
+        [1, 2, 3, 4, 5].map((n) => ({
+          book: 1,
+          chapter: 1,
+          color: "yellow",
+          createdAt: n,
+          text: `verse ${n}`,
+          updatedAt: n,
+          verse: n,
+          verseId: n,
+        }))
+      );
+
+      const first = await getHighlights(0, 2);
+      const second = await getHighlights(1, 2);
+      const third = await getHighlights(2, 2);
+
+      expect(first.map((h) => h.verseId)).toStrictEqual([5, 4]);
+      expect(second.map((h) => h.verseId)).toStrictEqual([3, 2]);
+      expect(third.map((h) => h.verseId)).toStrictEqual([1]);
+    });
   });
 });

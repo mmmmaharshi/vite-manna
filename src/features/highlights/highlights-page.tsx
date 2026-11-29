@@ -34,12 +34,12 @@ const HIGHLIGHT_CARD_CLASSES =
 const HIGHLIGHTS_PAGE_SIZE = 50;
 
 const HighlightsPage = ({ onNavigateToReader }: HighlightsPageProps) => {
-  const { error, highlights, remove, loaded } = useHighlights();
-
-  const [pendingRemove, setPendingRemove] = useState<Highlight | null>(null);
   const [visibleCount, setVisibleCount] = useState(HIGHLIGHTS_PAGE_SIZE);
 
-  const visibleHighlights = highlights.slice(0, visibleCount);
+  const { error, hasMore, highlights, loaded, remove, total } =
+    useHighlights(visibleCount);
+
+  const [pendingRemove, setPendingRemove] = useState<Highlight | null>(null);
 
   const navigateToVerse = (ref: VerseRef) => {
     useReaderStore.getState().goToVerse(ref);
@@ -47,12 +47,13 @@ const HighlightsPage = ({ onNavigateToReader }: HighlightsPageProps) => {
   };
 
   const handleRemove = async (hl: Highlight) => {
-    const removed = await remove(hl.verseId);
+    try {
+      await remove(hl.verseId);
 
-    toast(
-      removed ? "Highlight removed" : "Failed to remove highlight",
-      removed ? { variant: "success" } : { variant: "danger" }
-    );
+      toast("Highlight removed", { variant: "success" });
+    } catch {
+      toast("Failed to remove highlight", { variant: "danger" });
+    }
   };
 
   return (
@@ -87,10 +88,11 @@ const HighlightsPage = ({ onNavigateToReader }: HighlightsPageProps) => {
         {loaded && highlights.length > 0 && (
           <PageSection live className="flex flex-col gap-2 py-4">
             <Typography.Paragraph size="sm" color="muted" className="px-1">
-              Showing {visibleHighlights.length} of {highlights.length}
+              Showing {highlights.length}
+              {total === null ? "" : ` of ${total}`}
             </Typography.Paragraph>
 
-            {visibleHighlights.map((hl) => (
+            {highlights.map((hl) => (
               <Surface key={hl.verseId} className={HIGHLIGHT_CARD_CLASSES}>
                 <div className="flex items-center gap-2">
                   <button
@@ -169,7 +171,7 @@ const HighlightsPage = ({ onNavigateToReader }: HighlightsPageProps) => {
               </Surface>
             ))}
 
-            {visibleHighlights.length < highlights.length && (
+            {hasMore && (
               <Button
                 variant="tertiary"
                 onPress={() =>

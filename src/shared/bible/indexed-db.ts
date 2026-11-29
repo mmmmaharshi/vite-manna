@@ -463,7 +463,7 @@ export const highlightsBulkPut = (rows: Array<Highlight>) =>
  * @param verseIds - The verse ids to delete.
  * @returns A promise that resolves once the write commits.
  */
-export const highlightsBulkDelete = (verseIds) =>
+export const highlightsBulkDelete = (verseIds: Array<number>) =>
   openDatabase().then((db) => {
     const tx = db.transaction(HIGHLIGHTS_STORE, READWRITE);
     const store = tx.objectStore(HIGHLIGHTS_STORE);
@@ -505,6 +505,54 @@ export const highlightsCount = () =>
 
     request.addEventListener("success", () => {
       resolve(request.result);
+    });
+    request.addEventListener("error", () => {
+      reject(request.error);
+    });
+
+    return promise;
+  });
+
+/**
+ * Lists highlight rows newest first without materializing the full index.
+ *
+ * @param offset - The rows to skip from the newest end.
+ * @param limit - The maximum rows to collect.
+ * @returns The window, newest first.
+ */
+export const highlightsPage = (offset: number, limit: number) =>
+  openDatabase().then((db) => {
+    const { promise, resolve, reject } =
+      Promise.withResolvers<Array<Highlight>>();
+
+    const rows: Array<Highlight> = [];
+
+    let advanced = offset <= 0;
+
+    const request = db
+      .transaction(HIGHLIGHTS_STORE, READONLY)
+      .objectStore(HIGHLIGHTS_STORE)
+      .index(UPDATED_AT_INDEX)
+      .openCursor(null, "prev");
+
+    request.addEventListener("success", () => {
+      const cursor = request.result;
+
+      if (cursor === null || rows.length >= limit) {
+        resolve(rows);
+
+        return;
+      }
+
+      if (!advanced) {
+        advanced = true;
+        cursor.advance(offset);
+
+        return;
+      }
+
+      rows.push(cursor.value);
+      cursor.continue();
     });
     request.addEventListener("error", () => {
       reject(request.error);
