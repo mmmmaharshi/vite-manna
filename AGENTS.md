@@ -13,6 +13,7 @@ For any code search that needs syntax or structure, use ast-grep. Use text searc
 
 - Run everything through the scripts in `package.json`.
 - `vp` is the `vite-plus` runner behind those scripts (`bun run test` = `vp test run`).
+- Verify types with the strict build-mode check: `bun run typecheck` (`tsc -b`). Plain `tsc --noEmit` is not sufficient.
 
 ## Branching
 

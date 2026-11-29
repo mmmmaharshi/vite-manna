@@ -7,6 +7,7 @@
     "dev": "vp dev",
     "build": "tsc -b && vp build",
     "test": "vp test run",
+    "typecheck": "tsc -b",
     "lint": "vp lint .",
     "preview": "vp preview",
     "prepare": "vp config",
