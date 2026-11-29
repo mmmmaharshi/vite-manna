@@ -16,7 +16,8 @@ For any code search that needs syntax or structure, use ast-grep. Use text searc
 
 ## Branching
 
-- Commit and push directly to `main`. No `dev` branch and no PR flow.
+- Commit directly to `main`. No `dev` branch and no PR flow.
+- Never push to the remote without the user's explicit consent.
 
 ## Agent skills
 
