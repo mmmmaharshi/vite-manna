@@ -43,10 +43,11 @@ export const cacheSnapshot = (snapshot: ReaderSnapshot) => {
     }
   }
 
-  const frozen: ReaderSnapshot = {
-    ...snapshot,
-    verses: Object.freeze([...(snapshot.verses ?? [])]),
-  };
+  const verses = [...(snapshot.verses ?? [])];
+
+  Object.freeze(verses);
+
+  const frozen: ReaderSnapshot = { ...snapshot, verses };
 
   Object.freeze(frozen);
 

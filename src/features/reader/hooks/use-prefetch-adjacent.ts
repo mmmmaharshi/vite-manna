@@ -14,7 +14,7 @@ const schedulePrefetch = (
 
   const next = target;
 
-  if ("requestIdleCallback" in window) {
+  if (window.requestIdleCallback !== undefined) {
     const handle = window.requestIdleCallback(() => {
       void prefetchReaderSnapshot(book, next, chapterCount);
     });

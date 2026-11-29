@@ -88,25 +88,40 @@ const rejectBible = (): never => {
   throw new Error(INVALID_BIBLE);
 };
 
+const sampleBook = (
+  book: { Chapter: Array<unknown> },
+  samples: Array<unknown>
+) => {
+  let last: unknown;
+
+  for (const chapter of book.Chapter) {
+    if (hasVerses(chapter)) {
+      if (chapter.Verse.length > 0) {
+        samples.push(chapter.Verse.at(0));
+        last = chapter.Verse.at(-1);
+      }
+    } else {
+      rejectBible();
+    }
+  }
+
+  return last;
+};
+
 const collectSamples = (books: Array<unknown>) => {
   const samples: Array<unknown> = [];
 
   let last: unknown;
 
   for (const book of books) {
-    if (!hasChapters(book)) {
+    if (hasChapters(book)) {
+      const verse = sampleBook(book, samples);
+
+      if (verse !== undefined) {
+        last = verse;
+      }
+    } else {
       rejectBible();
-    }
-
-    for (const chapter of book.Chapter) {
-      if (!hasVerses(chapter)) {
-        rejectBible();
-      }
-
-      if (chapter.Verse.length > 0) {
-        samples.push(chapter.Verse.at(0));
-        last = chapter.Verse.at(-1);
-      }
     }
   }
 
