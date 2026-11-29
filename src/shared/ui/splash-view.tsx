@@ -28,13 +28,15 @@ const SplashView = ({
 
       <SplashProgress value={progress} />
 
-      <p className="text-muted mt-3 min-h-5 text-center text-sm">
+      <p className="text-muted mt-3 min-h-5 text-center text-sm [overflow-wrap:anywhere]">
         {error ? "Setup paused" : message}
       </p>
 
       {error ? (
         <div className="mt-2 flex flex-col items-center gap-2">
-          <p className="text-danger text-center text-sm">{error}</p>
+          <p className="text-danger text-center text-sm [overflow-wrap:anywhere]">
+            {error}
+          </p>
 
           {onRetry && (
             <Button variant="primary" size="sm" onPress={onRetry}>

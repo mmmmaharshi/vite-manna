@@ -38,7 +38,7 @@ export const SplashPreviewBar = () => {
   };
 
   return (
-    <div className="fixed inset-x-0 bottom-2 z-50 flex justify-center font-sans">
+    <div className="fixed inset-x-0 bottom-2 z-50 flex justify-center overflow-x-auto px-2 font-sans">
       <fieldset className="bg-surface flex gap-1 rounded-full p-1 shadow-lg">
         <legend className="sr-only">Splash preview</legend>
         {SEGMENTS.map((segment) => {
