@@ -57,8 +57,8 @@ const VerseActionBarInnerComponent = ({ verses }: VerseActionBarProps) => {
   const chapter = useReaderStore((state) => state.chapter);
 
   const {
-    add: addHighlight,
-    remove: removeHighlight,
+    addMany: addHighlights,
+    removeMany: removeHighlights,
     highlightedIds,
   } = useHighlights();
 
@@ -119,11 +119,9 @@ const VerseActionBarInnerComponent = ({ verses }: VerseActionBarProps) => {
   };
 
   const saveHighlights = async (verseList: Array<BibleVerse>) => {
-    const results = await Promise.all(
-      verseList.map((verse) => addHighlight(verse))
-    );
+    const ok = await addHighlights(verseList);
 
-    if (results.includes(false)) {
+    if (!ok) {
       toast("Failed to save highlight", { variant: "danger" });
     }
   };
@@ -138,14 +136,10 @@ const VerseActionBarInnerComponent = ({ verses }: VerseActionBarProps) => {
   };
 
   const deleteHighlights = async (verseList: Array<BibleVerse>) => {
-    const results = await Promise.all(
-      verseList.map((verse) => removeHighlight(verse.id))
-    );
+    const ok = await removeHighlights(verseList.map((verse) => verse.id));
 
-    const failed = results.includes(false);
-
-    toast(failed ? "Failed to remove highlight" : "Highlight removed", {
-      variant: failed ? "danger" : "success",
+    toast(ok ? "Highlight removed" : "Failed to remove highlight", {
+      variant: ok ? "success" : "danger",
     });
   };
 

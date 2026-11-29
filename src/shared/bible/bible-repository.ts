@@ -191,19 +191,24 @@ export const putVerses = (verses: Array<BibleVerse>) =>
  *
  * Single characters match tens of thousands of verses just to throw most of
  * them away at the limit, so they skip the full-table scan entirely.
+ * NFC on the needle only keeps Telugu ZWJ/ZWNJ sequences intact with no per-row normalize.
  *
  * @param query - The search text.
  * @returns Up to 50 matching verses.
  */
 export const searchVerses = (query: string) => {
-  const needle = query.trim().toLowerCase();
+  const needle = query.trim().normalize("NFC").toLowerCase();
 
   if (needle.length < 2) {
     return Promise.resolve([]);
   }
 
   return db.verses
-    .filter((v) => v.text.toLowerCase().includes(needle))
+    .filter((v: BibleVerse & { textSearch?: string }) =>
+      v.textSearch
+        ? v.textSearch.includes(needle)
+        : v.text.toLowerCase().includes(needle)
+    )
     .limit(50)
     .toArray();
 };
@@ -243,6 +248,38 @@ export const upsertHighlight = ({
   });
 
 /**
+ * Stores highlights for many verses in one transaction.
+ *
+ * @param inputs - The highlights to store.
+ * @returns A promise that resolves once the write commits.
+ */
+export const upsertHighlights = (inputs: Array<HighlightInput>) => {
+  const now = Date.now();
+
+  return db.highlights.bulkPut(
+    inputs.map(({ verseId, book, chapter, verse, text }) => ({
+      book,
+      chapter,
+      text,
+      verse,
+      verseId,
+      color: DEFAULT_HIGHLIGHT_COLOR,
+      createdAt: now,
+      updatedAt: now,
+    }))
+  );
+};
+
+/**
+ * Removes verse highlights in one transaction.
+ *
+ * @param verseIds - The verse ids to remove.
+ * @returns A promise that resolves once the write commits.
+ */
+export const removeHighlights = (verseIds: Array<number>) =>
+  db.highlights.bulkDelete(verseIds);
+
+/**
  * Removes a verse highlight.
  *
  * @param verseId - The verse id.
@@ -254,10 +291,23 @@ export const removeHighlight = (verseId: number) =>
 /**
  * Lists highlights newest first.
  *
+ * Pages slice the newest-first list in memory because the store shim
+ * exposes no cursor offset/limit; push windowing into
+ * highlightsByUpdatedAt if highlight lists grow large.
+ *
+ * @param page - The zero-based page; ignored without `pageSize`.
+ * @param pageSize - The page size; omit for the full list.
  * @returns The highlights in reverse chronological order.
  */
-export const getHighlights = async () => {
+export const getHighlights = async (page = 0, pageSize?: number) => {
   const highlights = await db.highlights.orderBy("updatedAt").toArray();
+  const newestFirst = highlights.toReversed();
 
-  return highlights.toReversed();
+  if (pageSize === undefined) {
+    return newestFirst;
+  }
+
+  const start = Math.max(0, page) * pageSize;
+
+  return newestFirst.slice(start, start + pageSize);
 };

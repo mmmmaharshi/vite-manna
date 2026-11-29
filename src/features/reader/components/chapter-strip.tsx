@@ -1,5 +1,5 @@
 import { Button, ScrollShadow } from "@heroui/react";
-import { memo, useLayoutEffect, useRef } from "react";
+import { memo, useEffect, useRef } from "react";
 import type { RefObject } from "react";
 
 import { useReaderStore } from "../store/reader-store";
@@ -12,98 +12,15 @@ interface ChapterStripProps {
   visibleChapter: number;
 }
 
-const useChapterStripScroll = ({
-  activeChapterRef,
-  chapterStripRef,
-  currentBook,
-  isReaderTransitioning,
-}: {
-  activeChapterRef: RefObject<HTMLButtonElement | null>;
-  chapterStripRef: RefObject<HTMLDivElement | null>;
-  currentBook: number;
-  isReaderTransitioning: boolean;
-}) => {
-  const scrollByBookRef = useRef(new Map<number, number>());
-  const lastScrollRestoreKeyRef = useRef<string | null>(null);
-  const clearPendingBook = useReaderStore((state) => state.clearPendingBook);
-
-  useLayoutEffect(() => {
-    if (isReaderTransitioning) {
-      return;
-    }
-
-    const activeChapter = activeChapterRef.current;
-    const chapterStrip = chapterStripRef.current;
-
-    if (!activeChapter || !chapterStrip) {
-      return;
-    }
-
-    const scrollRestoreKey = `${currentBook}:ready`;
-
-    if (lastScrollRestoreKeyRef.current === scrollRestoreKey) {
-      return;
-    }
-
-    lastScrollRestoreKeyRef.current = scrollRestoreKey;
-
-    const savedScrollLeft = scrollByBookRef.current.get(currentBook);
-
-    const targetScrollLeft =
-      savedScrollLeft ??
-      activeChapter.offsetLeft -
-        (chapterStrip.clientWidth - activeChapter.offsetWidth) / 2;
-
-    chapterStrip.scrollLeft = targetScrollLeft;
-
-    if (savedScrollLeft === undefined) {
-      activeChapter.scrollIntoView({
-        block: "nearest",
-        inline: "center",
-      });
-    }
-  }, [activeChapterRef, chapterStripRef, currentBook, isReaderTransitioning]);
-
-  useLayoutEffect(() => {
-    let frameId = 0;
-
-    if (!isReaderTransitioning) {
-      const { pendingBook } = useReaderStore.getState();
-
-      if (pendingBook !== null && pendingBook === currentBook) {
-        frameId = requestAnimationFrame(() => {
-          clearPendingBook();
-        });
-      }
-    }
-
-    return () => {
-      cancelAnimationFrame(frameId);
-    };
-  }, [clearPendingBook, currentBook, isReaderTransitioning]);
-
-  return {
-    rememberChapterStripScroll: () => {
-      const chapterStrip = chapterStripRef.current;
-
-      if (!chapterStrip) {
-        return;
-      }
-
-      scrollByBookRef.current.set(currentBook, chapterStrip.scrollLeft);
-    },
-  };
-};
-
 interface ChapterButtonProps {
-  activeChapterRef: RefObject<HTMLButtonElement | null>;
+  buttonEls: RefObject<Map<number, HTMLButtonElement>>;
   chapterNumber: number;
   onSelectChapter: (chapter: number) => void;
   visibleChapter: number;
 }
 
 const ChapterButtonView = ({
-  activeChapterRef,
+  buttonEls,
   chapterNumber,
   onSelectChapter,
   visibleChapter,
@@ -112,7 +29,13 @@ const ChapterButtonView = ({
 
   return (
     <Button
-      ref={isActive ? activeChapterRef : null}
+      ref={(element) => {
+        if (element) {
+          buttonEls.current.set(chapterNumber, element);
+        } else {
+          buttonEls.current.delete(chapterNumber);
+        }
+      }}
       aria-label={`${chapterNumber}వ అధ్యాయం`}
       size="sm"
       variant={isActive ? "primary" : "secondary"}
@@ -133,14 +56,61 @@ const ChapterStripComponent = ({
   visibleChapter,
 }: ChapterStripProps) => {
   const chapterStripRef = useRef<HTMLDivElement>(null);
-  const activeChapterRef = useRef<HTMLButtonElement>(null);
+  const buttonEls = useRef(new Map<number, HTMLButtonElement>());
+  const scrollByBookRef = useRef(new Map<number, number>());
+  const hasCenteredRef = useRef(false);
+  const lastBookRef = useRef(currentBook);
+  const clearPendingBook = useReaderStore((state) => state.clearPendingBook);
 
-  const { rememberChapterStripScroll } = useChapterStripScroll({
-    activeChapterRef,
-    chapterStripRef,
-    currentBook,
-    isReaderTransitioning,
-  });
+  useEffect(() => {
+    let frameId = 0;
+
+    if (lastBookRef.current !== currentBook) {
+      lastBookRef.current = currentBook;
+      hasCenteredRef.current = false;
+    }
+
+    if (!isReaderTransitioning) {
+      const chapterStrip = chapterStripRef.current;
+      const activeChapter = buttonEls.current.get(visibleChapter);
+
+      if (chapterStrip && activeChapter) {
+        const savedScrollLeft = scrollByBookRef.current.get(currentBook);
+
+        if (savedScrollLeft === undefined) {
+          activeChapter.scrollIntoView({
+            behavior: hasCenteredRef.current ? "smooth" : "instant",
+            block: "nearest",
+            inline: "center",
+          });
+        } else {
+          chapterStrip.scrollLeft = savedScrollLeft;
+        }
+
+        hasCenteredRef.current = true;
+
+        if (useReaderStore.getState().pendingBook === currentBook) {
+          frameId = requestAnimationFrame(() => {
+            clearPendingBook();
+          });
+        }
+      }
+    }
+
+    return () => {
+      cancelAnimationFrame(frameId);
+    };
+  }, [clearPendingBook, currentBook, isReaderTransitioning, visibleChapter]);
+
+  const rememberChapterStripScroll = () => {
+    const chapterStrip = chapterStripRef.current;
+
+    if (!chapterStrip) {
+      return;
+    }
+
+    scrollByBookRef.current.set(currentBook, chapterStrip.scrollLeft);
+  };
 
   if (chapters.length === 0) {
     return null;
@@ -158,7 +128,7 @@ const ChapterStripComponent = ({
           {chapters.map((chapterNumber) => (
             <ChapterButton
               key={chapterNumber}
-              activeChapterRef={activeChapterRef}
+              buttonEls={buttonEls}
               chapterNumber={chapterNumber}
               onSelectChapter={onSelectChapter}
               visibleChapter={visibleChapter}

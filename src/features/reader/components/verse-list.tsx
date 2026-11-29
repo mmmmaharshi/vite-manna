@@ -1,4 +1,4 @@
-import { memo, useMemo, useLayoutEffect, useRef } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef } from "react";
 
 import type { BibleVerse } from "../../../shared/bible";
 import { cn } from "../../../shared/lib/cn";
@@ -11,6 +11,59 @@ interface VerseListProps {
   verses: Array<BibleVerse>;
 }
 
+interface VerseRowProps {
+  verse: BibleVerse;
+  isSelected: boolean;
+  isPermalink: boolean;
+  isHighlighted: boolean;
+  onToggle: (verseId: number) => void;
+  registerRef: (verse: number, element: HTMLLIElement | null) => void;
+}
+
+const VerseRowView = ({
+  verse,
+  isSelected,
+  isPermalink,
+  isHighlighted,
+  onToggle,
+  registerRef,
+}: VerseRowProps) => {
+  const fontSize = useFontSizeStore((state) => state.fontSize);
+
+  return (
+    <li
+      ref={(element) => {
+        registerRef(verse.verse, element);
+      }}
+      className="verse-row relative"
+    >
+      {isHighlighted && (
+        <div aria-hidden="true" className="highlight-strip highlight" />
+      )}
+      <button
+        type="button"
+        aria-pressed={isSelected}
+        className={cn(
+          "relative z-[1] block min-h-11 w-full rounded-md px-2 py-2.5 text-left transition-colors",
+          isSelected
+            ? "bg-accent/15 hover:bg-accent/20"
+            : "hover:bg-surface-secondary",
+          isPermalink && "motion-safe:animate-permalink-flash"
+        )}
+        onClick={() => onToggle(verse.id)}
+      >
+        <span className={cn(fontSizeClass(fontSize), "leading-relaxed")}>
+          <sup className="text-muted text-superscript me-1">{verse.verse}</sup>
+          {verse.text}
+          {isHighlighted && <span aria-hidden="true" className="hl-dot" />}
+        </span>
+      </button>
+    </li>
+  );
+};
+
+const VerseRow = memo(VerseRowView);
+
 const VerseListComponent = ({ verses }: VerseListProps) => {
   const selectedVerseIds = useReaderStore((state) => state.selectedVerseIds);
 
@@ -20,11 +73,6 @@ const VerseListComponent = ({ verses }: VerseListProps) => {
 
   const permalinkVerse = useReaderStore((state) => state.permalinkVerse);
 
-  const permalinkRef = useRef<HTMLLIElement | null>(null);
-  const lastScrolledVerseRef = useRef<number | null>(null);
-
-  const fontSize = useFontSizeStore((state) => state.fontSize);
-
   const selectedSet = useMemo(
     () => new Set(selectedVerseIds),
     [selectedVerseIds]
@@ -32,7 +80,30 @@ const VerseListComponent = ({ verses }: VerseListProps) => {
 
   const { highlightedIds } = useHighlights();
 
-  useLayoutEffect(() => {
+  const handleToggleVerse = useCallback(
+    (verseId: number) => {
+      toggleVerseSelection(verseId);
+    },
+    [toggleVerseSelection]
+  );
+
+  const verseEls = useRef(new Map<number, HTMLLIElement>());
+
+  const registerVerseRef = useCallback(
+    (verse: number, element: HTMLLIElement | null) => {
+      if (element) {
+        verseEls.current.set(verse, element);
+      } else {
+        verseEls.current.delete(verse);
+      }
+    },
+    []
+  );
+
+  const lastScrolledVerseRef = useRef<number | null>(null);
+  const hasScrolledOnceRef = useRef(false);
+
+  useEffect(() => {
     if (permalinkVerse === null) {
       lastScrolledVerseRef.current = null;
 
@@ -47,57 +118,33 @@ const VerseListComponent = ({ verses }: VerseListProps) => {
       return;
     }
 
-    const target = permalinkRef.current;
+    const target = verseEls.current.get(permalinkVerse);
 
-    if (target === null) {
+    if (!target) {
       return;
     }
 
-    target.scrollIntoView({ behavior: "smooth", block: "center" });
+    target.scrollIntoView({
+      behavior: hasScrolledOnceRef.current ? "smooth" : "instant",
+      block: "nearest",
+    });
+    hasScrolledOnceRef.current = true;
     lastScrolledVerseRef.current = permalinkVerse;
   }, [permalinkVerse, verses]);
 
   return (
     <ol className="flex flex-col gap-0">
-      {verses.map((verse) => {
-        const isSelected = selectedSet.has(verse.id);
-        const isPermalink = verse.verse === permalinkVerse;
-        const isHighlighted = highlightedIds.has(verse.id);
-
-        return (
-          <li
-            key={verse.id}
-            ref={isPermalink ? permalinkRef : null}
-            className="verse-row relative"
-          >
-            {isHighlighted && (
-              <div aria-hidden="true" className="highlight-strip highlight" />
-            )}
-            <button
-              type="button"
-              aria-pressed={isSelected}
-              className={cn(
-                "relative z-[1] block min-h-11 w-full rounded-md px-2 py-2.5 text-left transition-colors",
-                isSelected
-                  ? "bg-accent/15 hover:bg-accent/20"
-                  : "hover:bg-surface-secondary",
-                isPermalink && "motion-safe:animate-permalink-flash"
-              )}
-              onClick={() => toggleVerseSelection(verse.id)}
-            >
-              <span className={cn(fontSizeClass(fontSize), "leading-relaxed")}>
-                <sup className="text-muted text-superscript me-1">
-                  {verse.verse}
-                </sup>
-                {verse.text}
-                {isHighlighted && (
-                  <span aria-hidden="true" className="hl-dot" />
-                )}
-              </span>
-            </button>
-          </li>
-        );
-      })}
+      {verses.map((verse) => (
+        <VerseRow
+          key={verse.id}
+          verse={verse}
+          isSelected={selectedSet.has(verse.id)}
+          isPermalink={verse.verse === permalinkVerse}
+          isHighlighted={highlightedIds.has(verse.id)}
+          onToggle={handleToggleVerse}
+          registerRef={registerVerseRef}
+        />
+      ))}
     </ol>
   );
 };

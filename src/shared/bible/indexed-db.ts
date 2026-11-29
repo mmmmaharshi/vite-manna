@@ -458,6 +458,24 @@ export const highlightsBulkPut = (rows: Array<Highlight>) =>
   writeRows(HIGHLIGHTS_STORE, rows);
 
 /**
+ * Deletes highlights by verse id in one transaction.
+ *
+ * @param verseIds - The verse ids to delete.
+ * @returns A promise that resolves once the write commits.
+ */
+export const highlightsBulkDelete = (verseIds) =>
+  openDatabase().then((db) => {
+    const tx = db.transaction(HIGHLIGHTS_STORE, READWRITE);
+    const store = tx.objectStore(HIGHLIGHTS_STORE);
+
+    for (const verseId of verseIds) {
+      store.delete(verseId);
+    }
+
+    return commit(tx);
+  });
+
+/**
  * Clears the highlights store.
  *
  * @returns A promise that resolves once the write commits.

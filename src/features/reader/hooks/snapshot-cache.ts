@@ -1,6 +1,6 @@
 import type { ReaderSnapshot } from "../types";
 
-const MAX_SNAPSHOT_CACHE_SIZE = 8;
+const MAX_SNAPSHOT_CACHE_SIZE = 4;
 
 const snapshotCache = new Map<string, ReaderSnapshot>();
 
@@ -18,7 +18,8 @@ export const getCachedSnapshot = (book: number, chapter: number) =>
 
 /**
  * Stores a chapter snapshot, evicting the oldest entry when full.
- * Verses are immutable once seeded, so entries need no expiry.
+ * Verses are immutable once seeded, so entries need no expiry and hits
+ * return the shared frozen ref directly with no structuredClone.
  * Snapshots without a chapter (unknown book) are not cached.
  *
  * @param snapshot - The snapshot to cache.
@@ -41,6 +42,8 @@ export const cacheSnapshot = (snapshot: ReaderSnapshot) => {
       snapshotCache.delete(oldest.value);
     }
   }
+
+  Object.freeze(snapshot);
 
   snapshotCache.set(key, snapshot);
 };

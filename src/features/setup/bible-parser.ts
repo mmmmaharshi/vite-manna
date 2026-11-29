@@ -13,11 +13,26 @@ interface BibleBookJson {
   Chapter: Array<BibleChapter>;
 }
 
-interface BibleResponse {
+/** The validated nested Bible payload, in book order. */
+export interface BibleResponse {
   Book: Array<BibleBookJson>;
 }
 
+interface BookHolder {
+  Book: unknown;
+}
+
 const VERSE_ID_PATTERN = /^\d+$/u;
+
+const INVALID_BIBLE = "Bible data has an unexpected shape";
+
+const EXPECTED_BOOKS = 66;
+
+const EXPECTED_VERSES = 31_000;
+
+const VERSE_TOLERANCE = 500;
+
+const SCALE_CHECK_MIN_VERSES = 1000;
 
 const isVerseId = (value: unknown): value is number | string =>
   typeof value === "number" ||
@@ -35,56 +50,153 @@ const isVerseRow = (value: unknown): value is BibleVerseRow => {
   return typeof value.Verse === "string" && isVerseId(value.Verseid);
 };
 
-const isChapter = (value: unknown): value is BibleChapter => {
-  if (typeof value !== "object" || value === null || !("Verse" in value)) {
+const hasBooks = (
+  value: BookHolder | null
+): value is BookHolder & { Book: Array<unknown> } => {
+  if (value === null) {
     return false;
   }
 
-  return Array.isArray(value.Verse) && value.Verse.every(isVerseRow);
+  return Array.isArray(value.Book);
 };
 
-const isBook = (value: unknown): value is BibleBookJson => {
-  if (typeof value !== "object" || value === null || !("Chapter" in value)) {
+const hasChapters = (value: unknown): value is { Chapter: Array<unknown> } => {
+  if (typeof value !== "object" || value === null) {
     return false;
   }
 
-  return Array.isArray(value.Chapter) && value.Chapter.every(isChapter);
+  if (!("Chapter" in value)) {
+    return false;
+  }
+
+  return Array.isArray(value.Chapter);
 };
 
-const isBibleResponse = (value: unknown): value is BibleResponse => {
-  if (typeof value !== "object" || value === null || !("Book" in value)) {
+const hasVerses = (value: unknown): value is { Verse: Array<unknown> } => {
+  if (typeof value !== "object" || value === null) {
     return false;
   }
 
-  return Array.isArray(value.Book) && value.Book.every(isBook);
+  if (!("Verse" in value)) {
+    return false;
+  }
+
+  return Array.isArray(value.Verse);
+};
+
+const rejectBible = (): never => {
+  throw new Error(INVALID_BIBLE);
+};
+
+const collectSamples = (books: Array<unknown>) => {
+  const samples: Array<unknown> = [];
+
+  let last: unknown;
+
+  for (const book of books) {
+    if (!hasChapters(book)) {
+      rejectBible();
+    }
+
+    for (const chapter of book.Chapter) {
+      if (!hasVerses(chapter)) {
+        rejectBible();
+      }
+
+      if (chapter.Verse.length > 0) {
+        samples.push(chapter.Verse.at(0));
+        last = chapter.Verse.at(-1);
+      }
+    }
+  }
+
+  const middle = books.at(Math.floor(books.length / 2));
+
+  if (hasChapters(middle)) {
+    const firstChapter = middle.Chapter.at(0);
+
+    if (hasVerses(firstChapter) && firstChapter.Verse.length > 0) {
+      samples.push(firstChapter.Verse.at(0));
+    }
+  }
+
+  if (last !== undefined) {
+    samples.push(last);
+  }
+
+  return samples;
 };
 
 /**
- * Parses and validates the downloaded Bible JSON.
+ * Validates an already-parsed Bible payload.
+ *
+ * Header shape (Book/Chapter/Verse arrays) is checked in full because it only
+ * walks about a thousand chapters; verse rows are spot-checked (first row per
+ * chapter, first row of the middle book, last row overall) instead of running
+ * a regex over all 31k rows on every seed.
+ *
+ * @param payload - The parsed response body.
+ * @returns The validated Bible response.
+ */
+export const parseBiblePayload = (payload: BibleResponse) => {
+  if (!hasBooks(payload)) {
+    rejectBible();
+  }
+
+  const samples = collectSamples(payload.Book);
+
+  if (samples.length > 0 && !samples.every(isVerseRow)) {
+    rejectBible();
+  }
+
+  return payload;
+};
+
+/**
+ * Parses and validates the downloaded Bible JSON text.
  *
  * @param json - The raw response text.
  * @returns The validated Bible response.
  */
-export const parseBibleResponse = (json: string) => {
-  const parsed: unknown = JSON.parse(json);
-
-  if (!isBibleResponse(parsed)) {
-    throw new Error("Bible data has an unexpected shape");
-  }
-
-  return parsed;
-};
+export const parseBibleResponse = (json: string) =>
+  parseBiblePayload(JSON.parse(json));
 
 /**
  * Flattens the nested JSON into rows. Book, chapter and verse numbers come from
  * position, so the first book is 1 and the first verse of a chapter is 1.
  *
+ * The verse array is pre-sized from one header-only count pass, so flattening
+ * allocates once and never regrows. Payloads at full-Bible scale must hold 66
+ * books and about 31k verses; smaller fixtures skip that check so unit tests
+ * can use tiny payloads.
+ *
  * @param bible - The validated Bible response.
  * @returns The chapter counts and the verse rows.
  */
 export const readBible = (bible: BibleResponse) => {
+  let total = 0;
+
+  for (const book of bible.Book) {
+    for (const chapter of book.Chapter) {
+      total += chapter.Verse.length;
+    }
+  }
+
+  if (
+    total >= SCALE_CHECK_MIN_VERSES &&
+    (bible.Book.length !== EXPECTED_BOOKS ||
+      Math.abs(total - EXPECTED_VERSES) > VERSE_TOLERANCE)
+  ) {
+    rejectBible();
+  }
+
   const verses: Array<BibleVerse> = [];
+
+  verses.length = total;
+
   const chapterCounts: ChapterCounts = [];
+
+  let index = 0;
 
   for (const [bookIndex, book] of bible.Book.entries()) {
     const bookNumber = bookIndex + 1;
@@ -92,14 +204,20 @@ export const readBible = (bible: BibleResponse) => {
     chapterCounts.push([bookNumber, book.Chapter.length]);
 
     for (const [chapterIndex, chapter] of book.Chapter.entries()) {
-      for (const [verseIndex, verse] of chapter.Verse.entries()) {
-        verses.push({
+      const chapterNumber = chapterIndex + 1;
+
+      for (const [verseIndex, row] of chapter.Verse.entries()) {
+        const { Verse: text, Verseid: verseId } = row;
+
+        verses[index] = {
+          text,
           book: bookNumber,
-          chapter: chapterIndex + 1,
-          id: Number(verse.Verseid),
-          text: verse.Verse,
+          chapter: chapterNumber,
+          id: Number(verseId),
           verse: verseIndex + 1,
-        });
+          textSearch: text.normalize("NFC").toLowerCase(),
+        };
+        index += 1;
       }
     }
   }

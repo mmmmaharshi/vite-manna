@@ -104,7 +104,9 @@
 
 @utility verse-row {
   content-visibility: auto;
-  contain-intrinsic-size: auto 2.5rem;
+  contain-intrinsic-size: auto 64px;
+  /* Keep permalink targets clear of the sticky reader header. */
+  scroll-margin-block: 72px;
 }
 
 /* The shared page width: `max-w-md sm:max-w-lg md:max-w-xl lg:max-w-2xl xl:max-w-3xl`. */

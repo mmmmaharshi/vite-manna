@@ -35,12 +35,21 @@ const BIBLE_JSON = JSON.stringify({
   ],
 });
 
+interface StubBible {
+  Book: Array<{
+    Chapter: Array<{ Verse: Array<{ Verse: string; Verseid: number }> }>;
+  }>;
+}
+
 interface StubResponse {
   body: ReadableStream<Uint8Array> | null;
   headers: Headers;
+  json: () => Promise<StubBible | null>;
   ok: boolean;
   status: number;
 }
+
+const stubBible: StubBible = JSON.parse(BIBLE_JSON);
 
 const responseWith = (contentLength?: number) => ({
   body: new ReadableStream<Uint8Array>({
@@ -54,6 +63,7 @@ const responseWith = (contentLength?: number) => ({
       ? {}
       : { "content-length": String(contentLength) }
   ),
+  json: () => Promise.resolve(stubBible),
   ok: true,
   status: 200,
 });
@@ -132,7 +142,13 @@ describe(initializeBible, () => {
 
   it("keeps the existing verses when the download fails", async () => {
     await putVerses([{ book: 1, chapter: 1, id: 1, text: "old", verse: 1 }]);
-    stubFetch({ body: null, headers: new Headers(), ok: false, status: 500 });
+    stubFetch({
+      body: null,
+      headers: new Headers(),
+      json: () => Promise.resolve(null),
+      ok: false,
+      status: 500,
+    });
 
     await expect(initializeBible()).rejects.toThrow("Failed to load Bible");
 
@@ -143,7 +159,13 @@ describe(initializeBible, () => {
   });
 
   it("throws when the response has no body", async () => {
-    stubFetch({ body: null, headers: new Headers(), ok: true, status: 200 });
+    stubFetch({
+      body: null,
+      headers: new Headers(),
+      json: () => Promise.resolve(null),
+      ok: true,
+      status: 200,
+    });
 
     await expect(initializeBible()).rejects.toThrow(
       "Unable to read response stream"
@@ -166,6 +188,7 @@ describe(initializeBible, () => {
           },
         }),
         headers: new Headers(),
+        json: () => Promise.resolve({ Book: [] }),
         ok: true,
         status: 200,
       })

@@ -5,14 +5,22 @@ import {
   putVerses,
 } from "../../shared/bible";
 import { clearSnapshotCache } from "../reader/hooks/snapshot-cache";
-import { parseBibleResponse, readBible } from "./bible-parser";
+import { parseBiblePayload, readBible } from "./bible-parser";
 
 const BIBLE_URL = "/bible.json";
-const DOWNLOAD_WEIGHT = 70;
+
+const SEED_CHUNK_SIZE = 1000;
 const PARSED_PERCENT = 75;
+const SAVED_PERCENT = 90;
 
 /**
- * Downloads the Bible JSON once, then stores it in IndexedDB in a single write.
+ * Downloads the Bible JSON once, then stores it in IndexedDB in chunks.
+ *
+ * Response.json leaves Content-Encoding (br/gzip) to the platform. Chunks
+ * commit serially through a promise chain, and each awaited commit is a yield
+ * point, so no extra timer is needed.
+ * shortcut: 1000-row transactions dodge the single 31k-row transaction iOS
+ * Safari can abort; raise only after measuring a real device.
  *
  * @param onProgress - Receives download and save progress.
  * @returns True once the Bible is seeded.
@@ -32,51 +40,19 @@ export const initializeBible = async (
     throw new Error(`Failed to load Bible: ${response.status}`);
   }
 
-  const total = Number(response.headers.get("content-length")) || 0;
-
-  const reader = response.body?.getReader();
-
-  if (!reader) {
+  if (response.body === null) {
     throw new Error("Unable to read response stream");
   }
 
-  let received = 0;
-  const chunks: Array<Uint8Array> = [];
-
-  const readStream = async () => {
-    const { done, value } = await reader.read();
-
-    if (done) {
-      return;
-    }
-
-    chunks.push(value);
-    received += value.length;
-
-    if (total > 0) {
-      onProgress?.(Math.round((received / total) * DOWNLOAD_WEIGHT));
-    }
-
-    await readStream();
-  };
+  const total = Number(response.headers.get("content-length")) || 0;
 
   onProgress?.(total > 0 ? 0 : null);
-  await readStream();
-
-  const bytes = new Uint8Array(received);
-
-  let position = 0;
-
-  for (const chunk of chunks) {
-    bytes.set(chunk, position);
-    position += chunk.length;
-  }
-
-  onProgress?.(PARSED_PERCENT);
 
   const { chapterCounts, verses } = readBible(
-    parseBibleResponse(new TextDecoder().decode(bytes))
+    parseBiblePayload(await response.json())
   );
+
+  onProgress?.(PARSED_PERCENT);
 
   if (chapterCounts.length === 0 || verses.length === 0) {
     throw new Error("Bible data is empty");
@@ -85,9 +61,19 @@ export const initializeBible = async (
   // WARNING: seed only after a good download and parse, or a failure destroys the old data.
   await clearBibleSeed();
   clearSnapshotCache();
-  onProgress?.(90);
-  await putVerses(verses);
 
+  for (let start = 0; start < verses.length; start += SEED_CHUNK_SIZE) {
+    const end = Math.min(start + SEED_CHUNK_SIZE, verses.length);
+
+    // eslint-disable-next-line no-await-in-loop, react-doctor/async-await-in-loop -- chunks must commit serially
+    await putVerses(verses.slice(start, end));
+    onProgress?.(
+      PARSED_PERCENT +
+        Math.round((end / verses.length) * (SAVED_PERCENT - PARSED_PERCENT))
+    );
+  }
+
+  onProgress?.(SAVED_PERCENT);
   await markBibleSeeded(chapterCounts);
 
   onProgress?.(100);

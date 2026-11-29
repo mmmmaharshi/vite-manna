@@ -80,6 +80,7 @@ describe(readBible, () => {
     const { verses } = readBible(parseBibleResponse(shipped));
 
     expect(verses.map((verse) => verse.id)).toStrictEqual([0, 1]);
+    expect(verses[0].textSearch).toBe("ఆదియందు");
   });
 
   it("rejects verse rows with a bad shape", () => {

@@ -1,5 +1,5 @@
 import { Header, ListBox, Select, Separator } from "@heroui/react";
-import { memo } from "react";
+import { memo, useEffect } from "react";
 
 import {
   OLD_TESTAMENT_BOOK_COUNT,
@@ -15,16 +15,6 @@ interface BookSelectProps {
   visibleBookSummary: NamedBook | undefined;
   className?: string;
 }
-
-const scrollSelectedBookIntoView = () => {
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      document
-        .querySelector('[role="listbox"] [role="option"][aria-selected="true"]')
-        ?.scrollIntoView({ block: "center" });
-    });
-  });
-};
 
 const renderBookItem = (book: NamedBook) => (
   <ListBox.Item
@@ -55,6 +45,24 @@ const BookSelectComponent = ({
   const closeBookSelect = useReaderStore((state) => state.closeBookSelect);
   const selectBook = useReaderStore((state) => state.selectBook);
 
+  useEffect(() => {
+    let frameId = 0;
+
+    if (isBookSelectOpen) {
+      frameId = requestAnimationFrame(() => {
+        document
+          .querySelector(
+            '[role="listbox"] [role="option"][aria-selected="true"]'
+          )
+          ?.scrollIntoView({ block: "nearest" });
+      });
+    }
+
+    return () => {
+      cancelAnimationFrame(frameId);
+    };
+  }, [isBookSelectOpen]);
+
   const otBooks = books.filter((b) => b.id <= OLD_TESTAMENT_BOOK_COUNT);
   const ntBooks = books.filter((b) => b.id > OLD_TESTAMENT_BOOK_COUNT);
 
@@ -71,10 +79,6 @@ const BookSelectComponent = ({
           openBookSelect();
         } else {
           closeBookSelect();
-        }
-
-        if (open) {
-          scrollSelectedBookIntoView();
         }
       }}
       onChange={(bookId) => {

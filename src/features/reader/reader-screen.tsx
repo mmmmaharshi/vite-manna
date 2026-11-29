@@ -3,7 +3,6 @@ import { Button, ScrollShadow, Skeleton, Typography } from "@heroui/react";
 import { lazy, Suspense, useEffect, useMemo, useRef } from "react";
 
 import { getContiguousChapterNumbers } from "../../shared/bible";
-import type { NamedBook } from "../../shared/bible";
 import { cn } from "../../shared/lib/cn";
 import { formatReference } from "../../shared/lib/reference";
 import {
@@ -88,25 +87,6 @@ const ReaderStatus = ({
   return null;
 };
 
-const resolveVisibleChapters = (
-  isReaderTransitioning: boolean,
-  visibleBookSummary: NamedBook | undefined,
-  snapshot: ReaderSnapshot | null
-) => {
-  if (!visibleBookSummary) {
-    return snapshot?.chapters ?? [];
-  }
-
-  if (isReaderTransitioning) {
-    return getContiguousChapterNumbers(visibleBookSummary.chapterCount);
-  }
-
-  return (
-    snapshot?.chapters ??
-    getContiguousChapterNumbers(visibleBookSummary.chapterCount)
-  );
-};
-
 const ReaderScreen = () => {
   useUrlSync();
   const { books, hasLoadedBooks } = useBooks();
@@ -164,15 +144,24 @@ const ReaderScreen = () => {
 
   const isReaderTransitioning = snapshot !== null && snapshot.book !== book;
 
-  const visibleChapters = useMemo(
-    () =>
-      resolveVisibleChapters(
-        isReaderTransitioning,
-        visibleBookSummary,
-        snapshot
-      ),
-    [isReaderTransitioning, visibleBookSummary, snapshot]
+  const chapterCount = visibleBookSummary?.chapterCount ?? 0;
+
+  const fallbackChapters = useMemo(
+    () => getContiguousChapterNumbers(chapterCount),
+    [chapterCount]
   );
+
+  const visibleChapters = useMemo(() => {
+    if (!visibleBookSummary) {
+      return snapshot?.chapters ?? [];
+    }
+
+    if (isReaderTransitioning) {
+      return fallbackChapters;
+    }
+
+    return snapshot?.chapters ?? fallbackChapters;
+  }, [fallbackChapters, isReaderTransitioning, snapshot, visibleBookSummary]);
 
   const visibleChapter = isReaderTransitioning ? 1 : chapter;
 

@@ -1,4 +1,5 @@
 import {
+  highlightsBulkDelete,
   highlightsBulkPut,
   highlightsByUpdatedAt,
   highlightsClear,
@@ -26,6 +27,7 @@ export interface BibleVerse {
   chapter: number;
   verse: number;
   text: string;
+  textSearch?: string;
 }
 
 /**
@@ -68,6 +70,7 @@ export interface Highlight {
  */
 export const db = {
   highlights: {
+    bulkDelete: highlightsBulkDelete,
     bulkPut: highlightsBulkPut,
     clear: highlightsClear,
     count: highlightsCount,
