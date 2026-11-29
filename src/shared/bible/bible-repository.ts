@@ -31,12 +31,25 @@ const readChapterCounts = async () => {
 /**
  * Whether the Bible text is seeded in IndexedDB.
  *
- * @returns True when the seed flag is set.
+ * A lone flag with no chapter counts is a failed seed, so it reads as
+ * missing and the next boot reseeds instead of bricking the reader.
+ *
+ * @returns True when the seed flag, chapter counts, and verses are present.
  */
 export const isBibleSeeded = async () => {
   const entry = await db.meta.get(META_SEEDED);
 
-  return entry?.value === true;
+  if (entry?.value !== true) {
+    return false;
+  }
+
+  const counts = await readChapterCounts();
+
+  if (counts.length === 0) {
+    return false;
+  }
+
+  return (await db.verses.count()) > 0;
 };
 
 /**

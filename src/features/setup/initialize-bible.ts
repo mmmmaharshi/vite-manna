@@ -78,6 +78,10 @@ export const initializeBible = async (
     parseBibleResponse(new TextDecoder().decode(bytes))
   );
 
+  if (chapterCounts.length === 0 || verses.length === 0) {
+    throw new Error("Bible data is empty");
+  }
+
   // WARNING: seed only after a good download and parse, or a failure destroys the old data.
   await clearBibleSeed();
   clearSnapshotCache();

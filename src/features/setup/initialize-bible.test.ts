@@ -9,6 +9,7 @@ import {
 } from "vite-plus/test";
 
 import {
+  clearChapterCountsCache,
   getChapterNumbers,
   getVerses,
   isBibleSeeded,
@@ -78,6 +79,7 @@ describe(initializeBible, () => {
   });
 
   it("skips the download when the Bible is already seeded", async () => {
+    await putVerses([{ book: 1, chapter: 1, id: 1, text: "seeded", verse: 1 }]);
     await markBibleSeeded([
       [1, 1],
       [2, 1],
@@ -146,5 +148,34 @@ describe(initializeBible, () => {
     await expect(initializeBible()).rejects.toThrow(
       "Unable to read response stream"
     );
+  });
+
+  it("refuses an empty Bible payload without destroying the seed", async () => {
+    await putVerses([{ book: 1, chapter: 1, id: 1, text: "old", verse: 1 }]);
+    await markBibleSeeded([[1, 1]]);
+    await db.meta.bulkDelete(["chapterCounts"]);
+    clearChapterCountsCache();
+    vi.stubGlobal("fetch", () =>
+      Promise.resolve({
+        body: new ReadableStream<Uint8Array>({
+          start(controller) {
+            controller.enqueue(
+              new TextEncoder().encode(JSON.stringify({ Book: [] }))
+            );
+            controller.close();
+          },
+        }),
+        headers: new Headers(),
+        ok: true,
+        status: 200,
+      })
+    );
+
+    await expect(initializeBible()).rejects.toThrow("Bible data is empty");
+
+    const verses = await getVerses(1, 1);
+
+    expect(verses.map((v) => v.text)).toStrictEqual(["old"]);
+    await expect(isBibleSeeded()).resolves.toBeFalsy();
   });
 });

@@ -329,6 +329,30 @@ export const versesClear = () =>
   });
 
 /**
+ * Counts the stored verses.
+ *
+ * @returns The verse count.
+ */
+export const versesCount = () =>
+  openDatabase().then((db) => {
+    const { promise, resolve, reject } = Promise.withResolvers<number>();
+
+    const request = db
+      .transaction(VERSES_STORE, READONLY)
+      .objectStore(VERSES_STORE)
+      .count();
+
+    request.addEventListener("success", () => {
+      resolve(request.result);
+    });
+    request.addEventListener("error", () => {
+      reject(request.error);
+    });
+
+    return promise;
+  });
+
+/**
  * Reads every verse whose compound key falls in the range, in index order.
  *
  * @param lower - The inclusive lower `[book, chapter, verse]` bound.

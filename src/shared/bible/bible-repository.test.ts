@@ -41,12 +41,31 @@ describe("bible repository", () => {
     it("reports unseeded until a seed is marked", async () => {
       await expect(isBibleSeeded()).resolves.toBeFalsy();
 
+      await putVerses(versesFor(1, 1, ["a"]));
       await markBibleSeeded([
         [1, 3],
         [2, 1],
       ]);
 
       await expect(isBibleSeeded()).resolves.toBeTruthy();
+    });
+
+    it("reports unseeded when the flag has chapters but no verses", async () => {
+      await markBibleSeeded([[1, 1]]);
+
+      await expect(isBibleSeeded()).resolves.toBeFalsy();
+    });
+
+    it("reports unseeded when the flag has no chapter counts", async () => {
+      await db.meta.put({ key: "bibleSeeded", value: true });
+
+      await expect(isBibleSeeded()).resolves.toBeFalsy();
+    });
+
+    it("reports unseeded when the chapter counts are empty", async () => {
+      await markBibleSeeded([]);
+
+      await expect(isBibleSeeded()).resolves.toBeFalsy();
     });
   });
 

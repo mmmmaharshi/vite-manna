@@ -13,6 +13,7 @@ import {
   versesBulkPut,
   versesByRange,
   versesClear,
+  versesCount,
   versesMatching,
 } from "./indexed-db";
 
@@ -86,6 +87,7 @@ export const db = {
   verses: {
     bulkPut: versesBulkPut,
     clear: versesClear,
+    count: versesCount,
     filter: (predicate: (row: BibleVerse) => boolean) => ({
       limit: (count: number) => ({
         toArray: () => versesMatching(predicate, count),
