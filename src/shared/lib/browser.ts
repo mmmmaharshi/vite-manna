@@ -25,6 +25,12 @@ export const copyToClipboard = async (text: string) => {
   textarea.style.opacity = "0";
   document.body.append(textarea);
   textarea.select();
-  document.execCommand("copy");
+
+  const copied = document.execCommand("copy");
+
   textarea.remove();
+
+  if (!copied) {
+    throw new Error("Copy failed");
+  }
 };

@@ -83,7 +83,7 @@ describe("shell status", () => {
     expect(status.kind).toBe("progress");
 
     expect(status).toMatchObject({
-      message: "Downloading Bible data...",
+      message: "Downloading Bible data (~12 MB, once — stay on Wi-Fi)...",
       progress: null,
     });
   });
@@ -103,7 +103,7 @@ describe("shell status", () => {
 
     expect(status).toMatchObject({
       kind: "progress",
-      message: "Downloading Bible data... 50%",
+      message: "Downloading Bible data (~12 MB, once — stay on Wi-Fi)... 50%",
       progress: 50,
     });
   });

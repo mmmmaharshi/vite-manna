@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vite-plus/test";
 
-import { selectHasHighlight, useHighlightStore } from "./highlight-store";
+import { useHighlightStore } from "./highlight-store";
 
 const highlight = (verseId: number, color = "yellow") => ({
   book: 1,
@@ -122,24 +122,19 @@ describe("highlight store", () => {
       useHighlightStore.getState().hydrate([highlight(1)]);
       useHighlightStore.getState().upsertLocal(highlight(2));
 
-      expect(selectHasHighlight(useHighlightStore.getState(), 2)).toBe(true);
+      expect(useHighlightStore.getState().highlightedIds.has(2)).toBe(true);
 
       useHighlightStore.getState().removeManyLocal([1, 2]);
 
       expect(useHighlightStore.getState().highlightedIds.size).toBe(0);
     });
-  });
 
-  describe("selectHasHighlight", () => {
-    it("returns a boolean and only notifies when it flips", () => {
+    it("only notifies set-subscribers when membership flips", () => {
       useHighlightStore.getState().hydrate([highlight(1), highlight(2)]);
-
-      expect(selectHasHighlight(useHighlightStore.getState(), 1)).toBe(true);
-      expect(selectHasHighlight(useHighlightStore.getState(), 9)).toBe(false);
 
       const seen: Array<boolean> = [];
       const unsubscribe = useHighlightStore.subscribe(
-        (state) => selectHasHighlight(state, 1),
+        (state) => state.highlightedIds.has(1),
         (has) => {
           seen.push(has);
         }

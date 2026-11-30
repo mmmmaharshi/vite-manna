@@ -27,17 +27,6 @@ export interface HighlightStore {
   removeManyLocal: (verseIds: Array<number>) => void;
 }
 
-/**
- * Row membership as a boolean primitive: subscribers re-render only when it
- * flips, not on every highlight change.
- *
- * @param state - The highlight store state.
- * @param verseId - The verse id.
- * @returns True when the verse is highlighted.
- */
-export const selectHasHighlight = (state: HighlightStore, verseId: number) =>
-  state.highlightedIds.has(verseId);
-
 const highlightIdsOf = (rows: Array<Highlight>) =>
   new Set(rows.map((highlight) => highlight.verseId));
 

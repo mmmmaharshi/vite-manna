@@ -19,6 +19,7 @@ const BIBLE_URL = "/bible.json";
 const SEED_CHUNK_SIZE = 1000;
 const PARSED_PERCENT = 75;
 const SAVED_PERCENT = 90;
+const DOWNLOAD_TIMEOUT_MS = 120_000;
 
 /**
  * Downloads the Bible JSON once, then stores it in IndexedDB in chunks.
@@ -39,7 +40,8 @@ const SAVED_PERCENT = 90;
  * @returns True once the Bible is seeded.
  */
 export const initializeBible = async (
-  onProgress?: (progress: number | null) => void
+  onProgress?: (progress: number | null) => void,
+  options?: { signal?: AbortSignal }
 ) => {
   if (await isBibleSeeded()) {
     onProgress?.(100);
@@ -47,7 +49,25 @@ export const initializeBible = async (
     return true;
   }
 
-  const response = await fetch(BIBLE_URL);
+  // A stalled connection must not spin the progress screen forever: abort
+  // after the timeout so the shell shows retry instead. The caller aborts via
+  // options.signal on unmount or retry, so two seeds never overlap.
+  const download = new AbortController();
+  const timeoutId = setTimeout(() => {
+    download.abort(new DOMException("Download timed out", "TimeoutError"));
+  }, DOWNLOAD_TIMEOUT_MS);
+  options?.signal?.addEventListener("abort", () => {
+    clearTimeout(timeoutId);
+    download.abort(options.signal?.reason);
+  });
+
+  let response: Response;
+
+  try {
+    response = await fetch(BIBLE_URL, { signal: download.signal });
+  } finally {
+    clearTimeout(timeoutId);
+  }
 
   if (!response.ok) {
     throw new Error(`Failed to load Bible: ${response.status}`);

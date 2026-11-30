@@ -389,6 +389,7 @@ export const TRIGRAM_VERSION = 1;
 
 const META_TRIGRAM_VERSION = "trigramVersion";
 const TRIGRAM_PUT_CHUNK = 1000;
+const VERIFY_BATCH = 200;
 
 /**
  * Splits text into extended grapheme clusters for Telugu.
@@ -526,34 +527,40 @@ export const versesTrigram = async (
     return executeFullScan(needle, options?.signal);
   }
 
-  // Intersect first (smallest posting outer), cap only after includes() verify
-  // so no true match is lost. Postings are id-ordered, so candidates stay in
-  // the same order a full scan would return.
+  // Intersect smallest-posting-first in bounded batches, verifying as we go
+  // and stopping at the limit: a common word can match thousands of verses,
+  // but the caller only ever sees 50. Postings are id-ordered, so verified
+  // hits stay in the same order a full scan would return.
   const sorted = postings
     .map((p) => p?.ids ?? [])
     .toSorted((a, b) => a.length - b.length);
 
   const [smallest = [], ...rest] = sorted;
   const keepers = rest.map((ids) => new Set(ids));
-  const candidates: Array<number> = [];
+  const verified: Array<BibleVerse> = [];
 
-  for (const id of smallest) {
-    if (keepers.every((keep) => keep.has(id))) {
-      candidates.push(id);
+  for (
+    let i = 0;
+    i < smallest.length && verified.length < SEARCH_RESULT_LIMIT;
+    i += VERIFY_BATCH
+  ) {
+    // eslint-disable-next-line no-await-in-loop, react-doctor/async-await-in-loop -- batches must verify in order
+    const rows = await versesBulkGet(
+      smallest
+        .slice(i, i + VERIFY_BATCH)
+        .filter((id) => keepers.every((keep) => keep.has(id)))
+    );
+
+    for (const verse of rows) {
+      if (verified.length >= SEARCH_RESULT_LIMIT) {
+        break;
+      }
+
+      if (haystackOf(verse).includes(needle)) {
+        verified.push(verse);
+      }
     }
   }
-
-  if (candidates.length === 0) {
-    memoizeSearch(needle, []);
-
-    return [];
-  }
-
-  const rows = await versesBulkGet(candidates);
-
-  const verified = rows
-    .filter((verse) => haystackOf(verse).includes(needle))
-    .slice(0, SEARCH_RESULT_LIMIT);
 
   memoizeSearch(needle, verified);
 

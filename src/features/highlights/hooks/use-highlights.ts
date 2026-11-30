@@ -10,10 +10,7 @@ import {
   upsertHighlights as upsertHls,
 } from "../../../shared/bible";
 import type { BibleVerse, Highlight } from "../../../shared/bible";
-import {
-  selectHasHighlight,
-  useHighlightStore,
-} from "../store/highlight-store";
+import { useHighlightStore } from "../store/highlight-store";
 
 export const HIGHLIGHTS_LOAD_ERROR = "Unable to load highlights.";
 
@@ -41,16 +38,6 @@ const buildHighlight = (verse: BibleVerse) => {
 };
 
 const toHighlightInput = (verse: BibleVerse) => highlightBase(verse);
-
-/**
- * Row membership as a boolean primitive: the caller re-renders only when
- * this verse flips, not on every highlight change.
- *
- * @param verseId - The verse id.
- * @returns True when the verse is highlighted.
- */
-export const useHasHighlight = (verseId: number) =>
-  useHighlightStore((s) => selectHasHighlight(s, verseId));
 
 const selectWindow = (
   highlights: Array<Highlight>,

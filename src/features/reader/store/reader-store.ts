@@ -73,9 +73,20 @@ export const useReaderStore = create<ReaderState>((set, get) => ({
     set({ isBookSelectOpen: false });
   },
   goToVerse: (ref) => {
-    get().setBook(ref.book);
-    get().setChapter(ref.chapter);
-    get().setPermalinkVerse(ref.verse);
+    // WARNING: one set keeps navigation to one notify; three sets would
+    // re-run every subscriber per tap, like goToChapter did before its fix.
+    const { chaptersByBook } = get();
+
+    set({
+      book: ref.book,
+      chapter: ref.chapter,
+      chaptersByBook:
+        chaptersByBook[ref.book] === ref.chapter
+          ? chaptersByBook
+          : { ...chaptersByBook, [ref.book]: ref.chapter },
+      permalinkVerse: ref.verse,
+      selectedVerseIds: [],
+    });
   },
   goToChapter: (book, chapter) => {
     // WARNING: one set keeps navigation to one notify; setBook+setChapter
@@ -112,12 +123,16 @@ export const useReaderStore = create<ReaderState>((set, get) => ({
     });
   },
   selectBook: (bookId) => {
+    const { chaptersByBook } = get();
+
     set({
+      book: bookId,
+      chapter: rememberChapter(chaptersByBook, bookId),
       isBookSelectOpen: true,
       pendingBook: bookId,
       permalinkVerse: null,
+      selectedVerseIds: [],
     });
-    get().setBook(bookId);
   },
   selectedVerseIds: [],
   setBook: (book) => {

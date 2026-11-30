@@ -9,7 +9,8 @@ import { recordLastCrash } from "../shared/lib/persistence";
 import { waitForFonts } from "../shared/lib/wait-for-fonts";
 
 const MINIMUM_SPLASH_DURATION_MS = 500;
-const PROGRESS_MESSAGE_DOWNLOADING = "Downloading Bible data...";
+const PROGRESS_MESSAGE_DOWNLOADING =
+  "Downloading Bible data (~12 MB, once — stay on Wi-Fi)...";
 const PROGRESS_MESSAGE_PREPARING = "Preparing Bible data...";
 const PROGRESS_MESSAGE_SAVING = "Saving Bible for offline use...";
 const DOWNLOAD_ERROR_MESSAGE = "Unable to load Bible data. Please try again.";
@@ -200,6 +201,10 @@ export const useAppShell = () => {
   useEffect(() => {
     let mounted = true;
 
+    // Aborting here stops a hung seed when the user retries or leaves boot,
+    // so two seeds never write over each other.
+    const seed = new AbortController();
+
     const initialize = async () => {
       if (bibleStatus !== "missing" || loadError !== null) {
         return;
@@ -212,22 +217,38 @@ export const useAppShell = () => {
           return;
         }
 
-        await initializeBible((nextProgress) => {
-          if (!mounted) {
-            return;
-          }
+        await initializeBible(
+          (nextProgress) => {
+            if (!mounted) {
+              return;
+            }
 
-          setDownloadProgress(
-            nextProgress === null
-              ? null
-              : Math.min(Math.round(nextProgress), PROGRESS_CAP)
-          );
-        });
+            setDownloadProgress(
+              nextProgress === null
+                ? null
+                : Math.min(Math.round(nextProgress), PROGRESS_CAP)
+            );
+          },
+          { signal: seed.signal }
+        );
 
         if (mounted) {
           setIsBibleComplete(true);
         }
       } catch (error) {
+        // A superseded or timed-out seed is not a failure worth reporting.
+        if (error instanceof DOMException && error.name === "AbortError") {
+          return;
+        }
+
+        if (error instanceof DOMException && error.name === "TimeoutError") {
+          if (mounted) {
+            setDownloadError(DOWNLOAD_ERROR_MESSAGE);
+          }
+
+          return;
+        }
+
         recordLastCrash("Bible initialization failed", String(error));
 
         if (mounted) {
@@ -240,6 +261,7 @@ export const useAppShell = () => {
 
     return () => {
       mounted = false;
+      seed.abort();
     };
   }, [bibleStatus, loadError]);
 

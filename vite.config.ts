@@ -223,8 +223,10 @@ export default defineConfig({
       },
       filename: "sw.ts",
       injectManifest: {
-        // Tier0: shell-only precache. heroui-lazy + route chunks are runtime-cached in sw.ts.
-        globIgnores: ["**/bible.json", "**/heroui-lazy*"],
+        // bible.json is runtime-cached on first seed (11 MB is too big to precache).
+        // Every JS/CSS chunk precaches, including heroui-lazy: offline-first
+        // beats 57 kB, because a first offline tap must never hit the network.
+        globIgnores: ["**/bible.json"],
         globPatterns: ["**/*.{css,js,html,svg,woff2}"],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
       },

@@ -117,9 +117,8 @@ export const useReaderSnapshot = (
       try {
         const next = await getReaderSnapshot(book, chapter, chapterCount);
 
-        cacheSnapshot(next);
-
         if (!cancelled) {
+          cacheSnapshot(next);
           applySnapshot(next, chapter, { setLoadError, setSnapshot });
         }
       } catch (error) {
