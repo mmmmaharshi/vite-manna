@@ -78,8 +78,20 @@ export const useReaderStore = create<ReaderState>((set, get) => ({
     get().setPermalinkVerse(ref.verse);
   },
   goToChapter: (book, chapter) => {
-    get().setBook(book);
-    get().setChapter(chapter);
+    // WARNING: one set keeps navigation to one notify; setBook+setChapter
+    // would notify twice and flash the chapter strip through rememberChapter.
+    const { chaptersByBook } = get();
+
+    set({
+      book,
+      chapter,
+      chaptersByBook:
+        chaptersByBook[book] === chapter
+          ? chaptersByBook
+          : { ...chaptersByBook, [book]: chapter },
+      permalinkVerse: null,
+      selectedVerseIds: [],
+    });
   },
   isBookSelectOpen: false,
   openBookSelect: () => {

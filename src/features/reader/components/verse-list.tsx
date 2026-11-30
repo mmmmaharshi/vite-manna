@@ -30,13 +30,21 @@ const VerseRowView = ({
 }: VerseRowProps) => {
   const fontSize = useFontSizeStore((state) => state.fontSize);
 
+  // Stable ref callback: the ref prop is a stable identifier (no inline
+  // closure per row), so memo rows keep their DOM node across parent renders.
+  const rowRef = useCallback(
+    (element: HTMLLIElement | null) => {
+      registerRef(verse.verse, element);
+    },
+    [registerRef, verse.verse]
+  );
+
+  const handleClick = useCallback(() => {
+    onToggle(verse.id);
+  }, [onToggle, verse.id]);
+
   return (
-    <li
-      ref={(element) => {
-        registerRef(verse.verse, element);
-      }}
-      className="verse-row relative"
-    >
+    <li ref={rowRef} className="verse-row relative">
       {isHighlighted && (
         <div aria-hidden="true" className="highlight-strip highlight" />
       )}
@@ -50,7 +58,7 @@ const VerseRowView = ({
             : "hover:bg-surface-secondary",
           isPermalink && "motion-safe:animate-permalink-flash"
         )}
-        onClick={() => onToggle(verse.id)}
+        onClick={handleClick}
       >
         <span className={cn(fontSizeClass(fontSize), "leading-relaxed")}>
           <sup className="text-muted text-superscript me-1">{verse.verse}</sup>

@@ -1,6 +1,14 @@
 import { ChevronLeft, ChevronRight } from "@gravity-ui/icons";
 import { Button, ScrollShadow, Skeleton, Typography } from "@heroui/react";
-import { lazy, Suspense, useEffect, useMemo, useRef } from "react";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useTransition,
+} from "react";
 
 import { getContiguousChapterNumbers } from "../../shared/bible";
 import { cn } from "../../shared/lib/cn";
@@ -97,6 +105,18 @@ const ReaderScreen = () => {
   const setBook = useReaderStore((state) => state.setBook);
   const setChapter = useReaderStore((state) => state.setChapter);
   const selectBook = useReaderStore((state) => state.selectBook);
+  // Chapter/book switches are non-urgent: keep urgent input unblocked and
+  // let the hub skeleton cover the pending state.
+  const [isChapterPending, startChapterTransition] = useTransition();
+
+  const handleSelectChapter = useCallback(
+    (nextChapter: number) => {
+      startChapterTransition(() => {
+        setChapter(nextChapter);
+      });
+    },
+    [setChapter]
+  );
 
   useEffect(() => {
     if (books.length > 0 && !books.some((candidate) => candidate.id === book)) {
@@ -142,7 +162,8 @@ const ReaderScreen = () => {
     (candidate) => candidate.id === visibleBook
   );
 
-  const isReaderTransitioning = snapshot !== null && snapshot.book !== book;
+  const isReaderTransitioning =
+    isChapterPending || (snapshot !== null && snapshot.book !== book);
 
   const chapterCount = visibleBookSummary?.chapterCount ?? 0;
 
@@ -173,7 +194,9 @@ const ReaderScreen = () => {
     const next = books[bookIndex - 1];
 
     if (next) {
-      selectBook(next.id);
+      startChapterTransition(() => {
+        selectBook(next.id);
+      });
     }
   };
 
@@ -181,7 +204,9 @@ const ReaderScreen = () => {
     const next = books[bookIndex + 1];
 
     if (next) {
-      selectBook(next.id);
+      startChapterTransition(() => {
+        selectBook(next.id);
+      });
     }
   };
 
@@ -236,7 +261,7 @@ const ReaderScreen = () => {
           chapters={visibleChapters}
           currentBook={visibleBook}
           isReaderTransitioning={isReaderTransitioning}
-          onSelectChapter={setChapter}
+          onSelectChapter={handleSelectChapter}
           visibleChapter={visibleChapter}
         />
       </PageHeader>

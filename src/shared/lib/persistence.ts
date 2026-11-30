@@ -187,6 +187,55 @@ export const saveReaderLocation = ({
   writeStorage(STORAGE_KEY, JSON.stringify({ book, chapter, chaptersByBook }));
 };
 
+let pendingLocation: StoredReaderLocation | null = null;
+let cancelScheduledSave: (() => void) | null = null;
+
+const writePendingLocation = () => {
+  cancelScheduledSave = null;
+
+  if (pendingLocation === null) {
+    return;
+  }
+
+  const next = pendingLocation;
+
+  pendingLocation = null;
+  saveReaderLocation(next);
+};
+
+/**
+ * Debounced trailing save of the reader location: rapid navigation collapses
+ * into one write, on idle when available and at most 400ms later otherwise.
+ * The payload stays one small flat object, far under 1KB.
+ *
+ * @param location - The reader location to persist.
+ * @returns Nothing.
+ */
+export const scheduleSaveReaderLocation = (location: StoredReaderLocation) => {
+  pendingLocation = location;
+  cancelScheduledSave?.();
+
+  if (typeof requestIdleCallback === "function") {
+    const id = requestIdleCallback(writePendingLocation, { timeout: 400 });
+
+    cancelScheduledSave = () => cancelIdleCallback(id);
+  } else {
+    const id = setTimeout(writePendingLocation, 400);
+
+    cancelScheduledSave = () => clearTimeout(id);
+  }
+};
+
+/**
+ * Writes a scheduled reader location now, if one is pending.
+ *
+ * @returns Nothing.
+ */
+export const flushScheduledReaderLocation = () => {
+  cancelScheduledSave?.();
+  writePendingLocation();
+};
+
 /**
  * Loads the stored font size, defaulting to small.
  *

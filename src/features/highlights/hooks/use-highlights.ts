@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo } from "react";
+import { useCallback, useEffect } from "react";
 
 import {
   countHighlights,
@@ -10,7 +10,10 @@ import {
   upsertHighlights as upsertHls,
 } from "../../../shared/bible";
 import type { BibleVerse, Highlight } from "../../../shared/bible";
-import { useHighlightStore } from "../store/highlight-store";
+import {
+  selectHasHighlight,
+  useHighlightStore,
+} from "../store/highlight-store";
 
 export const HIGHLIGHTS_LOAD_ERROR = "Unable to load highlights.";
 
@@ -38,6 +41,16 @@ const buildHighlight = (verse: BibleVerse) => {
 };
 
 const toHighlightInput = (verse: BibleVerse) => highlightBase(verse);
+
+/**
+ * Row membership as a boolean primitive: the caller re-renders only when
+ * this verse flips, not on every highlight change.
+ *
+ * @param verseId - The verse id.
+ * @returns True when the verse is highlighted.
+ */
+export const useHasHighlight = (verseId: number) =>
+  useHighlightStore((s) => selectHasHighlight(s, verseId));
 
 const selectWindow = (
   highlights: Array<Highlight>,
@@ -72,10 +85,7 @@ export const useHighlights = (pageSize?: number) => {
   const total = useHighlightStore((s) => s.total);
   const error = useHighlightStore((s) => s.error);
 
-  const highlightedIds = useMemo(
-    () => new Set(highlights.map((highlight) => highlight.verseId)),
-    [highlights]
-  );
+  const highlightedIds = useHighlightStore((s) => s.highlightedIds);
 
   useEffect(() => {
     let mounted = true;

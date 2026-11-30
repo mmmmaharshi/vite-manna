@@ -5,7 +5,7 @@ import {
   TrashBin,
 } from "@gravity-ui/icons";
 import { Button, Surface, toast, Tooltip } from "@heroui/react";
-import { memo, useMemo } from "react";
+import { memo, useCallback, useMemo } from "react";
 
 import type { BibleVerse } from "../../../shared/bible";
 import { canNativeShare, copyToClipboard } from "../../../shared/lib/browser";
@@ -67,21 +67,25 @@ const VerseActionBarInnerComponent = ({ verses }: VerseActionBarProps) => {
     [selectedVerseIds]
   );
 
-  const selectedVerses = verses
-    .filter((verse) => selectedSet.has(verse.id))
-    .toSorted((a, b) => a.verse - b.verse);
-
-  const text = buildShareText(selectedVerses, book, chapter);
-
-  const singleSelectedVerse =
-    selectedVerses.length === 1 ? selectedVerses[0] : null;
+  // Eager O(S) checks only; the filtered+sorted verse list and share text
+  // are built lazily inside handlers so idle renders stay cheap.
+  const singleSelectedId =
+    selectedVerseIds.length === 1 ? selectedVerseIds[0] : null;
 
   const allSelectedHighlighted =
-    selectedVerses.length > 0 &&
-    selectedVerses.every((verse) => highlightedIds.has(verse.id));
+    selectedVerseIds.length > 0 &&
+    selectedVerseIds.every((id) => highlightedIds.has(id));
+
+  const getSelectedVerses = useCallback(
+    () =>
+      verses
+        .filter((verse) => selectedSet.has(verse.id))
+        .toSorted((a, b) => a.verse - b.verse),
+    [selectedSet, verses]
+  );
 
   const handleShare = async () => {
-    if (selectedVerses.length === 0) {
+    if (selectedVerseIds.length === 0) {
       return;
     }
 
@@ -90,6 +94,8 @@ const VerseActionBarInnerComponent = ({ verses }: VerseActionBarProps) => {
 
       return;
     }
+
+    const text = buildShareText(getSelectedVerses(), book, chapter);
 
     try {
       await navigator.share({ text });
@@ -103,12 +109,18 @@ const VerseActionBarInnerComponent = ({ verses }: VerseActionBarProps) => {
   };
 
   const handleCopyLink = async () => {
-    if (singleSelectedVerse === null) {
+    if (singleSelectedId === null) {
       return;
     }
 
-    const link = buildPermalinkUrl(book, chapter, singleSelectedVerse.verse);
-    setPermalinkVerse(singleSelectedVerse.verse);
+    const single = verses.find((verse) => verse.id === singleSelectedId);
+
+    if (!single) {
+      return;
+    }
+
+    const link = buildPermalinkUrl(book, chapter, single.verse);
+    setPermalinkVerse(single.verse);
 
     try {
       await copyToClipboard(link);
@@ -127,7 +139,7 @@ const VerseActionBarInnerComponent = ({ verses }: VerseActionBarProps) => {
   };
 
   const handleHighlight = () => {
-    const toHighlight = selectedVerses.filter(
+    const toHighlight = getSelectedVerses().filter(
       (verse) => !highlightedIds.has(verse.id)
     );
 
@@ -147,13 +159,11 @@ const VerseActionBarInnerComponent = ({ verses }: VerseActionBarProps) => {
 
   const handleRemoveHighlight = () => {
     clearVerseSelection();
-    void deleteHighlights(selectedVerses);
+    void deleteHighlights(getSelectedVerses());
   };
 
   const visibleButtonCount =
-    (singleSelectedVerse === null ? 0 : 1) +
-    2 +
-    (allSelectedHighlighted ? 1 : 0);
+    (singleSelectedId === null ? 0 : 1) + 2 + (allSelectedHighlighted ? 1 : 0);
 
   const cols = selectionGridCols(visibleButtonCount);
 
@@ -170,7 +180,7 @@ const VerseActionBarInnerComponent = ({ verses }: VerseActionBarProps) => {
         </div>
 
         <div className={cn("grid", cols, "gap-2")}>
-          {singleSelectedVerse !== null && (
+          {singleSelectedId !== null && (
             <Tooltip delay={0}>
               <Button
                 variant="tertiary"

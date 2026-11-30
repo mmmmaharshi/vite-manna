@@ -1,7 +1,10 @@
 import { useEffect } from "react";
 
 import { parsePositiveInteger } from "../../shared/lib/parse-positive-integer";
-import { saveReaderLocation } from "../../shared/lib/persistence";
+import {
+  flushScheduledReaderLocation,
+  scheduleSaveReaderLocation,
+} from "../../shared/lib/persistence";
 import {
   URL_PARAM_BOOK,
   URL_PARAM_CHAPTER,
@@ -73,6 +76,23 @@ export const useUrlSync = () => {
   }, [book, chapter, permalinkVerse, searchParams, setSearchParams]);
 
   useEffect(() => {
-    saveReaderLocation({ book, chapter, chaptersByBook });
+    scheduleSaveReaderLocation({ book, chapter, chaptersByBook });
   }, [book, chapter, chaptersByBook]);
+
+  useEffect(() => {
+    const flush = () => flushScheduledReaderLocation();
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") {
+        flush();
+      }
+    };
+
+    window.addEventListener("pagehide", flush);
+    document.addEventListener("visibilitychange", onVisibility);
+
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, []);
 };

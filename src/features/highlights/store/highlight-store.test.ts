@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vite-plus/test";
 
-import { useHighlightStore } from "./highlight-store";
+import { selectHasHighlight, useHighlightStore } from "./highlight-store";
 
 const highlight = (verseId: number, color = "yellow") => ({
   book: 1,
@@ -17,6 +17,7 @@ describe("highlight store", () => {
   beforeEach(() => {
     useHighlightStore.setState({
       error: null,
+      highlightedIds: new Set(),
       highlights: [],
       loaded: false,
       loadedFull: false,
@@ -105,6 +106,54 @@ describe("highlight store", () => {
       useHighlightStore.getState().setError(null);
 
       expect(useHighlightStore.getState().error).toBeNull();
+    });
+  });
+
+  describe("highlightedIds", () => {
+    it("builds the membership set once on hydrate", () => {
+      useHighlightStore.getState().hydrate([highlight(1), highlight(2)]);
+
+      expect(useHighlightStore.getState().highlightedIds).toStrictEqual(
+        new Set([1, 2])
+      );
+    });
+
+    it("tracks upserts and removals in the store", () => {
+      useHighlightStore.getState().hydrate([highlight(1)]);
+      useHighlightStore.getState().upsertLocal(highlight(2));
+
+      expect(selectHasHighlight(useHighlightStore.getState(), 2)).toBe(true);
+
+      useHighlightStore.getState().removeManyLocal([1, 2]);
+
+      expect(useHighlightStore.getState().highlightedIds.size).toBe(0);
+    });
+  });
+
+  describe("selectHasHighlight", () => {
+    it("returns a boolean and only notifies when it flips", () => {
+      useHighlightStore.getState().hydrate([highlight(1), highlight(2)]);
+
+      expect(selectHasHighlight(useHighlightStore.getState(), 1)).toBe(true);
+      expect(selectHasHighlight(useHighlightStore.getState(), 9)).toBe(false);
+
+      const seen: Array<boolean> = [];
+      const unsubscribe = useHighlightStore.subscribe(
+        (state) => selectHasHighlight(state, 1),
+        (has) => {
+          seen.push(has);
+        }
+      );
+
+      useHighlightStore.getState().removeLocal(2);
+
+      expect(seen).toStrictEqual([]);
+
+      useHighlightStore.getState().removeLocal(1);
+
+      expect(seen).toStrictEqual([false]);
+
+      unsubscribe();
     });
   });
 });

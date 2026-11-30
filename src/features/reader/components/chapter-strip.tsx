@@ -1,5 +1,5 @@
 import { Button, ScrollShadow } from "@heroui/react";
-import { memo, useEffect, useRef } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import type { RefObject } from "react";
 
 import { useReaderStore } from "../store/reader-store";
@@ -27,15 +27,22 @@ const ChapterButtonView = ({
 }: ChapterButtonProps) => {
   const isActive = visibleChapter === chapterNumber;
 
+  // Stable ref callback: the ref prop is a stable identifier (no inline
+  // closure per button), so memo buttons keep their DOM node.
+  const buttonRef = useCallback(
+    (element: HTMLButtonElement | null) => {
+      if (element) {
+        buttonEls.current.set(chapterNumber, element);
+      } else {
+        buttonEls.current.delete(chapterNumber);
+      }
+    },
+    [buttonEls, chapterNumber]
+  );
+
   return (
     <Button
-      ref={(element) => {
-        if (element) {
-          buttonEls.current.set(chapterNumber, element);
-        } else {
-          buttonEls.current.delete(chapterNumber);
-        }
-      }}
+      ref={buttonRef}
       aria-label={`${chapterNumber}వ అధ్యాయం`}
       size="sm"
       variant={isActive ? "primary" : "secondary"}
@@ -58,53 +65,26 @@ const ChapterStripComponent = ({
   const chapterStripRef = useRef<HTMLDivElement>(null);
   const buttonEls = useRef(new Map<number, HTMLButtonElement>());
   const scrollByBookRef = useRef(new Map<number, number>());
-  const hasCenteredRef = useRef(false);
-  const lastBookRef = useRef(currentBook);
+  const scrollRafRef = useRef(0);
+  const bookRef = useRef(currentBook);
   const clearPendingBook = useReaderStore((state) => state.clearPendingBook);
 
-  useEffect(() => {
+  // Direct scrollLeft restore from cache: no scrollIntoView (which forces
+  // sync layout) and no offset reads before writes.
+  useLayoutEffect(() => {
     let frameId = 0;
 
-    if (lastBookRef.current !== currentBook) {
-      lastBookRef.current = currentBook;
-      hasCenteredRef.current = false;
-    }
+    bookRef.current = currentBook;
 
     if (!isReaderTransitioning) {
       const chapterStrip = chapterStripRef.current;
 
       if (chapterStrip) {
-        const restoreStripScroll = () => {
-          const savedScrollLeft = scrollByBookRef.current.get(currentBook);
+        const savedScrollLeft = scrollByBookRef.current.get(currentBook);
 
-          if (savedScrollLeft === undefined) {
-            return false;
-          }
-
+        if (savedScrollLeft !== undefined) {
           chapterStrip.scrollLeft = savedScrollLeft;
-
-          return true;
-        };
-
-        const centerActiveChapter = () => {
-          const activeChapter = buttonEls.current.get(visibleChapter);
-
-          if (!activeChapter) {
-            return;
-          }
-
-          activeChapter.scrollIntoView({
-            behavior: hasCenteredRef.current ? "smooth" : "instant",
-            block: "nearest",
-            inline: "center",
-          });
-        };
-
-        if (!restoreStripScroll()) {
-          centerActiveChapter();
         }
-
-        hasCenteredRef.current = true;
 
         if (useReaderStore.getState().pendingBook === currentBook) {
           frameId = requestAnimationFrame(() => {
@@ -117,17 +97,30 @@ const ChapterStripComponent = ({
     return () => {
       cancelAnimationFrame(frameId);
     };
-  }, [clearPendingBook, currentBook, isReaderTransitioning, visibleChapter]);
+  }, [clearPendingBook, currentBook, isReaderTransitioning]);
 
-  const rememberChapterStripScroll = () => {
-    const chapterStrip = chapterStripRef.current;
+  useEffect(
+    () => () => {
+      cancelAnimationFrame(scrollRafRef.current);
+    },
+    []
+  );
 
-    if (!chapterStrip) {
+  const rememberChapterStripScroll = useCallback(() => {
+    if (scrollRafRef.current !== 0) {
       return;
     }
 
-    scrollByBookRef.current.set(currentBook, chapterStrip.scrollLeft);
-  };
+    scrollRafRef.current = requestAnimationFrame(() => {
+      scrollRafRef.current = 0;
+
+      const chapterStrip = chapterStripRef.current;
+
+      if (chapterStrip) {
+        scrollByBookRef.current.set(bookRef.current, chapterStrip.scrollLeft);
+      }
+    });
+  }, []);
 
   if (chapters.length === 0) {
     return null;
