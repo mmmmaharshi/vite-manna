@@ -35,6 +35,10 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
+        // Pinned vp 1.7 / core 8.3.8000 (Rolldown era): the function form is still
+        // honored (build passes, chunks verified in dist). Switch to
+        // codeSplitting.groups only when vp documents it.
+        // shortcut: manualChunks deprecated in Vite 8, upgrade to codeSplitting.groups when vp upgrades.
         manualChunks(id) {
           const lazyChunk = lazyHeroUIChunk(id);
 
@@ -219,7 +223,8 @@ export default defineConfig({
       },
       filename: "sw.ts",
       injectManifest: {
-        globIgnores: ["**/bible.json"],
+        // Tier0: shell-only precache. heroui-lazy + route chunks are runtime-cached in sw.ts.
+        globIgnores: ["**/bible.json", "**/heroui-lazy*"],
         globPatterns: ["**/*.{css,js,html,svg,woff2}"],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
       },

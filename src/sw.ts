@@ -9,11 +9,9 @@ precacheAndRoute(self.__WB_MANIFEST);
 
 cleanupOutdatedCaches();
 
-// WARNING: waiting for a tap left installed apps pinned to the previous release.
-self.addEventListener("install", () => {
-  void self.skipWaiting();
-});
-
+// NOTE: registerType is "prompt", so the new worker must stay waiting until the
+// user taps Update (SKIP_WAITING below). Auto-skipping here would activate
+// immediately and the update prompt would never fire.
 self.addEventListener("activate", () => {
   void self.clients.claim();
 });
@@ -26,6 +24,27 @@ registerRoute(
       new ExpirationPlugin({
         maxAgeSeconds: 60 * 60 * 24 * 365,
         maxEntries: 1,
+      }),
+    ],
+  })
+);
+
+// Tier0: chunks excluded from the precache (heroui-lazy, route splits) are
+// cached on first use. Hashed filenames are immutable, so CacheFirst is safe.
+// Precached shell files are served by precacheAndRoute first; this only
+// matches the non-precached remainder.
+// shortcut: subset-fonts script skipped (fonts ship from @fontsource, a
+// <40-line wrapper is not worth it yet); revisit if the font payload grows.
+registerRoute(
+  ({ request, url }) =>
+    url.origin === self.location.origin &&
+    (request.destination === "script" || request.destination === "style"),
+  new CacheFirst({
+    cacheName: "app-chunks",
+    plugins: [
+      new ExpirationPlugin({
+        maxAgeSeconds: 60 * 60 * 24 * 30,
+        maxEntries: 60,
       }),
     ],
   })
