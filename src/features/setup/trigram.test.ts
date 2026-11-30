@@ -6,8 +6,8 @@ import {
   clearChapterCountsCache,
   isTrigramIndexReady,
   putVerses,
+  resetTrigramIndex,
   searchVerses,
-  splitGraphemes,
   trigramsOf,
   versesTrigram,
 } from "../../shared/bible/bible-repository";
@@ -22,20 +22,26 @@ const CONJUNCTS = [
   "\u0c24\u0c4d\u0c30",
 ];
 
-describe("telugu grapheme trigrams", () => {
-  it("keeps conjuncts intact where naive UTF-16 split breaks them", () => {
+describe("telugu code-point trigrams", () => {
+  it("splits conjuncts into code points (segmentation-independent by design)", () => {
     for (const word of CONJUNCTS) {
-      // Naive code-unit split shatters the conjunct into pieces.
-      expect([...word].length).toBeGreaterThan(splitGraphemes(word).length);
-      expect(splitGraphemes(word)).toStrictEqual([word]);
+      // Triples must be substrings of the word itself: any row containing a
+      // query contains its code-point triples, whatever the surrounding text.
+      for (const trigram of trigramsOf(normalize(word))) {
+        expect(word.includes(trigram)).toBe(true);
+      }
+
+      expect(trigramsOf(normalize(word))).toHaveLength(
+        Math.max(0, Array.from(normalize(word)).length - 2)
+      );
     }
   });
 
-  it("keeps base + matra together (naive split separates them)", () => {
-    const word = "\u0c15\u0c40"; // \u0c15\u0c40
-
-    expect([...word].length).toBe(2);
-    expect(splitGraphemes(word)).toStrictEqual([word]);
+  it("keeps astral characters whole (Array.from, not code units)", () => {
+    expect(trigramsOf("a\u{1F600}bc")).toStrictEqual([
+      "a\u{1F600}b",
+      "\u{1F600}bc",
+    ]);
   });
 
   it("normalizes NFC on both sides before comparing", () => {
@@ -110,5 +116,46 @@ describe("versesTrigram", () => {
     const again = await versesTrigram(first);
 
     expect(again.map((v) => v.id)).toStrictEqual([1]);
+  });
+
+  it("matches the full scan even for queries sliced mid-akshara", async () => {
+    const verseText =
+      "\u0c06\u0c26\u0c3f\u0c2f\u0c02\u0c26\u0c41 \u0c15\u0c4d\u0c30\u0c3f\u0c38\u0c4d\u0c24\u0c41";
+
+    await putVerses([
+      {
+        book: 1,
+        chapter: 1,
+        id: 11,
+        text: verseText,
+        textSearch: normalize(verseText),
+        verse: 1,
+      },
+      {
+        book: 1,
+        chapter: 1,
+        id: 12,
+        text: "\u0c2f\u0c4b\u0c39\u0c3e\u0c28\u0c41",
+        textSearch: normalize("\u0c2f\u0c4b\u0c39\u0c3e\u0c28\u0c41"),
+        verse: 2,
+      },
+    ]);
+    await buildTrigramIndex();
+
+    // Raw 6-code-unit slices can split a grapheme cluster; the index must
+    // still agree with the full scan on every slice of a real verse.
+    for (let end = 2; end <= Math.min(12, verseText.length); end += 1) {
+      const query = verseText.slice(0, end);
+      const indexed = await versesTrigram(query);
+
+      await resetTrigramIndex();
+      const scanned = await searchVerses(query);
+      await buildTrigramIndex();
+
+      expect(
+        indexed.map((v) => v.id).sort(),
+        `query ${JSON.stringify(query)}`
+      ).toStrictEqual(scanned.map((v) => v.id).sort());
+    }
   });
 });

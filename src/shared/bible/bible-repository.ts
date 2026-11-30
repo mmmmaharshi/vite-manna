@@ -418,33 +418,25 @@ const TRIGRAM_PUT_CHUNK = 1000;
  * @param text - The text to split.
  * @returns The grapheme clusters.
  */
-const teSegmenter = new Intl.Segmenter("te", {
-  granularity: "grapheme",
-});
-
-export const splitGraphemes = (text: string) => {
-  const out: Array<string> = [];
-
-  for (const { segment } of teSegmenter.segment(text)) {
-    out.push(segment);
-  }
-
-  return out;
-};
-
 /**
  * Builds the unique trigram set of normalized text, in first-seen order.
+ *
+ * Triples are code points, deliberately not grapheme clusters: a query sliced
+ * mid-akshara segments differently in isolation than inside a row, so
+ * grapheme triples can miss true matches. Every occurrence of the needle
+ * contains its code-point triples whatever the surrounding text, and the
+ * includes() verify step restores exact substring semantics.
  *
  * @param normalized - Text already NFC-normalized and lowercased.
  * @returns The unique trigrams.
  */
 export const trigramsOf = (normalized: string) => {
-  const clusters = splitGraphemes(normalized);
+  const chars = Array.from(normalized);
   const seen = new Set<string>();
   const out: Array<string> = [];
 
-  for (let i = 0; i + 3 <= clusters.length; i += 1) {
-    const trigram = clusters[i] + clusters[i + 1] + clusters[i + 2];
+  for (let i = 0; i + 3 <= chars.length; i += 1) {
+    const trigram = chars[i] + chars[i + 1] + chars[i + 2];
 
     if (!seen.has(trigram)) {
       seen.add(trigram);
