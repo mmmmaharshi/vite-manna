@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it } from "vite-plus/test";
 import {
   clearBibleSeed,
   clearChapterCountsCache,
+  clearSearchCache,
   getBookSummaries,
   getChapterNumbers,
   getHighlights,
@@ -30,6 +31,7 @@ const versesFor = (book: number, chapter: number, texts: Array<string>) =>
 describe("bible repository", () => {
   beforeEach(async () => {
     clearChapterCountsCache();
+    clearSearchCache();
     await Promise.all([
       db.verses.clear(),
       db.meta.clear(),
@@ -186,6 +188,44 @@ describe("bible repository", () => {
       const results = await searchVerses("manna");
 
       expect(results).toHaveLength(50);
+    });
+
+    it("discards a superseded search without crashing", async () => {
+      await putVerses(
+        versesFor(1, 1, ["manna bread from heaven", "daily manna provision"])
+      );
+
+      const stale = new AbortController();
+
+      const pending = searchVerses("manna stale query", {
+        signal: stale.signal,
+      });
+
+      stale.abort();
+
+      await expect(pending).rejects.toMatchObject({ name: "AbortError" });
+
+      const fresh = await searchVerses("manna");
+
+      expect(fresh.map((v) => v.id)).toHaveLength(2);
+    });
+
+    it("serves a narrowing query from the cached hit-set", async () => {
+      await putVerses([
+        { book: 1, chapter: 1, id: 1, text: "god is good", verse: 1 },
+        { book: 1, chapter: 1, id: 2, text: "godly love endures", verse: 2 },
+        { book: 1, chapter: 1, id: 3, text: "unrelated verse", verse: 3 },
+      ]);
+
+      const first = await searchVerses("god");
+
+      expect(first.map((v) => v.id)).toStrictEqual([1, 2]);
+
+      await db.verses.clear();
+
+      const narrowed = await searchVerses("godl");
+
+      expect(narrowed.map((v) => v.id)).toStrictEqual([2]);
     });
   });
 

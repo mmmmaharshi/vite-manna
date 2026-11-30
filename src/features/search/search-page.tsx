@@ -35,6 +35,7 @@ const SearchPage = ({ onNavigateToReader }: SearchPageProps) => {
   const [status, setStatus] = useState<SearchStatus>("idle");
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const requestIdRef = useRef(0);
+  const abortRef = useRef<AbortController | null>(null);
 
   const clearSearch = () => {
     setResults([]);
@@ -55,10 +56,15 @@ const SearchPage = ({ onNavigateToReader }: SearchPageProps) => {
     const requestId = requestIdRef.current + 1;
 
     requestIdRef.current = requestId;
+    abortRef.current?.abort();
+
+    const controller = new AbortController();
+
+    abortRef.current = controller;
     setStatus("searching");
 
     try {
-      const verses = await searchVerses(q);
+      const verses = await searchVerses(q, { signal: controller.signal });
 
       if (requestIdRef.current !== requestId) {
         return;
@@ -66,7 +72,11 @@ const SearchPage = ({ onNavigateToReader }: SearchPageProps) => {
 
       setResults(verses);
       setStatus(verses.length > 0 ? "results" : "empty");
-    } catch {
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") {
+        return;
+      }
+
       if (requestIdRef.current !== requestId) {
         return;
       }
@@ -80,6 +90,8 @@ const SearchPage = ({ onNavigateToReader }: SearchPageProps) => {
     if (timerRef.current) {
       clearTimeout(timerRef.current);
     }
+
+    abortRef.current?.abort();
 
     if (query.trim()) {
       timerRef.current = setTimeout(() => executeSearch(query.trim()), 300);

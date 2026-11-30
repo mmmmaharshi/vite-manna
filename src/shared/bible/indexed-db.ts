@@ -1,13 +1,15 @@
 import type { BibleVerse, Highlight, MetaEntry } from "./db";
 
 const DB_NAME = "BibleDB";
-const DB_VERSION = 18;
+const DB_VERSION = 19;
 
 const VERSES_STORE = "verses";
 const META_STORE = "meta";
 const HIGHLIGHTS_STORE = "highlights";
 const LEGACY_V12_STORE = "highlightsV12";
 const LEGACY_HISTORY_STORE = "readingHistory";
+
+const TRIGRAMS_STORE = "trigrams";
 
 const TRIPLE_INDEX = "[book+chapter+verse]";
 const UPDATED_AT_INDEX = "updatedAt";
@@ -145,6 +147,10 @@ const upgradeDatabase = (db: IDBDatabase, tx: IDBTransaction) => {
 
   if (!db.objectStoreNames.contains(META_STORE)) {
     db.createObjectStore(META_STORE, { keyPath: "key" });
+  }
+
+  if (!db.objectStoreNames.contains(TRIGRAMS_STORE)) {
+    db.createObjectStore(TRIGRAMS_STORE, { keyPath: "trigram" });
   }
 
   if (db.objectStoreNames.contains(LEGACY_HISTORY_STORE)) {
@@ -385,27 +391,63 @@ export const versesByRange = (lower: Array<number>, upper: Array<number>) =>
  *
  * @param predicate - The row test.
  * @param limit - The maximum rows to collect.
+ * @param options - Optional abort signal; aborts the scan per chunk.
  * @returns The matching verses.
  */
 export const versesMatching = (
   predicate: (row: BibleVerse) => boolean,
-  limit: number
+  limit: number,
+  options?: { signal?: AbortSignal }
 ) =>
   openDatabase().then((db) => {
     const { promise, resolve, reject } =
       Promise.withResolvers<Array<BibleVerse>>();
 
-    const matches: Array<BibleVerse> = [];
+    const signal = options?.signal;
 
-    const request = db
-      .transaction(VERSES_STORE, READONLY)
-      .objectStore(VERSES_STORE)
-      .openCursor();
+    if (signal?.aborted) {
+      reject(signal.reason ?? new DOMException("Aborted", "AbortError"));
+
+      return promise;
+    }
+
+    const matches: Array<BibleVerse> = [];
+    let scanned = 0;
+    let settled = false;
+
+    const tx = db.transaction(VERSES_STORE, READONLY);
+    const request = tx.objectStore(VERSES_STORE).openCursor();
+
+    const abort = () => {
+      if (settled) {
+        return;
+      }
+
+      settled = true;
+
+      try {
+        tx.abort();
+      } catch {
+        // WARNING: abort() throws on a finished transaction; rejection below still ends the search.
+      }
+
+      reject(signal?.reason ?? new DOMException("Aborted", "AbortError"));
+    };
+
+    signal?.addEventListener("abort", abort, { once: true });
 
     request.addEventListener("success", () => {
+      if (settled || signal?.aborted) {
+        abort();
+
+        return;
+      }
+
       const cursor = request.result;
 
       if (cursor === null || matches.length >= limit) {
+        settled = true;
+        signal?.removeEventListener("abort", abort);
         resolve(matches);
 
         return;
@@ -415,9 +457,23 @@ export const versesMatching = (
         matches.push(cursor.value);
       }
 
+      scanned += 1;
+
+      if (scanned % 200 === 0 && signal?.aborted) {
+        abort();
+
+        return;
+      }
+
       cursor.continue();
     });
     request.addEventListener("error", () => {
+      if (settled) {
+        return;
+      }
+
+      settled = true;
+      signal?.removeEventListener("abort", abort);
       reject(request.error);
     });
 
@@ -534,6 +590,188 @@ export const highlightsPage = (offset: number, limit: number) =>
       .objectStore(HIGHLIGHTS_STORE)
       .index(UPDATED_AT_INDEX)
       .openCursor(null, "prev");
+
+    request.addEventListener("success", () => {
+      const cursor = request.result;
+
+      if (cursor === null || rows.length >= limit) {
+        resolve(rows);
+
+        return;
+      }
+
+      if (!advanced) {
+        advanced = true;
+        cursor.advance(offset);
+
+        return;
+      }
+
+      rows.push(cursor.value);
+      cursor.continue();
+    });
+    request.addEventListener("error", () => {
+      reject(request.error);
+    });
+
+    return promise;
+  });
+
+/** A trigram posting row: the trigram and the verse ids containing it. */
+export interface TrigramRow {
+  trigram: string;
+  ids: Array<number>;
+}
+
+/**
+ * Stores trigram postings in one transaction, replacing rows by trigram.
+ *
+ * @param rows - The postings to store.
+ * @returns A promise that resolves once the write commits.
+ */
+export const trigramsBulkPut = (rows: Array<TrigramRow>) =>
+  openDatabase().then((db) => {
+    const tx = db.transaction(TRIGRAMS_STORE, READWRITE);
+    const store = tx.objectStore(TRIGRAMS_STORE);
+
+    for (const row of rows) {
+      store.put(row);
+    }
+
+    return commit(tx);
+  });
+
+/**
+ * Reads one trigram posting.
+ *
+ * @param trigram - The trigram key.
+ * @returns The posting, or undefined when the index lacks it.
+ */
+export const trigramsGet = (trigram: string) =>
+  openDatabase().then((db) => {
+    const { promise, resolve, reject } = Promise.withResolvers<
+      TrigramRow | undefined
+    >();
+
+    const request = db
+      .transaction(TRIGRAMS_STORE, READONLY)
+      .objectStore(TRIGRAMS_STORE)
+      .get(trigram);
+
+    request.addEventListener("success", () => {
+      resolve(request.result ?? undefined);
+    });
+    request.addEventListener("error", () => {
+      reject(request.error);
+    });
+
+    return promise;
+  });
+
+/**
+ * Counts the stored trigram postings.
+ *
+ * @returns The posting count.
+ */
+export const trigramsCount = () =>
+  openDatabase().then((db) => {
+    const { promise, resolve, reject } = Promise.withResolvers<number>();
+
+    const request = db
+      .transaction(TRIGRAMS_STORE, READONLY)
+      .objectStore(TRIGRAMS_STORE)
+      .count();
+
+    request.addEventListener("success", () => {
+      resolve(request.result);
+    });
+    request.addEventListener("error", () => {
+      reject(request.error);
+    });
+
+    return promise;
+  });
+
+/**
+ * Clears the trigram store.
+ *
+ * @returns A promise that resolves once the write commits.
+ */
+export const trigramsClear = () =>
+  openDatabase().then((db) => {
+    const tx = db.transaction(TRIGRAMS_STORE, READWRITE);
+
+    tx.objectStore(TRIGRAMS_STORE).clear();
+
+    return commit(tx);
+  });
+
+/**
+ * Reads verses by id in one transaction, skipping ids with no stored row.
+ *
+ * @param ids - The verse ids to read.
+ * @returns The found verses in id order.
+ */
+const getOneVerse = (
+  store: IDBObjectStore,
+  id: number
+): Promise<BibleVerse | undefined> => {
+  const { promise, resolve, reject } = Promise.withResolvers<
+    BibleVerse | undefined
+  >();
+  const request = store.get(id);
+
+  request.addEventListener("success", () => {
+    resolve(request.result ?? undefined);
+  });
+  request.addEventListener("error", () => {
+    reject(request.error);
+  });
+
+  return promise;
+};
+
+export const versesBulkGet = (ids: Array<number>) =>
+  openDatabase().then(async (db) => {
+    if (ids.length === 0) {
+      return [];
+    }
+
+    const store = db
+      .transaction(VERSES_STORE, READONLY)
+      .objectStore(VERSES_STORE);
+    const found: Array<BibleVerse> = [];
+
+    for (const row of await Promise.all(
+      ids.map((id) => getOneVerse(store, id))
+    )) {
+      if (row !== undefined) {
+        found.push(row);
+      }
+    }
+
+    return found;
+  });
+
+/**
+ * Reads one page of verses in key order for chunked index builds.
+ *
+ * @param offset - The rows to skip from the start.
+ * @param limit - The maximum rows to collect.
+ * @returns The page, possibly shorter than limit at the end.
+ */
+export const versesPaged = (offset: number, limit: number) =>
+  openDatabase().then((db) => {
+    const { promise, resolve, reject } =
+      Promise.withResolvers<Array<BibleVerse>>();
+
+    const rows: Array<BibleVerse> = [];
+    let advanced = offset <= 0;
+
+    const request = db
+      .transaction(VERSES_STORE, READONLY)
+      .objectStore(VERSES_STORE)
+      .openCursor();
 
     request.addEventListener("success", () => {
       const cursor = request.result;
