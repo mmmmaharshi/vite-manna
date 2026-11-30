@@ -12,8 +12,7 @@
     "preview": "vp preview",
     "prepare": "vp config",
     "check": "ultracite check",
-    "fix": "ultracite fix",
-    "build:assets": "node scripts/build-bible-assets.mjs"
+    "fix": "ultracite fix"
   },
   "dependencies": {
     "@fontsource-variable/google-sans": "^5.3.1",

@@ -6,8 +6,8 @@ import {
   trigramsCount,
   trigramsGet,
   versesBulkGet,
+  versesEachChunk,
   versesMatching,
-  versesPaged,
 } from "./indexed-db";
 
 const META_CHAPTER_COUNTS = "chapterCounts";
@@ -249,30 +249,11 @@ export const clearSearchCache = () => {
 };
 
 const executeFullScan = async (needle: string, signal?: AbortSignal) => {
-  const matchesNeedle = (verse: BibleVerse) =>
-    haystackOf(verse).includes(needle);
-
-  for (let len = needle.length - 1; len >= 2; len -= 1) {
-    const prefix = getCachedSearch(needle.slice(0, len));
-
-    if (prefix === undefined) {
-      continue;
-    }
-
-    if (prefix.length < SEARCH_RESULT_LIMIT) {
-      const narrowed = prefix
-        .filter(matchesNeedle)
-        .slice(0, SEARCH_RESULT_LIMIT);
-
-      memoizeSearch(needle, narrowed);
-
-      return narrowed;
-    }
-  }
-
-  const rows = await versesMatching(matchesNeedle, SEARCH_RESULT_LIMIT, {
-    signal,
-  });
+  const rows = await versesMatching(
+    (verse) => haystackOf(verse).includes(needle),
+    SEARCH_RESULT_LIMIT,
+    { signal }
+  );
 
   memoizeSearch(needle, rows);
 
@@ -452,14 +433,24 @@ export const trigramsOf = (normalized: string) => {
  *
  * @returns True when the version key matches and postings exist.
  */
+let trigramReady: boolean | null = null;
+
 export const isTrigramIndexReady = async () => {
+  if (trigramReady !== null) {
+    return trigramReady;
+  }
+
   const entry = await db.meta.get(META_TRIGRAM_VERSION);
 
   if (entry?.value !== TRIGRAM_VERSION) {
+    trigramReady = false;
+
     return false;
   }
 
-  return (await trigramsCount()) > 0;
+  trigramReady = (await trigramsCount()) > 0;
+
+  return trigramReady;
 };
 
 /**
@@ -476,11 +467,7 @@ export const buildTrigramIndex = async () => {
 
   const postings = new Map<string, Array<number>>();
 
-  // Chunked reads (1000 rows in memory at a time); writes chunk below too.
-  for (let offset = 0; ; offset += TRIGRAM_PUT_CHUNK) {
-    // eslint-disable-next-line no-await-in-loop, react-doctor/async-await-in-loop -- pages must read serially
-    const page = await versesPaged(offset, TRIGRAM_PUT_CHUNK);
-
+  await versesEachChunk(TRIGRAM_PUT_CHUNK, (page) => {
     for (const verse of page) {
       const haystack = haystackOf(verse);
 
@@ -494,11 +481,7 @@ export const buildTrigramIndex = async () => {
         }
       }
     }
-
-    if (page.length < TRIGRAM_PUT_CHUNK) {
-      break;
-    }
-  }
+  });
 
   const rows = [...postings].map(([trigram, ids]) => ({ ids, trigram }));
 
@@ -508,6 +491,7 @@ export const buildTrigramIndex = async () => {
   }
 
   await db.meta.put({ key: META_TRIGRAM_VERSION, value: TRIGRAM_VERSION });
+  trigramReady = true;
 };
 
 /**
@@ -585,6 +569,7 @@ export const versesTrigram = async (
 export const resetTrigramIndex = async () => {
   await trigramsClear();
   await db.meta.bulkDelete([META_TRIGRAM_VERSION]);
+  trigramReady = false;
 };
 
 /**

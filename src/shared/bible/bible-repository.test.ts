@@ -210,7 +210,7 @@ describe("bible repository", () => {
       expect(fresh.map((v) => v.id)).toHaveLength(2);
     });
 
-    it("serves a narrowing query from the cached hit-set", async () => {
+    it("serves a repeated query from the memo without rescanning", async () => {
       await putVerses([
         { book: 1, chapter: 1, id: 1, text: "god is good", verse: 1 },
         { book: 1, chapter: 1, id: 2, text: "godly love endures", verse: 2 },
@@ -223,9 +223,9 @@ describe("bible repository", () => {
 
       await db.verses.clear();
 
-      const narrowed = await searchVerses("godl");
+      const repeated = await searchVerses("god");
 
-      expect(narrowed.map((v) => v.id)).toStrictEqual([2]);
+      expect(repeated.map((v) => v.id)).toStrictEqual([1, 2]);
     });
   });
 

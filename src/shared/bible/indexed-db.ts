@@ -754,19 +754,22 @@ export const versesBulkGet = (ids: Array<number>) =>
   });
 
 /**
- * Reads one page of verses in key order for chunked index builds.
+ * Streams every verse in key order, one chunk at a time, in a single cursor
+ * pass. The callback must be synchronous; it runs once per full chunk plus
+ * once for the final partial chunk.
  *
- * @param offset - The rows to skip from the start.
- * @param limit - The maximum rows to collect.
- * @returns The page, possibly shorter than limit at the end.
+ * @param chunkSize - The rows per callback.
+ * @param onChunk - Receives each chunk in key order.
+ * @returns A promise that resolves once the cursor is exhausted.
  */
-export const versesPaged = (offset: number, limit: number) =>
+export const versesEachChunk = (
+  chunkSize: number,
+  onChunk: (rows: Array<BibleVerse>) => void
+) =>
   openDatabase().then((db) => {
-    const { promise, resolve, reject } =
-      Promise.withResolvers<Array<BibleVerse>>();
+    const { promise, resolve, reject } = Promise.withResolvers<void>();
 
-    const rows: Array<BibleVerse> = [];
-    let advanced = offset <= 0;
+    let batch: Array<BibleVerse> = [];
 
     const request = db
       .transaction(VERSES_STORE, READONLY)
@@ -776,20 +779,25 @@ export const versesPaged = (offset: number, limit: number) =>
     request.addEventListener("success", () => {
       const cursor = request.result;
 
-      if (cursor === null || rows.length >= limit) {
-        resolve(rows);
+      if (cursor === null) {
+        if (batch.length > 0) {
+          onChunk(batch);
+        }
+
+        resolve();
 
         return;
       }
 
-      if (!advanced) {
-        advanced = true;
-        cursor.advance(offset);
+      batch.push(cursor.value);
 
-        return;
+      if (batch.length >= chunkSize) {
+        const full = batch;
+
+        batch = [];
+        onChunk(full);
       }
 
-      rows.push(cursor.value);
       cursor.continue();
     });
     request.addEventListener("error", () => {

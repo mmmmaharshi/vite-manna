@@ -34,7 +34,6 @@ const SearchPage = ({ onNavigateToReader }: SearchPageProps) => {
   const [results, setResults] = useState<Array<BibleVerse>>([]);
   const [status, setStatus] = useState<SearchStatus>("idle");
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const requestIdRef = useRef(0);
   const abortRef = useRef<AbortController | null>(null);
 
   const clearSearch = () => {
@@ -53,9 +52,8 @@ const SearchPage = ({ onNavigateToReader }: SearchPageProps) => {
   };
 
   const executeSearch = useCallback(async (q: string) => {
-    const requestId = requestIdRef.current + 1;
-
-    requestIdRef.current = requestId;
+    // Abort-then-replace is the single staleness story: a superseded search
+    // rejects with AbortError (ignored below), so it can never paint.
     abortRef.current?.abort();
 
     const controller = new AbortController();
@@ -66,18 +64,10 @@ const SearchPage = ({ onNavigateToReader }: SearchPageProps) => {
     try {
       const verses = await searchVerses(q, { signal: controller.signal });
 
-      if (requestIdRef.current !== requestId) {
-        return;
-      }
-
       setResults(verses);
       setStatus(verses.length > 0 ? "results" : "empty");
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") {
-        return;
-      }
-
-      if (requestIdRef.current !== requestId) {
         return;
       }
 
