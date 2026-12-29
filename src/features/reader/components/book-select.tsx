@@ -16,10 +16,19 @@ interface BookSelectProps {
 }
 
 const renderBookItem = (book: NamedBook) => (
-  <ListBox.Item id={book.id} key={book.id} textValue={book.name}>
-    <Label>
-      {book.name} · {book.chapterCount} అధ్యాయాలు
-    </Label>
+  <ListBox.Item
+    id={book.id}
+    key={book.id}
+    textValue={book.name}
+    className="min-h-11 px-3 py-2"
+  >
+    <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+      <Label className="truncate text-sm font-medium">{book.name}</Label>
+      <span className="text-muted text-xs leading-tight">
+        {book.chapterCount} అధ్యాయాలు
+      </span>
+    </div>
+    <ListBox.ItemIndicator />
   </ListBox.Item>
 );
 
