@@ -2,6 +2,10 @@
 
 Bible reading app (manna) built with Vite+ and React 19. Offline-first: all data is stored locally in IndexedDB (Dexie); there is no backend.
 
+## Design
+
+Follow [DESIGN.md](./DESIGN.md) for all visual and interaction decisions.
+
 ## Coding Standards (must follow)
 
 - Follow the `$coding-standards` skill — required reading, must follow for every change. Load it before starting work.
