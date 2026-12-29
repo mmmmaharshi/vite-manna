@@ -49,10 +49,10 @@ const DownloadDialog = ({ progress = null }: DownloadDialogProps) => {
             level={2}
             className="text-lg font-semibold"
           >
-            Preparing Manna
+            Getting your Bible ready
           </Typography.Heading>
           <Typography.Paragraph size="sm" color="muted">
-            Downloading Bible data once (~12 MB). Stay on Wi-Fi.
+            One-time download · about 12 MB
           </Typography.Paragraph>
         </div>
       </Surface>
