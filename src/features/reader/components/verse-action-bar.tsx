@@ -168,8 +168,8 @@ const VerseActionBarInnerComponent = ({ verses }: VerseActionBarProps) => {
   const cols = selectionGridCols(visibleButtonCount);
 
   return (
-    <div className="pb-bar-safe pointer-events-none fixed inset-x-0 bottom-[3.5rem] z-40 overscroll-contain px-3 pt-3">
-      <Surface className="pointer-events-auto mx-auto w-full border px-4 py-3 shadow-lg">
+    <div className="pb-bar-safe pointer-events-none fixed inset-x-0 bottom-14 z-40 overscroll-contain px-3 pt-3">
+      <Surface className="bg-overlay text-overlay-foreground shadow-overlay pointer-events-auto mx-auto w-full rounded-3xl px-4 py-3">
         <div className="mb-3 flex items-center justify-between">
           <span className="text-sm font-medium tabular-nums">
             {selectedVerseIds.length} selected
@@ -185,11 +185,12 @@ const VerseActionBarInnerComponent = ({ verses }: VerseActionBarProps) => {
               <Button
                 variant="tertiary"
                 isIconOnly
+                size="lg"
+                fullWidth
                 aria-label="Copy link to verse"
-                className="h-12 w-full rounded-xl"
                 onPress={handleCopyLink}
               >
-                <LinkIcon aria-hidden="true" className="h-5 w-5" />
+                <LinkIcon aria-hidden="true" />
               </Button>
               <Tooltip.Content placement="top">Copy Link</Tooltip.Content>
             </Tooltip>
@@ -198,11 +199,12 @@ const VerseActionBarInnerComponent = ({ verses }: VerseActionBarProps) => {
             <Button
               variant="tertiary"
               isIconOnly
+              size="lg"
+              fullWidth
               aria-label="Share verses"
-              className="h-12 w-full rounded-xl"
               onPress={handleShare}
             >
-              <ArrowUpFromSquare aria-hidden="true" className="h-5 w-5" />
+              <ArrowUpFromSquare aria-hidden="true" />
             </Button>
             <Tooltip.Content placement="top">Share</Tooltip.Content>
           </Tooltip>
@@ -210,24 +212,26 @@ const VerseActionBarInnerComponent = ({ verses }: VerseActionBarProps) => {
             <Button
               variant="tertiary"
               isIconOnly
+              size="lg"
+              fullWidth
               aria-label="Highlight"
-              className="h-12 w-full rounded-xl"
               onPress={handleHighlight}
             >
-              <Star aria-hidden="true" className="h-5 w-5" />
+              <Star aria-hidden="true" />
             </Button>
             <Tooltip.Content placement="top">Highlight</Tooltip.Content>
           </Tooltip>
           {allSelectedHighlighted && (
             <Tooltip delay={0}>
               <Button
-                variant="tertiary"
+                variant="danger-soft"
                 isIconOnly
+                size="lg"
+                fullWidth
                 aria-label="Remove highlight"
-                className="h-12 w-full rounded-xl"
                 onPress={handleRemoveHighlight}
               >
-                <TrashBin aria-hidden="true" className="h-5 w-5" />
+                <TrashBin aria-hidden="true" />
               </Button>
               <Tooltip.Content placement="top">
                 Remove Highlight

@@ -1,4 +1,11 @@
-import { Header, ListBox, Select, Separator } from "@heroui/react";
+import {
+  Description,
+  Header,
+  Label,
+  ListBox,
+  Select,
+  Separator,
+} from "@heroui/react";
 import { memo, useEffect } from "react";
 
 import {
@@ -17,20 +24,12 @@ interface BookSelectProps {
 }
 
 const renderBookItem = (book: NamedBook) => (
-  <ListBox.Item
-    id={book.id}
-    key={book.id}
-    textValue={book.name}
-    className="data-[focused=true]:bg-accent/10 data-[selected=true]:bg-accent/15 rounded-lg"
-  >
-    {({ isSelected }) => (
-      <div className="flex flex-col gap-1">
-        <span className={cn(isSelected && "text-accent font-semibold")}>
-          {book.name}
-        </span>
-        <span className="text-muted text-xs">{book.chapterCount} అధ్యాయాలు</span>
-      </div>
-    )}
+  <ListBox.Item id={book.id} key={book.id} textValue={book.name}>
+    <div className="flex flex-col gap-1">
+      <Label>{book.name}</Label>
+      <Description>{book.chapterCount} అధ్యాయాలు</Description>
+    </div>
+    <ListBox.ItemIndicator />
   </ListBox.Item>
 );
 

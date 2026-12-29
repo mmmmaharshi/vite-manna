@@ -1,3 +1,4 @@
+import { ToggleButton } from "@heroui/react";
 import { memo, useCallback, useEffect, useMemo, useRef } from "react";
 
 import type { BibleVerse } from "../../../shared/bible";
@@ -39,7 +40,7 @@ const VerseRowView = ({
     [registerRef, verse.verse]
   );
 
-  const handleClick = useCallback(() => {
+  const handleSelectedChange = useCallback(() => {
     onToggle(verse.id);
   }, [onToggle, verse.id]);
 
@@ -48,24 +49,26 @@ const VerseRowView = ({
       {isHighlighted && (
         <div aria-hidden="true" className="highlight-strip highlight" />
       )}
-      <button
-        type="button"
-        aria-pressed={isSelected}
+      <ToggleButton
+        isSelected={isSelected}
+        variant="ghost"
+        onChange={handleSelectedChange}
         className={cn(
-          "relative z-[1] block min-h-11 w-full rounded-md px-2 py-2.5 text-left transition-colors",
-          isSelected
-            ? "bg-accent/15 hover:bg-accent/20"
-            : "hover:bg-surface-secondary",
+          "h-auto min-h-11 w-full justify-start rounded-md px-2 py-2 text-left font-normal whitespace-normal",
           isPermalink && "motion-safe:animate-permalink-flash"
         )}
-        onClick={handleClick}
       >
         <span className={cn(fontSizeClass(fontSize), "leading-relaxed")}>
           <sup className="text-muted text-superscript me-1">{verse.verse}</sup>
           {verse.text}
-          {isHighlighted && <span aria-hidden="true" className="hl-dot" />}
+          {isHighlighted && (
+            <>
+              <span aria-hidden="true" className="hl-dot" />
+              <span className="sr-only"> (highlighted)</span>
+            </>
+          )}
         </span>
-      </button>
+      </ToggleButton>
     </li>
   );
 };

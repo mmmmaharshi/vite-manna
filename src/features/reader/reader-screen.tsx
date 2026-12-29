@@ -225,20 +225,17 @@ const ReaderScreen = () => {
 
   return (
     <Page>
-      <PageHeader
-        className="py-2.5 pt-3.5"
-        innerClassName="flex flex-col gap-2"
-      >
+      <PageHeader className="py-3" innerClassName="flex flex-col gap-2">
         <div className="flex items-stretch gap-1">
           <Button
             variant="tertiary"
+            isIconOnly
             aria-label="Previous book"
-            size="sm"
             isDisabled={isFirstBook}
             onPress={handlePrevBook}
-            className="h-auto px-1.5"
+            className="h-full"
           >
-            <ChevronLeft className="h-4 w-4" />
+            <ChevronLeft />
           </Button>
           <BookSelect
             books={books}
@@ -248,13 +245,13 @@ const ReaderScreen = () => {
           />
           <Button
             variant="tertiary"
+            isIconOnly
             aria-label="Next book"
             isDisabled={isLastBook}
-            size="sm"
             onPress={handleNextBook}
-            className="h-auto px-1.5"
+            className="h-full"
           >
-            <ChevronRight className="h-4 w-4" />
+            <ChevronRight />
           </Button>
         </div>
         <ChapterStrip
