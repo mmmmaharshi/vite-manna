@@ -36,6 +36,9 @@ export const useBooks = (enabled = true) => {
       }
 
       if (cachedLoaded && reloadToken === 0) {
+        setBooks(cachedBooks);
+        setHasLoadedBooks(true);
+
         return;
       }
 

@@ -1,26 +1,27 @@
 import { useEffect, useRef } from "react";
 
+import type { NamedBook } from "../../../shared/bible";
 import { selectIsSelectionMode, useReaderStore } from "../store/reader-store";
 import { navigateChapter } from "./navigate-chapter";
-import { useBooks } from "./use-books";
 
 const SWIPE_THRESHOLD = 50;
 const SWIPE_TIME_MAX = 400;
 
 interface UseSwipeAndKeyboardOptions {
   elementRef: React.RefObject<HTMLElement | null>;
+  books: Array<NamedBook>;
 }
 
 /**
  * Drives chapter navigation from touch swipes and arrow keys.
  *
- * @param options - The element to listen on.
+ * @param options - The element to listen on and the loaded books.
  * @returns Nothing.
  */
 export const useSwipeAndKeyboard = ({
   elementRef,
+  books,
 }: UseSwipeAndKeyboardOptions) => {
-  const { books } = useBooks();
   const book = useReaderStore((state) => state.book);
   const chapter = useReaderStore((state) => state.chapter);
   const isSelectionMode = useReaderStore(selectIsSelectionMode);

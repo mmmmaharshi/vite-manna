@@ -173,7 +173,7 @@ const ReaderScreen = ({ boot }: ReaderScreenProps) => {
 
   const verseSectionRef = useRef<HTMLElement>(null);
 
-  useSwipeAndKeyboard({ elementRef: verseSectionRef });
+  useSwipeAndKeyboard({ books, elementRef: verseSectionRef });
 
   const selectedBookSummary = books.find((candidate) => candidate.id === book);
 
