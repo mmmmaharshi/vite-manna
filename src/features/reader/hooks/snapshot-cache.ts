@@ -23,8 +23,7 @@ const isStoredVerse = (value: unknown) =>
   "verse" in value &&
   typeof value.verse === "number" &&
   "text" in value &&
-  typeof value.text === "string" &&
-  (!("textSearch" in value) || typeof value.textSearch === "string");
+  typeof value.text === "string";
 
 const isStoredSnapshot = (value: unknown): value is ReaderSnapshot =>
   isRecord(value) &&

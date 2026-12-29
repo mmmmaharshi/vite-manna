@@ -1,4 +1,4 @@
-import { Book, Gear, Magnifier, Star } from "@gravity-ui/icons";
+import { Book, Gear, Star } from "@gravity-ui/icons";
 import { Button, Surface } from "@heroui/react";
 
 import { cn } from "../shared/lib/cn";
@@ -6,7 +6,7 @@ import { cn } from "../shared/lib/cn";
 /**
  * The bottom navigation tab.
  */
-export type TabId = "reader" | "search" | "highlights" | "settings";
+export type TabId = "reader" | "highlights" | "settings";
 
 interface BottomNavProps {
   activeTab: TabId;
@@ -15,7 +15,6 @@ interface BottomNavProps {
 
 const TABS: Array<{ id: TabId; label: string; Icon: typeof Book }> = [
   { Icon: Book, id: "reader", label: "Reading" },
-  { Icon: Magnifier, id: "search", label: "Search" },
   { Icon: Star, id: "highlights", label: "Highlights" },
   { Icon: Gear, id: "settings", label: "Settings" },
 ];

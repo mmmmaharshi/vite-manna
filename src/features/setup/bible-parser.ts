@@ -235,7 +235,6 @@ export const readBible = (bible: BibleResponse) => {
           chapter: chapterNumber,
           id: Number(verseId),
           verse: verseIndex + 1,
-          textSearch: text.normalize("NFC").toLowerCase(),
         };
         index += 1;
       }

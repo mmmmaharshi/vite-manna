@@ -4,7 +4,6 @@ import { beforeEach, describe, expect, it } from "vite-plus/test";
 import {
   clearBibleSeed,
   clearChapterCountsCache,
-  clearSearchCache,
   getBookSummaries,
   getChapterNumbers,
   getHighlights,
@@ -14,7 +13,6 @@ import {
   markBibleSeeded,
   putVerses,
   removeHighlight,
-  searchVerses,
   upsertHighlight,
 } from "./bible-repository";
 import { db } from "./db";
@@ -31,7 +29,6 @@ const versesFor = (book: number, chapter: number, texts: Array<string>) =>
 describe("bible repository", () => {
   beforeEach(async () => {
     clearChapterCountsCache();
-    clearSearchCache();
     await Promise.all([
       db.verses.clear(),
       db.meta.clear(),
@@ -152,80 +149,6 @@ describe("bible repository", () => {
 
     it("returns nothing without a seed", async () => {
       await expect(getBookSummaries()).resolves.toStrictEqual([]);
-    });
-  });
-
-  describe(searchVerses, () => {
-    it("matches case-insensitively and ignores a blank query", async () => {
-      await putVerses([
-        { book: 1, chapter: 1, id: 1, text: "In the beginning God", verse: 1 },
-        { book: 1, chapter: 1, id: 2, text: "the darkness", verse: 2 },
-      ]);
-
-      const matches = await searchVerses("GOD");
-
-      expect(matches.map((v) => v.id)).toStrictEqual([1]);
-      await expect(searchVerses("   ")).resolves.toStrictEqual([]);
-    });
-
-    it("skips one-character queries without scanning the table", async () => {
-      await putVerses([
-        { book: 1, chapter: 1, id: 1, text: "In the beginning God", verse: 1 },
-      ]);
-
-      await expect(searchVerses("a")).resolves.toStrictEqual([]);
-    });
-
-    it("caps the results", async () => {
-      await putVerses(
-        versesFor(
-          1,
-          1,
-          Array.from({ length: 60 }, () => "manna")
-        )
-      );
-
-      const results = await searchVerses("manna");
-
-      expect(results).toHaveLength(50);
-    });
-
-    it("discards a superseded search without crashing", async () => {
-      await putVerses(
-        versesFor(1, 1, ["manna bread from heaven", "daily manna provision"])
-      );
-
-      const stale = new AbortController();
-
-      const pending = searchVerses("manna stale query", {
-        signal: stale.signal,
-      });
-
-      stale.abort();
-
-      await expect(pending).rejects.toMatchObject({ name: "AbortError" });
-
-      const fresh = await searchVerses("manna");
-
-      expect(fresh.map((v) => v.id)).toHaveLength(2);
-    });
-
-    it("serves a repeated query from the memo without rescanning", async () => {
-      await putVerses([
-        { book: 1, chapter: 1, id: 1, text: "god is good", verse: 1 },
-        { book: 1, chapter: 1, id: 2, text: "godly love endures", verse: 2 },
-        { book: 1, chapter: 1, id: 3, text: "unrelated verse", verse: 3 },
-      ]);
-
-      const first = await searchVerses("god");
-
-      expect(first.map((v) => v.id)).toStrictEqual([1, 2]);
-
-      await db.verses.clear();
-
-      const repeated = await searchVerses("god");
-
-      expect(repeated.map((v) => v.id)).toStrictEqual([1, 2]);
     });
   });
 

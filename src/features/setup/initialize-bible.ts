@@ -4,11 +4,6 @@ import {
   markBibleSeeded,
   putVerses,
 } from "../../shared/bible";
-import {
-  buildTrigramIndex,
-  clearSearchCache,
-  resetTrigramIndex,
-} from "../../shared/bible/bible-repository";
 import { db } from "../../shared/bible/db";
 import { recordLastCrash } from "../../shared/lib/persistence";
 import { clearSnapshotCache } from "../reader/hooks/snapshot-cache";
@@ -20,10 +15,6 @@ const SEED_CHUNK_SIZE = 1000;
 const PARSED_PERCENT = 75;
 const SAVED_PERCENT = 90;
 const DOWNLOAD_TIMEOUT_MS = 120_000;
-
-const onTrigramError = (error: unknown) => {
-  recordLastCrash("Trigram build failed", String(error));
-};
 
 /**
  * Downloads the Bible JSON once, then stores it in IndexedDB in chunks.
@@ -94,11 +85,7 @@ export const initializeBible = async (
 
   // WARNING: seed only after a good download and parse, or a failure destroys the old data.
   await clearBibleSeed();
-  await resetTrigramIndex().catch((error: unknown) => {
-    recordLastCrash("Trigram reset failed", String(error));
-  });
   clearSnapshotCache();
-  clearSearchCache();
 
   try {
     await putVerses(verses);
@@ -122,19 +109,6 @@ export const initializeBible = async (
   }
 
   await markBibleSeeded(chapterCounts);
-
-  if (typeof window !== "undefined") {
-    const idle = window.requestIdleCallback?.bind(window);
-
-    if (idle === undefined) {
-      window.setTimeout(
-        () => void buildTrigramIndex().catch(onTrigramError),
-        2000
-      );
-    } else {
-      idle(() => void buildTrigramIndex().catch(onTrigramError));
-    }
-  }
 
   onProgress?.(100);
 

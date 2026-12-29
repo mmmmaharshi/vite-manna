@@ -20,7 +20,6 @@ bun install && bun run dev
 
 - **Read** — any book, any chapter; swipe or arrow keys to move
 - **Highlight** — one tap per verse, yellow; revisit them in the Highlights tab
-- **Search** — full text, all 66 books, instant
 - **Share** — native share sheet, or copy a permalink to any verse
 - **Adjust** — font size S to 2XL, resets to S
 
@@ -44,12 +43,11 @@ bun install && bun run dev
 | --- | --- |
 | Read any book/chapter | `bible-repository.test` (snapshot, chapter clamp, bootstrap) |
 | Highlight one tap, yellow | `highlight-store.test`, `bible-repository.test` (upsert) |
-| Search all 66 books | `bible-repository.test` (empty query, 50-row limit) |
 | Share / permalink a verse | `reference.test`, `persistence.test` (URL round-trip) |
 | Font size S–2XL | `font-size.test`, `persistence.test` (stored size) |
 | Offline seed once | `initialize-bible.test` (download, batch, seed flag) |
 | Boot → reader / retry | `resolve-shell-status.test`, `reader-store.test`, `splash-contract.test` |
-| Cold-launch / search journeys | Not covered — no component or e2e harness yet |
+| Cold-launch journeys | Not covered — no component or e2e harness yet |
 
 ## Stack
 

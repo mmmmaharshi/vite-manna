@@ -234,7 +234,6 @@ describe("bible database", () => {
     await expect(listStores()).resolves.toStrictEqual([
       "highlights",
       "meta",
-      "trigrams",
       "verses",
     ]);
 
@@ -263,7 +262,6 @@ describe("bible database", () => {
     await expect(listStores()).resolves.toStrictEqual([
       "highlights",
       "meta",
-      "trigrams",
       "verses",
     ]);
   });
@@ -293,7 +291,6 @@ describe("bible database", () => {
     await expect(listStores()).resolves.toStrictEqual([
       "highlights",
       "meta",
-      "trigrams",
       "verses",
     ]);
   });

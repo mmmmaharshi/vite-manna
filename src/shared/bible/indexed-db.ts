@@ -1,15 +1,13 @@
 import type { BibleVerse, Highlight, MetaEntry } from "./db";
 
 const DB_NAME = "BibleDB";
-const DB_VERSION = 19;
+const DB_VERSION = 20;
 
 const VERSES_STORE = "verses";
 const META_STORE = "meta";
 const HIGHLIGHTS_STORE = "highlights";
 const LEGACY_V12_STORE = "highlightsV12";
 const LEGACY_HISTORY_STORE = "readingHistory";
-
-const TRIGRAMS_STORE = "trigrams";
 
 const TRIPLE_INDEX = "[book+chapter+verse]";
 const UPDATED_AT_INDEX = "updatedAt";
@@ -50,8 +48,7 @@ const isBibleVerse = (value: unknown): value is BibleVerse =>
   "verse" in value &&
   typeof value.verse === "number" &&
   "text" in value &&
-  typeof value.text === "string" &&
-  (!("textSearch" in value) || typeof value.textSearch === "string");
+  typeof value.text === "string";
 
 const isHighlight = (value: unknown): value is Highlight =>
   isRecord(value) &&
@@ -71,14 +68,6 @@ const isHighlight = (value: unknown): value is Highlight =>
   typeof value.createdAt === "number" &&
   "updatedAt" in value &&
   typeof value.updatedAt === "number";
-
-const isTrigramRow = (value: unknown): value is TrigramRow =>
-  isRecord(value) &&
-  "trigram" in value &&
-  typeof value.trigram === "string" &&
-  "ids" in value &&
-  Array.isArray(value.ids) &&
-  value.ids.every((id) => typeof id === "number");
 
 const isMigratableRow = (value: unknown): value is LegacyHighlightRow => {
   if (typeof value !== "object" || value === null) {
@@ -199,8 +188,8 @@ const upgradeDatabase = (db: IDBDatabase, tx: IDBTransaction) => {
     db.createObjectStore(META_STORE, { keyPath: "key" });
   }
 
-  if (!db.objectStoreNames.contains(TRIGRAMS_STORE)) {
-    db.createObjectStore(TRIGRAMS_STORE, { keyPath: "trigram" });
+  if (db.objectStoreNames.contains("trigrams")) {
+    db.deleteObjectStore("trigrams");
   }
 
   if (db.objectStoreNames.contains(LEGACY_HISTORY_STORE)) {
@@ -665,195 +654,6 @@ export const highlightsPage = (offset: number, limit: number) =>
 
       if (isHighlight(value)) {
         rows.push(value);
-      }
-
-      cursor.continue();
-    });
-    request.addEventListener("error", () => {
-      reject(request.error);
-    });
-
-    return promise;
-  });
-
-/** A trigram posting row: the trigram and the verse ids containing it. */
-export interface TrigramRow {
-  trigram: string;
-  ids: Array<number>;
-}
-
-/**
- * Stores trigram postings in one transaction, replacing rows by trigram.
- *
- * @param rows - The postings to store.
- * @returns A promise that resolves once the write commits.
- */
-export const trigramsBulkPut = (rows: Array<TrigramRow>) =>
-  openDatabase().then((db) => {
-    const tx = db.transaction(TRIGRAMS_STORE, READWRITE);
-    const store = tx.objectStore(TRIGRAMS_STORE);
-
-    for (const row of rows) {
-      store.put(row);
-    }
-
-    return commit(tx);
-  });
-
-/**
- * Reads one trigram posting.
- *
- * @param trigram - The trigram key.
- * @returns The posting, or undefined when the index lacks it.
- */
-export const trigramsGet = (trigram: string) =>
-  openDatabase().then((db) => {
-    const { promise, resolve, reject } = Promise.withResolvers<
-      TrigramRow | undefined
-    >();
-
-    const request = db
-      .transaction(TRIGRAMS_STORE, READONLY)
-      .objectStore(TRIGRAMS_STORE)
-      .get(trigram);
-
-    request.addEventListener("success", () => {
-      const result: unknown = request.result;
-
-      resolve(isTrigramRow(result) ? result : undefined);
-    });
-    request.addEventListener("error", () => {
-      reject(request.error);
-    });
-
-    return promise;
-  });
-
-/**
- * Counts the stored trigram postings.
- *
- * @returns The posting count.
- */
-export const trigramsCount = () =>
-  openDatabase().then((db) => {
-    const { promise, resolve, reject } = Promise.withResolvers<number>();
-
-    const request = db
-      .transaction(TRIGRAMS_STORE, READONLY)
-      .objectStore(TRIGRAMS_STORE)
-      .count();
-
-    request.addEventListener("success", () => {
-      resolve(request.result);
-    });
-    request.addEventListener("error", () => {
-      reject(request.error);
-    });
-
-    return promise;
-  });
-
-/**
- * Clears the trigram store.
- *
- * @returns A promise that resolves once the write commits.
- */
-export const trigramsClear = () =>
-  openDatabase().then((db) => {
-    const tx = db.transaction(TRIGRAMS_STORE, READWRITE);
-
-    tx.objectStore(TRIGRAMS_STORE).clear();
-
-    return commit(tx);
-  });
-
-const getOneVerse = (store: IDBObjectStore, id: number) => {
-  const { promise, resolve, reject } = Promise.withResolvers<
-    BibleVerse | undefined
-  >();
-  const request = store.get(id);
-
-  request.addEventListener("success", () => {
-    const result: unknown = request.result;
-
-    resolve(isBibleVerse(result) ? result : undefined);
-  });
-  request.addEventListener("error", () => {
-    reject(request.error);
-  });
-
-  return promise;
-};
-
-export const versesBulkGet = (ids: Array<number>) =>
-  openDatabase().then(async (db) => {
-    if (ids.length === 0) {
-      return [];
-    }
-
-    const store = db
-      .transaction(VERSES_STORE, READONLY)
-      .objectStore(VERSES_STORE);
-    const found: Array<BibleVerse> = [];
-
-    for (const row of await Promise.all(
-      ids.map((id) => getOneVerse(store, id))
-    )) {
-      if (row !== undefined) {
-        found.push(row);
-      }
-    }
-
-    return found;
-  });
-
-/**
- * Streams every verse in key order, one chunk at a time, in a single cursor
- * pass. The callback must be synchronous; it runs once per full chunk plus
- * once for the final partial chunk.
- *
- * @param chunkSize - The rows per callback.
- * @param onChunk - Receives each chunk in key order.
- * @returns A promise that resolves once the cursor is exhausted.
- */
-export const versesEachChunk = (
-  chunkSize: number,
-  onChunk: (rows: Array<BibleVerse>) => void
-) =>
-  openDatabase().then((db) => {
-    const { promise, resolve, reject } = Promise.withResolvers<void>();
-
-    let batch: Array<BibleVerse> = [];
-
-    const request = db
-      .transaction(VERSES_STORE, READONLY)
-      .objectStore(VERSES_STORE)
-      .openCursor();
-
-    request.addEventListener("success", () => {
-      const cursor = request.result;
-
-      if (cursor === null) {
-        if (batch.length > 0) {
-          onChunk(batch);
-        }
-
-        resolve();
-
-        return;
-      }
-
-      const value: unknown = cursor.value;
-
-      if (isBibleVerse(value)) {
-        batch.push(value);
-      }
-
-      if (batch.length >= chunkSize) {
-        const full = batch;
-
-        batch = [];
-        onChunk(full);
       }
 
       cursor.continue();

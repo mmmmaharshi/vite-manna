@@ -28,6 +28,5 @@ export {
   removeHighlight,
   removeHighlights,
   upsertHighlights,
-  searchVerses,
   upsertHighlight,
 } from "./bible-repository";

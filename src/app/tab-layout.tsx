@@ -16,7 +16,6 @@ const HighlightsPage = lazy(
   () => import("../features/highlights/highlights-page")
 );
 
-const SearchPage = lazy(() => import("../features/search/search-page"));
 const SettingsPage = lazy(() => import("../features/settings/settings-page"));
 
 const pageFallback = (
@@ -75,12 +74,6 @@ const TabLayout = () => {
       <div className={cn(activeTab !== "reader" && "hidden")}>
         <ReaderScreen />
       </div>
-      <LazyTab
-        active={activeTab === "search"}
-        mounted={visitedTabs.has("search")}
-      >
-        <SearchPage onNavigateToReader={() => setActiveTab("reader")} />
-      </LazyTab>
       <LazyTab
         active={activeTab === "highlights"}
         mounted={visitedTabs.has("highlights")}

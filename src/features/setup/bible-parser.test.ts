@@ -80,7 +80,6 @@ describe(readBible, () => {
     const { verses } = readBible(parseBibleResponse(shipped));
 
     expect(verses.map((verse) => verse.id)).toStrictEqual([0, 1]);
-    expect(verses[0].textSearch).toBe("ఆదియందు");
   });
 
   it("rejects verse rows with a bad shape", () => {
@@ -103,19 +102,5 @@ describe(readBible, () => {
 
   it("rejects invalid JSON", () => {
     expect(() => parseBibleResponse("{")).toThrow(/JSON/u);
-  });
-
-  it("stores textSearch NFC-normalized and lowercased", () => {
-    const nfd = "\u0c15\u0c48".normalize("NFD");
-    const { verses } = readBible(
-      parseBibleResponse(
-        JSON.stringify({
-          Book: [{ Chapter: [{ Verse: [{ Verse: nfd, Verseid: 1 }] }] }],
-        })
-      )
-    );
-
-    expect(nfd).not.toBe("\u0c15\u0c48");
-    expect(verses[0]?.textSearch).toBe("\u0c15\u0c48");
   });
 });
