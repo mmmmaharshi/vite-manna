@@ -22,9 +22,12 @@ const SplashView = ({
 }: SplashViewProps) => (
   <main className="bg-background flex h-svh w-full items-center justify-center overflow-hidden px-6">
     <div className="bg-surface/75 border-border shadow-overlay flex w-full max-w-sm flex-col items-center rounded-3xl border px-6 py-8 text-center backdrop-blur-xl backdrop-saturate-150">
-      <div className="border-border bg-surface shadow-surface rounded-3xl border p-3">
-        <IconSVG width={80} height={80} aria-hidden="true" />
-      </div>
+      <IconSVG
+        className="splash-logo"
+        width={96}
+        height={96}
+        aria-hidden="true"
+      />
 
       <Typography.Heading
         level={1}

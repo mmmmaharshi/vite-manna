@@ -1,1 +1,38 @@
-<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><rect id="_r_8_" width="512" height="512" x="0" y="0" rx="128" fill="url(#_r_9_)" stroke="#FFFFFF" stroke-width="0" stroke-opacity="100%" paint-order="stroke"></rect><clipPath id="clip"><use xlink:href="#_r_8_"></use></clipPath><defs><linearGradient id="_r_9_" gradientUnits="userSpaceOnUse" gradientTransform="rotate(45)" style="transform-origin: center center;"><stop stop-color="#00B4DB"></stop><stop offset="1" stop-color="#003357"></stop></linearGradient><radialGradient id="_r_a_" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(256) rotate(90) scale(512)"><stop stop-color="white"></stop><stop offset="1" stop-color="white" stop-opacity="0"></stop></radialGradient></defs><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 16 16" width="352" height="352" x="80" y="80" alignment-baseline="middle" style="color: rgb(255, 255, 255); width: 352px; height: 352px;"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 3.75s-3-2-6.25-2v10.5c3.25 0 6.25 2 6.25 2m0-10.5s3-2 6.25-2v10.5c-3.25 0-6.25 2-6.25 2m0-10.5v10.5"></path></svg></svg>
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="64" y1="24" x2="448" y2="488" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#58C9FF"/>
+      <stop offset="0.45" stop-color="#0A84F8"/>
+      <stop offset="1" stop-color="#0641A0"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(150 92) rotate(52) scale(320 320)">
+      <stop stop-color="#FFFFFF" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="shade" x1="256" y1="320" x2="256" y2="512" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#001B4D" stop-opacity="0"/>
+      <stop offset="1" stop-color="#001B4D" stop-opacity="0.34"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="256" y1="0" x2="256" y2="512" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity="0.42"/>
+      <stop offset="0.45" stop-color="#FFFFFF" stop-opacity="0.1"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.18"/>
+    </linearGradient>
+    <filter id="bookShadow" x="80" y="110" width="352" height="330" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#00235C" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <path d="M154 0H358C443 0 512 69 512 154V358C512 443 443 512 358 512H154C69 512 0 443 0 358V154C0 69 69 0 154 0Z" fill="url(#bg)"/>
+  <path d="M154 0H358C443 0 512 69 512 154V358C512 443 443 512 358 512H154C69 512 0 443 0 358V154C0 69 69 0 154 0Z" fill="url(#glow)"/>
+  <path d="M154 0H358C443 0 512 69 512 154V358C512 443 443 512 358 512H154C69 512 0 443 0 358V154C0 69 69 0 154 0Z" fill="url(#shade)"/>
+  <path d="M158 5H354C441 5 507 71 507 158V354C507 441 441 507 354 507H158C71 507 5 441 5 354V158C5 71 71 5 158 5Z" stroke="url(#rim)" stroke-width="10"/>
+
+  <g filter="url(#bookShadow)">
+    <path d="M245 178C214 153 174 143 129 143C118 143 110 151 110 162V344C110 355 119 364 131 364C174 364 212 375 244 396C250 400 256 396 256 390V184C256 181 252 179 245 178Z" fill="#FFFFFF"/>
+    <path d="M267 178C298 153 338 143 383 143C394 143 402 151 402 162V344C402 355 393 364 381 364C338 364 300 375 268 396C262 400 256 396 256 390V184C256 181 260 179 267 178Z" fill="#FFFFFF" fill-opacity="0.93"/>
+    <path d="M256 182V394" stroke="#1B78E2" stroke-opacity="0.32" stroke-width="8" stroke-linecap="round"/>
+    <path d="M151 191C186 193 214 201 234 213M151 227C184 229 211 237 231 249M151 263C184 265 211 273 231 285" stroke="#8FCBFF" stroke-opacity="0.58" stroke-width="9" stroke-linecap="round"/>
+    <path d="M361 191C326 193 298 201 278 213M361 227C328 229 301 237 281 249M361 263C328 265 301 273 281 285" stroke="#8FCBFF" stroke-opacity="0.42" stroke-width="9" stroke-linecap="round"/>
+  </g>
+</svg>

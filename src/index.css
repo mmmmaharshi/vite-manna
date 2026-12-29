@@ -119,6 +119,10 @@ html {
   touch-action: manipulation;
 }
 
+.splash-logo {
+  filter: drop-shadow(0 14px 24px oklch(0.2103 0.0059 285.89 / 0.18));
+}
+
 @keyframes splash-progress-slide {
   from {
     transform: translateX(-64px);
