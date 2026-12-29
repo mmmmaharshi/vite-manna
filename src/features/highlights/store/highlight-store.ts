@@ -19,6 +19,7 @@ export interface HighlightStore {
   total: number | null;
   error: string | null;
   hydrate: (highlights: Array<Highlight>, full?: boolean) => void;
+  mergeHighlightedIds: (ids: Array<number>) => void;
   setTotal: (total: number | null) => void;
   setError: (message: string | null) => void;
   upsertLocal: (highlight: Highlight) => void;
@@ -52,6 +53,11 @@ export const useHighlightStore = create<HighlightStore>()(
     },
     loaded: false,
     loadedFull: false,
+    mergeHighlightedIds: (ids) => {
+      set((state) => ({
+        highlightedIds: new Set([...state.highlightedIds, ...ids]),
+      }));
+    },
     removeLocal: (verseId) => {
       set((state) => {
         if (!state.highlightedIds.has(verseId)) {

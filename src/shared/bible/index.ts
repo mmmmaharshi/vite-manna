@@ -16,9 +16,11 @@ export {
 
 export {
   clearBibleSeed,
+  clearChapterCountsCache,
   countHighlights,
   getBookSummaries,
   getContiguousChapterNumbers,
+  getHighlightIds,
   getHighlights,
   getReaderSnapshot,
   getVerses,

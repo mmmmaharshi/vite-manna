@@ -1,7 +1,7 @@
 import { ExpirationPlugin } from "workbox-expiration";
 import { cleanupOutdatedCaches, precacheAndRoute } from "workbox-precaching";
 import { registerRoute } from "workbox-routing";
-import { CacheFirst } from "workbox-strategies";
+import { StaleWhileRevalidate } from "workbox-strategies";
 
 declare let self: ServiceWorkerGlobalScope;
 
@@ -15,28 +15,12 @@ self.addEventListener("activate", () => {
 
 registerRoute(
   /bible\.json$/u,
-  new CacheFirst({
+  new StaleWhileRevalidate({
     cacheName: "bible-data",
     plugins: [
       new ExpirationPlugin({
         maxAgeSeconds: 60 * 60 * 24 * 365,
         maxEntries: 1,
-      }),
-    ],
-  })
-);
-
-registerRoute(
-  ({ request, url }) =>
-    url.origin === self.location.origin &&
-    url.pathname.startsWith("/assets/") &&
-    (request.destination === "script" || request.destination === "style"),
-  new CacheFirst({
-    cacheName: "app-chunks",
-    plugins: [
-      new ExpirationPlugin({
-        maxAgeSeconds: 60 * 60 * 24 * 30,
-        maxEntries: 60,
       }),
     ],
   })

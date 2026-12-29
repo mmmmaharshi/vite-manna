@@ -36,19 +36,13 @@ const readChapterCounts = async () => {
  * @returns True when the seed flag, chapter counts, and verses are present.
  */
 export const isBibleSeeded = async () => {
-  const entry = await db.meta.get(META_SEEDED);
+  const [entry, counts, count] = await Promise.all([
+    db.meta.get(META_SEEDED),
+    readChapterCounts(),
+    db.verses.count(),
+  ]);
 
-  if (entry?.value !== true) {
-    return false;
-  }
-
-  const counts = await readChapterCounts();
-
-  if (counts.length === 0) {
-    return false;
-  }
-
-  return (await db.verses.count()) > 0;
+  return entry?.value === true && counts.length > 0 && count > 0;
 };
 
 /**
@@ -266,6 +260,13 @@ export const removeHighlight = (verseId: number) =>
  * @returns The highlight count.
  */
 export const countHighlights = () => db.highlights.count();
+
+/**
+ * Lists the verse ids with highlights.
+ *
+ * @returns The highlighted verse ids.
+ */
+export const getHighlightIds = () => db.highlights.ids();
 
 /**
  * Lists highlights newest first, reading one bounded cursor window per page.

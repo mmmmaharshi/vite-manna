@@ -22,7 +22,6 @@
 @import "@heroui/styles/components/spinner.css" layer(components);
 @import "@heroui/styles/components/progress-circle.css" layer(components);
 @import "@heroui/styles/components/toast.css" layer(components);
-@import "@heroui/styles/components/search-field.css" layer(components);
 @import "@heroui/styles/components/header.css" layer(components);
 @import "@heroui/styles/components/separator.css" layer(components);
 @import "@heroui/styles/components/surface.css" layer(components);
@@ -118,6 +117,10 @@
 html {
   overflow: hidden;
   touch-action: manipulation;
+}
+
+@utility reader-text-inherit {
+  font-size: inherit;
 }
 
 .splash-logo {

@@ -3,9 +3,9 @@ import { memo, useCallback, useEffect, useMemo, useRef } from "react";
 
 import type { BibleVerse } from "../../../shared/bible";
 import { cn } from "../../../shared/lib/cn";
-import { fontSizeClass } from "../../../shared/lib/font-size";
+import { fontSizeStyle } from "../../../shared/lib/font-size";
 import { useFontSizeStore } from "../../../shared/lib/font-size-store";
-import { useHighlights } from "../../highlights/hooks/use-highlights";
+import { useHighlightIds } from "../../highlights/hooks/use-highlights";
 import { useReaderStore } from "../store/reader-store";
 
 interface VerseListProps {
@@ -29,8 +29,6 @@ const VerseRowView = ({
   onToggle,
   registerRef,
 }: VerseRowProps) => {
-  const fontSize = useFontSizeStore((state) => state.fontSize);
-
   const rowRef = useCallback(
     (element: HTMLLIElement | null) => {
       registerRef(verse.verse, element);
@@ -52,11 +50,11 @@ const VerseRowView = ({
         variant="ghost"
         onChange={handleSelectedChange}
         className={cn(
-          "h-auto min-h-11 w-full justify-start rounded-xl px-2 py-2 text-left font-normal whitespace-normal",
+          "reader-text-inherit h-auto min-h-11 w-full justify-start rounded-xl px-2 py-2 text-left font-normal whitespace-normal",
           isPermalink && "motion-safe:animate-permalink-flash"
         )}
       >
-        <span className={cn(fontSizeClass(fontSize), "leading-reader")}>
+        <span className="leading-reader">
           <sup className="text-muted text-superscript me-1">{verse.verse}</sup>
           {verse.text}
           {isHighlighted && <span className="sr-only"> (highlighted)</span>}
@@ -69,6 +67,7 @@ const VerseRowView = ({
 const VerseRow = memo(VerseRowView);
 
 const VerseListComponent = ({ verses }: VerseListProps) => {
+  const fontSize = useFontSizeStore((state) => state.fontSize);
   const selectedVerseIds = useReaderStore((state) => state.selectedVerseIds);
 
   const toggleVerseSelection = useReaderStore(
@@ -82,7 +81,7 @@ const VerseListComponent = ({ verses }: VerseListProps) => {
     [selectedVerseIds]
   );
 
-  const { highlightedIds } = useHighlights();
+  const highlightedIds = useHighlightIds();
 
   const handleToggleVerse = useCallback(
     (verseId: number) => {
@@ -137,7 +136,7 @@ const VerseListComponent = ({ verses }: VerseListProps) => {
   }, [permalinkVerse, verses]);
 
   return (
-    <ol className="flex flex-col gap-0">
+    <ol className="flex flex-col gap-0" style={fontSizeStyle(fontSize)}>
       {verses.map((verse) => (
         <VerseRow
           key={verse.id}

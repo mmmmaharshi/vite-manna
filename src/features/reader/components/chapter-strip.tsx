@@ -15,18 +15,16 @@ interface ChapterStripProps {
 interface ChapterButtonProps {
   buttonEls: RefObject<Map<number, HTMLButtonElement>>;
   chapterNumber: number;
+  isActive: boolean;
   onSelectChapter: (chapter: number) => void;
-  visibleChapter: number;
 }
 
 const ChapterButtonView = ({
   buttonEls,
   chapterNumber,
+  isActive,
   onSelectChapter,
-  visibleChapter,
 }: ChapterButtonProps) => {
-  const isActive = visibleChapter === chapterNumber;
-
   const buttonRef = useCallback(
     (element: HTMLButtonElement | null) => {
       if (element) {
@@ -137,8 +135,8 @@ const ChapterStripComponent = ({
               key={chapterNumber}
               buttonEls={buttonEls}
               chapterNumber={chapterNumber}
+              isActive={visibleChapter === chapterNumber}
               onSelectChapter={onSelectChapter}
-              visibleChapter={visibleChapter}
             />
           ))}
         </div>

@@ -6,6 +6,7 @@ const SNAPSHOT_CACHE_KEY = "manna.snapshot-cache";
 
 const snapshotCache = new Map<string, ReaderSnapshot>();
 let didLoadStored = false;
+let pendingPersist: ReturnType<typeof setTimeout> | null = null;
 
 const cacheKey = (book: number, chapter: number) => `${book}:${chapter}`;
 
@@ -40,6 +41,8 @@ const isStoredSnapshot = (value: unknown): value is ReaderSnapshot =>
     typeof value.chapter === "number");
 
 const persistSnapshots = () => {
+  pendingPersist = null;
+
   try {
     localStorage.setItem(
       SNAPSHOT_CACHE_KEY,
@@ -48,6 +51,14 @@ const persistSnapshots = () => {
   } catch (error) {
     recordLastCrash("Snapshot cache write failed", String(error));
   }
+};
+
+const schedulePersistSnapshots = () => {
+  if (pendingPersist !== null) {
+    return;
+  }
+
+  pendingPersist = setTimeout(persistSnapshots, 0);
 };
 
 const loadStoredSnapshots = () => {
@@ -137,7 +148,7 @@ export const cacheSnapshot = (snapshot: ReaderSnapshot) => {
   Object.freeze(frozen);
 
   snapshotCache.set(key, frozen);
-  persistSnapshots();
+  schedulePersistSnapshots();
 };
 
 /**
@@ -148,6 +159,11 @@ export const cacheSnapshot = (snapshot: ReaderSnapshot) => {
 export const clearSnapshotCache = () => {
   snapshotCache.clear();
   didLoadStored = true;
+
+  if (pendingPersist !== null) {
+    clearTimeout(pendingPersist);
+    pendingPersist = null;
+  }
 
   try {
     localStorage.removeItem(SNAPSHOT_CACHE_KEY);

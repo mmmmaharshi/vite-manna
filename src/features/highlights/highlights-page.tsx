@@ -8,7 +8,7 @@ import {
   Tooltip,
   Typography,
 } from "@heroui/react";
-import { useState } from "react";
+import { memo, useCallback, useState } from "react";
 
 import type { Highlight } from "../../shared/bible";
 import { copyToClipboard } from "../../shared/lib/browser";
@@ -45,6 +45,74 @@ const copyHighlight = async (hl: Highlight) => {
   }
 };
 
+interface HighlightCardProps {
+  hl: Highlight;
+  onNavigate: (hl: Highlight) => void;
+  onRemove: (hl: Highlight) => void;
+}
+
+const HighlightCardView = ({
+  hl,
+  onNavigate,
+  onRemove,
+}: HighlightCardProps) => (
+  <Surface className={HIGHLIGHT_CARD_CLASSES}>
+    <div className="flex items-center gap-1">
+      <span
+        aria-hidden="true"
+        className="highlight-marker ms-1 h-4 w-1 shrink-0 rounded-full"
+      />
+      <Button
+        variant="ghost"
+        size="sm"
+        className="min-w-0 flex-1 justify-start px-1 text-left"
+        onPress={() => onNavigate(hl)}
+      >
+        <Typography className="text-sm" weight="medium">
+          {formatReference(hl.book, hl.chapter, hl.verse)}
+        </Typography>
+      </Button>
+      <div className="flex shrink-0 gap-1">
+        <Tooltip delay={0}>
+          <Button
+            isIconOnly
+            size="sm"
+            variant="tertiary"
+            aria-label="Copy verse"
+            onPress={() => {
+              void copyHighlight(hl);
+            }}
+          >
+            <Copy aria-hidden="true" className="text-muted" />
+          </Button>
+          <Tooltip.Content placement="top">Copy Verse</Tooltip.Content>
+        </Tooltip>
+        <Tooltip delay={0}>
+          <Button
+            isIconOnly
+            size="sm"
+            variant="danger-soft"
+            aria-label="Remove highlight"
+            onPress={() => onRemove(hl)}
+          >
+            <TrashBin aria-hidden="true" />
+          </Button>
+          <Tooltip.Content placement="top">Remove Highlight</Tooltip.Content>
+        </Tooltip>
+      </div>
+    </div>
+
+    <Typography.Paragraph
+      size="sm"
+      className="leading-reader line-clamp-4 px-1 break-words sm:line-clamp-3"
+    >
+      {hl.text}
+    </Typography.Paragraph>
+  </Surface>
+);
+
+const HighlightCard = memo(HighlightCardView);
+
 const HighlightsPage = ({ onNavigateToReader }: HighlightsPageProps) => {
   const [visibleCount, setVisibleCount] = useState(HIGHLIGHTS_PAGE_SIZE);
 
@@ -53,10 +121,24 @@ const HighlightsPage = ({ onNavigateToReader }: HighlightsPageProps) => {
 
   const [pendingRemove, setPendingRemove] = useState<Highlight | null>(null);
 
-  const navigateToVerse = (ref: VerseRef) => {
-    useReaderStore.getState().goToVerse(ref);
-    onNavigateToReader();
-  };
+  const navigateToVerse = useCallback(
+    (ref: VerseRef) => {
+      useReaderStore.getState().goToVerse(ref);
+      onNavigateToReader();
+    },
+    [onNavigateToReader]
+  );
+
+  const handleNavigateHighlight = useCallback(
+    (hl: Highlight) => {
+      navigateToVerse({
+        book: hl.book,
+        chapter: hl.chapter,
+        verse: hl.verse,
+      });
+    },
+    [navigateToVerse]
+  );
 
   const handleRemove = async (hl: Highlight) => {
     try {
@@ -105,69 +187,12 @@ const HighlightsPage = ({ onNavigateToReader }: HighlightsPageProps) => {
             </Typography.Paragraph>
 
             {highlights.map((hl) => (
-              <Surface key={hl.verseId} className={HIGHLIGHT_CARD_CLASSES}>
-                <div className="flex items-center gap-1">
-                  <span
-                    aria-hidden="true"
-                    className="highlight-marker ms-1 h-4 w-1 shrink-0 rounded-full"
-                  />
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="min-w-0 flex-1 justify-start px-1 text-left"
-                    onPress={() =>
-                      navigateToVerse({
-                        book: hl.book,
-                        chapter: hl.chapter,
-                        verse: hl.verse,
-                      })
-                    }
-                  >
-                    <Typography className="text-sm" weight="medium">
-                      {formatReference(hl.book, hl.chapter, hl.verse)}
-                    </Typography>
-                  </Button>
-                  <div className="flex shrink-0 gap-1">
-                    <Tooltip delay={0}>
-                      <Button
-                        isIconOnly
-                        size="sm"
-                        variant="tertiary"
-                        aria-label="Copy verse"
-                        onPress={() => {
-                          void copyHighlight(hl);
-                        }}
-                      >
-                        <Copy aria-hidden="true" className="text-muted" />
-                      </Button>
-                      <Tooltip.Content placement="top">
-                        Copy Verse
-                      </Tooltip.Content>
-                    </Tooltip>
-                    <Tooltip delay={0}>
-                      <Button
-                        isIconOnly
-                        size="sm"
-                        variant="danger-soft"
-                        aria-label="Remove highlight"
-                        onPress={() => setPendingRemove(hl)}
-                      >
-                        <TrashBin aria-hidden="true" />
-                      </Button>
-                      <Tooltip.Content placement="top">
-                        Remove Highlight
-                      </Tooltip.Content>
-                    </Tooltip>
-                  </div>
-                </div>
-
-                <Typography.Paragraph
-                  size="sm"
-                  className="leading-reader line-clamp-4 px-1 break-words sm:line-clamp-3"
-                >
-                  {hl.text}
-                </Typography.Paragraph>
-              </Surface>
+              <HighlightCard
+                key={hl.verseId}
+                hl={hl}
+                onNavigate={handleNavigateHighlight}
+                onRemove={setPendingRemove}
+              />
             ))}
 
             {hasMore && (

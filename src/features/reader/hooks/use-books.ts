@@ -55,6 +55,31 @@ export interface UseBooksResult {
 
 let cachedBooks: Array<NamedBook> = readStoredBooks();
 let cachedLoaded = false;
+let inFlightBooks: Promise<Array<NamedBook>> | null = null;
+
+const loadBooks = () => {
+  if (inFlightBooks !== null) {
+    return inFlightBooks;
+  }
+
+  const promise = getBookSummaries()
+    .then((summaries) => {
+      const mapped = attachBookNames(summaries);
+
+      cachedBooks = mapped;
+      cachedLoaded = true;
+      writeStoredBooks(mapped);
+
+      return mapped;
+    })
+    .finally(() => {
+      inFlightBooks = null;
+    });
+
+  inFlightBooks = promise;
+
+  return promise;
+};
 
 /**
  * Loads the book list once per session, sharing one module cache.
@@ -85,17 +110,12 @@ export const useBooks = (enabled = true) => {
       }
 
       try {
-        const bookSummaries = await getBookSummaries();
+        const mapped = await loadBooks();
 
         if (!mounted) {
           return;
         }
 
-        const mapped = attachBookNames(bookSummaries);
-
-        cachedBooks = mapped;
-        cachedLoaded = true;
-        writeStoredBooks(mapped);
         setBooks(mapped);
         setHasLoadedBooks(true);
       } catch (error) {

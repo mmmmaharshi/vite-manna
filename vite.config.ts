@@ -7,8 +7,6 @@ import { defineConfig, lazyPlugins } from "vite-plus";
 const LAZY_HEROUI_COMPONENTS = new Set([
   "toast",
   "tooltip",
-  "search-field",
-  "toggle-button",
   "toggle-button-group",
   "alert-dialog",
 ]);
@@ -220,7 +218,7 @@ export default defineConfig({
       },
       filename: "sw.ts",
       injectManifest: {
-        globIgnores: ["**/bible.json"],
+        globIgnores: ["**/bible.json", "**/*latin-ext*.woff2"],
         globPatterns: ["**/*.{css,js,html,svg,woff2}"],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
       },
@@ -267,6 +265,9 @@ export default defineConfig({
   server: {
     allowedHosts: true,
     host: true,
+  },
+  worker: {
+    format: "es",
   },
   staged: {
     "*": "vp check --fix",

@@ -3,6 +3,7 @@ import { useCallback, useEffect } from "react";
 import {
   countHighlights,
   DEFAULT_HIGHLIGHT_COLOR,
+  getHighlightIds,
   getHighlights,
   removeHighlight as removeHl,
   removeHighlights as removeHls,
@@ -53,6 +54,39 @@ const selectWindow = (
   }
 
   return highlights;
+};
+
+/**
+ * Loads highlighted verse ids only, for reader membership checks.
+ *
+ * @returns The set of highlighted verse ids.
+ */
+export const useHighlightIds = () => {
+  const highlightedIds = useHighlightStore((s) => s.highlightedIds);
+
+  useEffect(() => {
+    let mounted = true;
+
+    const load = async () => {
+      try {
+        const ids = await getHighlightIds();
+
+        if (mounted) {
+          useHighlightStore.getState().mergeHighlightedIds(ids);
+        }
+      } catch {
+        return;
+      }
+    };
+
+    void load();
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  return highlightedIds;
 };
 
 /**

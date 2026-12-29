@@ -1,6 +1,8 @@
 import { Button, CloseButton, Surface } from "@heroui/react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRegisterSW } from "virtual:pwa-register/react";
+
+const UPDATE_THROTTLE_MS = 5 * 60 * 1000;
 
 const UpdatePrompt = () => {
   const [registration, setRegistration] =
@@ -15,9 +17,16 @@ const UpdatePrompt = () => {
     },
   });
 
+  const lastUpdateRef = useRef(0);
+
   useEffect(() => {
     const checkForUpdate = () => {
-      if (registration !== null && document.visibilityState === "visible") {
+      if (
+        registration !== null &&
+        document.visibilityState === "visible" &&
+        Date.now() - lastUpdateRef.current >= UPDATE_THROTTLE_MS
+      ) {
+        lastUpdateRef.current = Date.now();
         void registration.update();
       }
     };

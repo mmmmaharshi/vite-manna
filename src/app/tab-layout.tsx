@@ -91,14 +91,16 @@ const TabLayout = ({ booting = false }: TabLayoutProps) => {
         <SettingsPage />
       </LazyTab>
       <BottomNav activeTab={activeTab} onTabChange={handleTabChange} />
-      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex flex-col gap-2 p-4 pb-24">
-        <div className="pointer-events-auto">
-          <InstallPrompt />
+      {!booting && (
+        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex flex-col gap-2 p-4 pb-24">
+          <div className="pointer-events-auto">
+            <InstallPrompt />
+          </div>
+          <div className="pointer-events-auto">
+            <UpdatePrompt />
+          </div>
         </div>
-        <div className="pointer-events-auto">
-          <UpdatePrompt />
-        </div>
-      </div>
+      )}
     </div>
   );
 };

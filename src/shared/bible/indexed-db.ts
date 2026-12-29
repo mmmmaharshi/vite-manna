@@ -690,3 +690,33 @@ export const highlightsByUpdatedAt = () =>
 
     return promise;
   });
+
+/**
+ * Lists every highlighted verse id.
+ *
+ * @returns The highlighted verse ids.
+ */
+export const highlightsIds = () =>
+  openDatabase().then((db) => {
+    const { promise, resolve, reject } = Promise.withResolvers<Array<number>>();
+
+    const request = db
+      .transaction(HIGHLIGHTS_STORE, READONLY)
+      .objectStore(HIGHLIGHTS_STORE)
+      .getAllKeys();
+
+    request.addEventListener("success", () => {
+      const result: unknown = request.result;
+
+      resolve(
+        Array.isArray(result)
+          ? result.filter((id): id is number => typeof id === "number")
+          : []
+      );
+    });
+    request.addEventListener("error", () => {
+      reject(request.error);
+    });
+
+    return promise;
+  });

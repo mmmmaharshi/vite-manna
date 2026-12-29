@@ -5,6 +5,7 @@ import {
   highlightsClear,
   highlightsCount,
   highlightsDelete,
+  highlightsIds,
   highlightsPage,
   highlightsPut,
   metaBulkDelete,
@@ -75,6 +76,7 @@ export const db = {
     clear: highlightsClear,
     count: highlightsCount,
     delete: highlightsDelete,
+    ids: highlightsIds,
     orderBy: (_index: string) => {
       let desc = false;
       let skip = 0;

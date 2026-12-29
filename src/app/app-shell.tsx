@@ -4,26 +4,19 @@ import { useAppShell } from "./use-app-shell";
 
 const AppShell = () => {
   const status = useAppShell();
+  const booting = status.kind !== "ready";
 
-  if (status.kind === "loading") {
-    return (
-      <>
-        <TabLayout booting />
+  return (
+    <>
+      <TabLayout booting={booting} />
+      {status.kind === "loading" && (
         <DownloadDialog progress={status.progress} />
-      </>
-    );
-  }
-
-  if (status.kind === "error") {
-    return (
-      <>
-        <TabLayout booting />
+      )}
+      {status.kind === "error" && (
         <DownloadDialog error={status.message} onRetry={status.handleRetry} />
-      </>
-    );
-  }
-
-  return <TabLayout />;
+      )}
+    </>
+  );
 };
 
 export default AppShell;

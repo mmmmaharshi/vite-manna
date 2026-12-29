@@ -263,7 +263,7 @@ const ReaderScreen = ({ booting = false }: ReaderScreenProps) => {
           />
         </PageSection>
 
-        {snapshot && (
+        {snapshot && isSelectionMode && (
           <Suspense fallback={null}>
             <VerseActionBar verses={snapshot.verses} />
           </Suspense>
