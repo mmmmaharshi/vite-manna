@@ -14,9 +14,13 @@ const DownloadDialog = ({ progress = null }: DownloadDialogProps) => {
         role="dialog"
         aria-modal="true"
         aria-labelledby="download-dialog-title"
-        className="border-border shadow-overlay flex w-full max-w-xs flex-col items-center gap-3 rounded-3xl border p-6 text-center"
+        className="border-border shadow-overlay flex w-full max-w-xs flex-col items-center gap-4 rounded-3xl border p-6 text-center"
       >
-        <div className="relative flex size-16 items-center justify-center">
+        <div className="relative flex size-20 items-center justify-center">
+          <div
+            aria-hidden="true"
+            className="bg-accent-soft absolute inset-0 rounded-full blur-xl"
+          />
           <ProgressCircle
             aria-label="Downloading Bible data"
             color="accent"
@@ -24,15 +28,15 @@ const DownloadDialog = ({ progress = null }: DownloadDialogProps) => {
             size="lg"
             value={clamped ?? undefined}
           >
-            <ProgressCircle.Track className="size-16">
-              <ProgressCircle.TrackCircle strokeWidth={3} />
-              <ProgressCircle.FillCircle strokeWidth={3} />
+            <ProgressCircle.Track className="size-20">
+              <ProgressCircle.TrackCircle strokeWidth={2.5} />
+              <ProgressCircle.FillCircle strokeWidth={2.5} />
             </ProgressCircle.Track>
           </ProgressCircle>
           {clamped !== null && (
             <span
               aria-hidden="true"
-              className="text-base font-semibold tracking-tight tabular-nums"
+              className="absolute inset-0 flex items-center justify-center text-xl font-semibold tracking-tight tabular-nums"
             >
               {Math.round(clamped)}%
             </span>
@@ -40,14 +44,15 @@ const DownloadDialog = ({ progress = null }: DownloadDialogProps) => {
         </div>
 
         <div className="flex flex-col gap-1">
-          <Typography
+          <Typography.Heading
             id="download-dialog-title"
-            className="text-base font-medium"
+            level={2}
+            className="text-lg font-semibold"
           >
-            Downloading Bible data
-          </Typography>
+            Preparing Manna
+          </Typography.Heading>
           <Typography.Paragraph size="sm" color="muted">
-            Stay on Wi-Fi — this happens once.
+            Downloading Bible data once (~12 MB). Stay on Wi-Fi.
           </Typography.Paragraph>
         </div>
       </Surface>
