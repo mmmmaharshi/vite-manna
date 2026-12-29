@@ -233,7 +233,7 @@ const ReaderScreen = () => {
             aria-label="Previous book"
             isDisabled={isFirstBook}
             onPress={handlePrevBook}
-            className="h-full"
+            className="h-auto self-stretch"
           >
             <ChevronLeft />
           </Button>
@@ -249,7 +249,7 @@ const ReaderScreen = () => {
             aria-label="Next book"
             isDisabled={isLastBook}
             onPress={handleNextBook}
-            className="h-full"
+            className="h-auto self-stretch"
           >
             <ChevronRight />
           </Button>
