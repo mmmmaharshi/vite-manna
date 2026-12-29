@@ -30,7 +30,7 @@ interface HighlightsPageProps {
 }
 
 const HIGHLIGHT_CARD_CLASSES =
-  "flex flex-col gap-2 border-l-4 p-3 highlight-card shadow-surface";
+  "flex flex-col gap-2 rounded-2xl border p-3 highlight-card";
 
 const HIGHLIGHTS_PAGE_SIZE = 50;
 
@@ -159,8 +159,7 @@ const HighlightsPage = ({ onNavigateToReader }: HighlightsPageProps) => {
 
                 <Typography.Paragraph
                   size="sm"
-                  color="muted"
-                  className="line-clamp-4 break-words sm:line-clamp-3"
+                  className="leading-reader line-clamp-4 break-words sm:line-clamp-3"
                 >
                   {hl.text}
                 </Typography.Paragraph>

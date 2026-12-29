@@ -43,8 +43,8 @@ const SettingsPage = () => {
       <PageHeader title="Settings" />
 
       <ScrollShadow hideScrollBar className="flex-1">
-        <PageSection className="flex flex-col gap-2 py-4">
-          <Surface className="shadow-surface p-3">
+        <PageSection className="flex flex-col gap-3 py-4">
+          <Surface className="border-border rounded-2xl border p-3">
             <div className="mb-2 flex items-center justify-between">
               <Typography className="text-sm font-medium">Font Size</Typography>
               <Tooltip>
@@ -81,15 +81,15 @@ const SettingsPage = () => {
                 </ToggleButton>
               ))}
             </ToggleButtonGroup>
-            <div className="bg-field rounded-field border-border border p-3">
-              <span className={cn(fontSizeClass(fontSize), "leading-relaxed")}>
+            <div className="bg-background border-border rounded-xl border p-3">
+              <span className={cn(fontSizeClass(fontSize), "leading-reader")}>
                 <sup className="text-muted text-superscript me-1">1</sup>
                 {PREVIEW_TEXT}
               </span>
             </div>
           </Surface>
 
-          <Surface className="shadow-surface p-3">
+          <Surface className="border-border rounded-2xl border p-3">
             <Typography className="mb-2 text-sm font-medium">About</Typography>
             <Typography className="text-muted text-xs">మన్నా · Manna</Typography>
             <Typography className="text-muted mt-1 text-xs">
@@ -114,7 +114,7 @@ const SettingsPage = () => {
           </Surface>
 
           {lastCrash !== null && (
-            <Surface className="shadow-surface p-3">
+            <Surface className="border-border rounded-2xl border p-3">
               <div className="mb-2 flex items-center justify-between">
                 <Typography className="text-sm font-medium">
                   Diagnostics
