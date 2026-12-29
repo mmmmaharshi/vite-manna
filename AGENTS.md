@@ -4,7 +4,7 @@ Bible reading app (manna) built with Vite+ and React 19. Offline-first: all data
 
 ## Design
 
-Follow [DESIGN.md](./DESIGN.md) for all visual and interaction decisions.
+Follow [DESIGN.md](./DESIGN.md) for all visual and interaction decisions. Do not modify `DESIGN.md`.
 
 ## Coding Standards (must follow)
 
