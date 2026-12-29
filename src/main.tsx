@@ -1,3 +1,4 @@
+import "./assets/fonts/google-sans-flex-latin.css";
 import "./assets/fonts/google-sans-telugu-latin.css";
 import { createRoot } from "react-dom/client";
 

@@ -6,6 +6,7 @@
       "name": "vite-manna",
       "dependencies": {
         "@fontsource-variable/google-sans": "^5.3.1",
+        "@fontsource-variable/google-sans-flex": "^6.0.1",
         "@gravity-ui/icons": "^2.21.0",
         "@heroui/react": "^3.2.7",
         "@heroui/styles": "^3.2.7",
@@ -282,6 +283,8 @@
     "@eslint/plugin-kit": ["@eslint/plugin-kit@0.4.1", "", { "dependencies": { "@eslint/core": "^0.17.0", "levn": "^0.4.1" } }, "sha512-43/qtrDUokr7LJqoF2c3+RInu/t4zfrpYdoSDfYyhg52rwLV6TnOvdG4fXm7IkSB3wErkcmJS9iEhjVtOSEjjA=="],
 
     "@fontsource-variable/google-sans": ["@fontsource-variable/google-sans@5.3.1", "", {}, "sha512-FLB6ZktdAtYWj49W6TtmqThHb33XL5g8l6T+oKNcvmNUXou4PPdIkstt1Z/UyD6K+g/CYjiHF+j+eRMNZxYKZg=="],
+
+    "@fontsource-variable/google-sans-flex": ["@fontsource-variable/google-sans-flex@6.0.1", "", {}, "sha512-LSFZ3+ifZpqko4iPkqo65TfOXJA2ZoOYiZpb/M30v0mCwwv+CAX3doQEDhFxDrTPbpR7D1ctx2vlzJdi7Mt6Kg=="],
 
     "@gdp-ts/core": ["@gdp-ts/core@0.1.0", "", { "peerDependencies": { "eslint": ">=9", "oxlint": ">=1.86", "typescript": ">=5.4" }, "optionalPeers": ["eslint", "oxlint", "typescript"] }, "sha512-eH3PdZALOGZNv4m1L3Zz+cbMK6/g4AaRJbL7VXWFhZ9g8ukykjXRgMPPYoXvv/2cVcxBcl36d+7c3Z81BLqyLQ=="],
 
