@@ -45,20 +45,14 @@ const VerseRowView = ({
   return (
     <li ref={rowRef} className="verse-row relative rounded-xl">
       {isHighlighted && (
-        <>
-          <div aria-hidden="true" className="highlight-strip highlight" />
-          <div
-            aria-hidden="true"
-            className="highlight-marker pointer-events-none absolute inset-y-1.5 start-0 z-10 w-1 rounded-full"
-          />
-        </>
+        <div aria-hidden="true" className="highlight-strip highlight" />
       )}
       <ToggleButton
         isSelected={isSelected}
         variant="ghost"
         onChange={handleSelectedChange}
         className={cn(
-          "h-auto min-h-11 w-full justify-start rounded-xl px-2 py-2 ps-3 text-left font-normal whitespace-normal",
+          "h-auto min-h-11 w-full justify-start rounded-xl px-2 py-2 text-left font-normal whitespace-normal",
           isPermalink && "motion-safe:animate-permalink-flash"
         )}
       >
