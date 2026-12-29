@@ -6,12 +6,30 @@ import {
   scheduleSaveReaderLocation,
 } from "../../shared/lib/persistence";
 import {
+  parseSharedVerse,
+  SHARE_PARAM_KEYS,
   URL_PARAM_BOOK,
   URL_PARAM_CHAPTER,
   URL_PARAM_VERSE,
 } from "../../shared/lib/reference";
 import { useSearchParams } from "../../shared/lib/search-params";
 import { useReaderStore } from "./store/reader-store";
+
+const goToSharedVerse = (value: string | null) => {
+  const shared = parseSharedVerse(value);
+
+  if (shared === null) {
+    return;
+  }
+
+  const state = useReaderStore.getState();
+
+  state.goToChapter(shared.book, shared.chapter);
+
+  if (shared.verse !== null) {
+    state.setPermalinkVerse(shared.verse);
+  }
+};
 
 /**
  * Keeps the reader store, URL, and storage in sync both ways.
@@ -24,6 +42,35 @@ export const useUrlSync = () => {
   const chapter = useReaderStore((state) => state.chapter);
   const permalinkVerse = useReaderStore((state) => state.permalinkVerse);
   const chaptersByBook = useReaderStore((state) => state.chaptersByBook);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+
+    goToSharedVerse(params.get("url") ?? params.get("text"));
+  }, []);
+
+  useEffect(() => {
+    const queue = window.launchQueue;
+
+    if (queue === undefined) {
+      return;
+    }
+
+    queue.setConsumer((params) => {
+      const [handle] = params.files;
+
+      if (handle === undefined) {
+        return;
+      }
+
+      void handle
+        .getFile()
+        .then(async (file) => {
+          goToSharedVerse(await file.text());
+        })
+        .catch(() => undefined);
+    });
+  }, []);
 
   useEffect(() => {
     const onPopState = () => {
@@ -63,8 +110,17 @@ export const useUrlSync = () => {
       next.set(URL_PARAM_VERSE, String(permalinkVerse));
     }
 
+    const hadShareParams = SHARE_PARAM_KEYS.some((key) =>
+      searchParams.has(key)
+    );
+
+    for (const key of SHARE_PARAM_KEYS) {
+      next.delete(key);
+    }
+
     // WARNING: removing this equality check reintroduces a popstate write-back loop.
     if (
+      !hadShareParams &&
       next.get(URL_PARAM_BOOK) === searchParams.get(URL_PARAM_BOOK) &&
       next.get(URL_PARAM_CHAPTER) === searchParams.get(URL_PARAM_CHAPTER) &&
       next.get(URL_PARAM_VERSE) === searchParams.get(URL_PARAM_VERSE)

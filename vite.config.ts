@@ -271,6 +271,14 @@ export default defineConfig({
         background_color: "#f7f7f7",
         description: "Offline Telugu Bible reader",
         display: "standalone",
+        file_handlers: [
+          {
+            accept: {
+              "text/plain": [".manna"],
+            },
+            action: "/",
+          },
+        ],
         handle_links: "preferred",
         launch_handler: {
           client_mode: "focus-existing",
@@ -325,8 +333,20 @@ export default defineConfig({
           },
           {
             purpose: "any",
+            sizes: "384x384",
+            src: "icon-384.png",
+            type: "image/png",
+          },
+          {
+            purpose: "any",
             sizes: "512x512",
             src: "icon-512.png",
+            type: "image/png",
+          },
+          {
+            purpose: "any",
+            sizes: "1024x1024",
+            src: "icon-1024.png",
             type: "image/png",
           },
           {
@@ -337,14 +357,52 @@ export default defineConfig({
           },
           {
             purpose: "maskable",
+            sizes: "384x384",
+            src: "icon-maskable-384.png",
+            type: "image/png",
+          },
+          {
+            purpose: "maskable",
             sizes: "512x512",
             src: "icon-maskable-512.png",
+            type: "image/png",
+          },
+          {
+            purpose: "maskable",
+            sizes: "1024x1024",
+            src: "icon-maskable-1024.png",
             type: "image/png",
           },
         ],
         lang: "te",
         name: "Manna - Telugu Bible",
-        short_name: "Manna - Telugu Bible",
+        orientation: "any",
+        screenshots: [
+          {
+            form_factor: "narrow",
+            label: "Reading the Telugu Bible",
+            sizes: "780x1688",
+            src: "screenshots/reader-narrow.png",
+            type: "image/png",
+          },
+          {
+            form_factor: "wide",
+            label: "Reading the Telugu Bible",
+            sizes: "1280x800",
+            src: "screenshots/reader-wide.png",
+            type: "image/png",
+          },
+        ],
+        share_target: {
+          action: "/",
+          method: "GET",
+          params: {
+            text: "text",
+            title: "title",
+            url: "url",
+          },
+        },
+        short_name: "Manna Telugu",
         theme_color: "#f7f7f7",
       },
       registerType: "prompt",

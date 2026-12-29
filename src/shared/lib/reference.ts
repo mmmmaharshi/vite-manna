@@ -1,9 +1,13 @@
 import { getBibleBookName } from "../bible/books";
+import { parsePositiveInteger } from "./parse-positive-integer";
 
 /** Query parameters that identify a place in the reader. */
 export const URL_PARAM_BOOK = "book";
 export const URL_PARAM_CHAPTER = "chapter";
 export const URL_PARAM_VERSE = "verse";
+
+/** Query parameters delivered by the Web Share Target API. */
+export const SHARE_PARAM_KEYS = ["title", "text", "url"] as const;
 
 /**
  * Formats a reference: `యోహాను 3`, or `యోహాను 3:16` when a verse is given.
@@ -28,6 +32,55 @@ export interface VerseRef {
   chapter: number;
   verse: number;
 }
+
+const SHARED_URL_PATTERN = /https?:\/\/[^\s]+/gu;
+
+const parseSharedUrl = (candidate: string) => {
+  try {
+    const url = new URL(candidate, "https://manna.invalid");
+    const book = parsePositiveInteger(url.searchParams.get(URL_PARAM_BOOK));
+    const chapter = parsePositiveInteger(
+      url.searchParams.get(URL_PARAM_CHAPTER)
+    );
+
+    if (book === null || chapter === null) {
+      return null;
+    }
+
+    return {
+      book,
+      chapter,
+      verse: parsePositiveInteger(url.searchParams.get(URL_PARAM_VERSE)),
+    };
+  } catch {
+    return null;
+  }
+};
+
+/**
+ * Finds a Manna verse permalink inside shared text or a shared URL.
+ *
+ * @param value - The shared URL or text.
+ * @returns The linked verse, or null when no reader link is present.
+ */
+export const parseSharedVerse = (value: string | null | undefined) => {
+  if (value === null || value === undefined || value.trim() === "") {
+    return null;
+  }
+
+  const trimmed = value.trim();
+  const candidates = trimmed.match(SHARED_URL_PATTERN) ?? [trimmed];
+
+  for (const candidate of candidates) {
+    const parsed = parseSharedUrl(candidate.replace(/[),.;]+$/u, ""));
+
+    if (parsed !== null) {
+      return parsed;
+    }
+  }
+
+  return null;
+};
 
 /**
  * A link to a verse on the current origin, without any hash or stale params.
