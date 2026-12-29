@@ -1,5 +1,6 @@
 import { Magnifier } from "@gravity-ui/icons";
 import {
+  Button,
   ScrollShadow,
   SearchField,
   Spinner,
@@ -170,23 +171,20 @@ const SearchPage = ({ onNavigateToReader }: SearchPageProps) => {
                 {results.length} result{results.length === 1 ? "" : "s"}
               </Typography.Paragraph>
               {results.map((verse) => (
-                <Surface key={verse.id} className="flex items-start gap-2 p-3">
-                  <button
-                    type="button"
-                    className="min-w-0 flex-1 text-left"
-                    onClick={() => handleNavigate(verse)}
+                <Surface key={verse.id} className="shadow-surface">
+                  <Button
+                    variant="ghost"
+                    fullWidth
+                    className="h-auto flex-col items-start gap-1 px-3 py-3 text-left font-normal whitespace-normal"
+                    onPress={() => handleNavigate(verse)}
                   >
-                    <Typography className="text-accent text-sm font-medium">
+                    <Typography type="body-sm" weight="medium">
                       {formatReference(verse.book, verse.chapter, verse.verse)}
                     </Typography>
-                    <Typography.Paragraph
-                      size="sm"
-                      color="muted"
-                      className="mt-0.5"
-                    >
+                    <Typography.Paragraph size="sm" color="muted">
                       {verse.text}
                     </Typography.Paragraph>
-                  </button>
+                  </Button>
                 </Surface>
               ))}
             </PageSection>

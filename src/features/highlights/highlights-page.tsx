@@ -3,6 +3,7 @@ import {
   AlertDialog,
   Button,
   ScrollShadow,
+  Skeleton,
   Surface,
   toast,
   Tooltip,
@@ -29,7 +30,7 @@ interface HighlightsPageProps {
 }
 
 const HIGHLIGHT_CARD_CLASSES =
-  "flex flex-col gap-2 border-l-4 p-3 highlight-card";
+  "flex flex-col gap-2 border-l-4 p-3 highlight-card shadow-surface";
 
 const HIGHLIGHTS_PAGE_SIZE = 50;
 
@@ -95,10 +96,11 @@ const HighlightsPage = ({ onNavigateToReader }: HighlightsPageProps) => {
             {highlights.map((hl) => (
               <Surface key={hl.verseId} className={HIGHLIGHT_CARD_CLASSES}>
                 <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    className="min-w-0 flex-1 text-left"
-                    onClick={() =>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="min-w-0 flex-1 justify-start px-2 text-left"
+                    onPress={() =>
                       navigateToVerse({
                         book: hl.book,
                         chapter: hl.chapter,
@@ -106,11 +108,11 @@ const HighlightsPage = ({ onNavigateToReader }: HighlightsPageProps) => {
                       })
                     }
                   >
-                    <Typography className="text-accent text-sm font-medium">
+                    <Typography className="text-sm" weight="medium">
                       {formatReference(hl.book, hl.chapter, hl.verse)}
                     </Typography>
-                  </button>
-                  <div className="flex shrink-0 gap-0.5">
+                  </Button>
+                  <div className="flex shrink-0 gap-1">
                     <Tooltip delay={0}>
                       <Button
                         isIconOnly
@@ -132,10 +134,7 @@ const HighlightsPage = ({ onNavigateToReader }: HighlightsPageProps) => {
                           }
                         }}
                       >
-                        <Copy
-                          aria-hidden="true"
-                          className="text-muted h-3.5 w-3.5"
-                        />
+                        <Copy aria-hidden="true" className="text-muted" />
                       </Button>
                       <Tooltip.Content placement="top">
                         Copy Verse
@@ -145,14 +144,11 @@ const HighlightsPage = ({ onNavigateToReader }: HighlightsPageProps) => {
                       <Button
                         isIconOnly
                         size="sm"
-                        variant="tertiary"
+                        variant="danger-soft"
                         aria-label="Remove highlight"
                         onPress={() => setPendingRemove(hl)}
                       >
-                        <TrashBin
-                          aria-hidden="true"
-                          className="text-muted h-3.5 w-3.5"
-                        />
+                        <TrashBin aria-hidden="true" />
                       </Button>
                       <Tooltip.Content placement="top">
                         Remove Highlight
@@ -186,9 +182,9 @@ const HighlightsPage = ({ onNavigateToReader }: HighlightsPageProps) => {
 
         {!loaded && error === null && (
           <PageMessage announce="live" className="items-center gap-3">
-            <div className="skeleton-shimmer h-32 w-full max-w-sm rounded-lg" />
-            <div className="skeleton-shimmer h-20 w-full max-w-sm rounded-lg" />
-            <div className="skeleton-shimmer h-20 w-full max-w-sm rounded-lg" />
+            <Skeleton className="h-32 w-full max-w-sm rounded-lg" />
+            <Skeleton className="h-20 w-full max-w-sm rounded-lg" />
+            <Skeleton className="h-20 w-full max-w-sm rounded-lg" />
           </PageMessage>
         )}
 
@@ -204,7 +200,7 @@ const HighlightsPage = ({ onNavigateToReader }: HighlightsPageProps) => {
         }}
       >
         <AlertDialog.Container>
-          <AlertDialog.Dialog className="sm:max-w-[400px]">
+          <AlertDialog.Dialog className="sm:max-w-sm">
             {({ close }) => (
               <>
                 <AlertDialog.CloseTrigger />

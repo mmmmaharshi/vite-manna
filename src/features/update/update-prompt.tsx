@@ -42,7 +42,7 @@ const UpdatePrompt = () => {
   }
 
   return (
-    <Surface className="border-border mx-auto flex max-w-md items-center justify-between gap-3 rounded-xl border p-4 shadow-xl backdrop-blur-lg">
+    <Surface className="border-border shadow-overlay mx-auto flex max-w-md items-center justify-between gap-3 rounded-xl border p-4">
       <p className="text-sm">New version available</p>
       <div className="flex items-center gap-1">
         <Button size="sm" variant="primary" onPress={handleUpdate}>

@@ -21,7 +21,7 @@ const TABS: Array<{ id: TabId; label: string; Icon: typeof Book }> = [
 ];
 
 const BottomNav = ({ activeTab, onTabChange }: BottomNavProps) => (
-  <Surface className="pb-nav-safe page-shell fixed inset-x-0 bottom-0 z-20 mx-auto border border-t">
+  <Surface className="pb-nav-safe page-shell border-separator fixed inset-x-0 bottom-0 z-20 mx-auto border-t">
     <nav
       aria-label="Main navigation"
       className="flex items-center justify-around"
@@ -32,19 +32,20 @@ const BottomNav = ({ activeTab, onTabChange }: BottomNavProps) => (
         return (
           <Button
             key={id}
-            variant="ghost"
+            variant={isActive ? "secondary" : "ghost"}
+            size="lg"
             aria-current={isActive ? "page" : undefined}
-            className="flex h-auto min-h-14 min-w-0 flex-col gap-0.5 px-3 py-2"
+            className="flex-col gap-1 px-3"
             onPress={() => onTabChange(id)}
           >
             <Icon
               aria-hidden="true"
-              className={cn("h-5 w-5", isActive ? "text-accent" : "text-muted")}
+              className={cn(!isActive && "text-muted")}
             />
             <span
               className={cn(
                 "text-xs leading-none",
-                isActive ? "text-accent" : "text-muted"
+                isActive ? "font-semibold" : "text-muted"
               )}
             >
               {label}

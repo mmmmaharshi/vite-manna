@@ -36,7 +36,7 @@ export const PageHeader = ({
   innerClassName,
 }: PageHeaderProps) => (
   <Surface
-    className={cn("bg-surface sticky top-0 z-30 border border-b", className)}
+    className={cn("border-separator sticky top-0 z-30 border-b", className)}
   >
     <div className={cn("page-shell mx-auto w-full px-2", innerClassName)}>
       {title !== undefined && (
@@ -137,6 +137,4 @@ export const PageMessage = ({
  *
  * @returns The spacer element.
  */
-export const BottomSpacer = () => (
-  <div className="h-[calc(4rem+env(safe-area-inset-bottom))]" />
-);
+export const BottomSpacer = () => <div className="h-bottom-spacer" />;

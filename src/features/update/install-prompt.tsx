@@ -10,7 +10,7 @@ const InstallPrompt = () => {
   }
 
   return (
-    <Surface className="border-border mx-auto max-w-md rounded-xl border p-4 shadow-xl backdrop-blur-lg">
+    <Surface className="border-border shadow-overlay mx-auto max-w-md rounded-xl border p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
           <p className="text-sm font-medium">Install Manna</p>
