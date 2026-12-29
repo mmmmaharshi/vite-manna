@@ -87,7 +87,7 @@ const TabLayout = () => {
         <SettingsPage />
       </LazyTab>
       <BottomNav activeTab={activeTab} onTabChange={handleTabChange} />
-      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex flex-col gap-2 p-4 pb-20">
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex flex-col gap-2 p-4 pb-24">
         <div className="pointer-events-auto">
           <InstallPrompt />
         </div>
