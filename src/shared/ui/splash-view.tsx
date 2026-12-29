@@ -21,7 +21,7 @@ const SplashView = ({
   progress,
 }: SplashViewProps) => (
   <main className="bg-background flex h-svh w-full items-center justify-center overflow-hidden px-6">
-    <div className="bg-surface/75 border-border shadow-overlay flex w-full max-w-sm flex-col items-center rounded-3xl border px-6 py-8 text-center backdrop-blur-xl backdrop-saturate-150">
+    <div className="flex w-full max-w-sm flex-col items-center text-center">
       <IconSVG
         className="splash-logo"
         width={96}
