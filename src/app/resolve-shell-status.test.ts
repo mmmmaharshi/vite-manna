@@ -31,6 +31,7 @@ describe("shell status", () => {
     ready = {
       areBooksReady: true,
       bibleStatus: "ready",
+      downloadProgress: null,
       isBibleComplete: false,
       isKnownSeeded: false,
       isSnapshotReady: true,
@@ -75,7 +76,7 @@ describe("shell status", () => {
         },
         handleRetry
       )
-    ).toStrictEqual({ kind: "loading" });
+    ).toStrictEqual({ kind: "loading", progress: null });
 
     expect(
       resolveShellStatus(
@@ -87,17 +88,32 @@ describe("shell status", () => {
         },
         handleRetry
       )
-    ).toStrictEqual({ kind: "loading" });
+    ).toStrictEqual({ kind: "loading", progress: null });
+  });
+
+  it("passes download progress to the loading screen", () => {
+    expect(
+      resolveShellStatus(
+        {
+          ...ready,
+          areBooksReady: false,
+          bibleStatus: "missing",
+          downloadProgress: 64,
+          isSnapshotReady: false,
+        },
+        handleRetry
+      )
+    ).toStrictEqual({ kind: "loading", progress: 64 });
   });
 
   it("shows the loading page until books and the snapshot are ready", () => {
     expect(
       resolveShellStatus({ ...ready, areBooksReady: false }, handleRetry)
-    ).toStrictEqual({ kind: "loading" });
+    ).toStrictEqual({ kind: "loading", progress: null });
 
     expect(
       resolveShellStatus({ ...ready, isSnapshotReady: false }, handleRetry)
-    ).toStrictEqual({ kind: "loading" });
+    ).toStrictEqual({ kind: "loading", progress: null });
   });
 
   it("opens the app once the first seed and data are ready", () => {

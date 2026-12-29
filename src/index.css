@@ -20,6 +20,7 @@
 @import "@heroui/styles/components/list-box-section.css" layer(components);
 @import "@heroui/styles/components/skeleton.css" layer(components);
 @import "@heroui/styles/components/spinner.css" layer(components);
+@import "@heroui/styles/components/progress-circle.css" layer(components);
 @import "@heroui/styles/components/toast.css" layer(components);
 @import "@heroui/styles/components/search-field.css" layer(components);
 @import "@heroui/styles/components/header.css" layer(components);

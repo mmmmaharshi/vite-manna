@@ -1,4 +1,4 @@
-export { default as BlankPage } from "./blank-page";
+export { default as LoadingView } from "./loading-view";
 export { default as SplashView } from "./splash-view";
 
 export {

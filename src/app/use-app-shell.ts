@@ -38,6 +38,7 @@ export type ShellStatus = BootStatus;
  */
 export interface ShellReadiness {
   bibleStatus: BibleStatus;
+  downloadProgress: number | null;
   loadError: string | null;
   isBibleComplete: boolean;
   isKnownSeeded: boolean;
@@ -58,6 +59,7 @@ export const resolveShellStatus = (
 ) => {
   const {
     bibleStatus,
+    downloadProgress,
     loadError,
     isBibleComplete,
     isKnownSeeded,
@@ -81,7 +83,7 @@ export const resolveShellStatus = (
     return { kind: "ready" } as const;
   }
 
-  return { kind: "loading" } as const;
+  return { kind: "loading", progress: downloadProgress } as const;
 };
 
 /**
@@ -91,6 +93,7 @@ export const resolveShellStatus = (
  */
 export const useAppShell = () => {
   const [downloadError, setDownloadError] = useState<string | null>(null);
+  const [downloadProgress, setDownloadProgress] = useState<number | null>(null);
   const [isBibleComplete, setIsBibleComplete] = useState(false);
   const [isKnownSeeded, setIsKnownSeeded] = useState(isBibleReady);
 
@@ -141,7 +144,20 @@ export const useAppShell = () => {
           return;
         }
 
-        await initializeBible(undefined, { signal: seed.signal });
+        await initializeBible(
+          (nextProgress) => {
+            if (!mounted) {
+              return;
+            }
+
+            setDownloadProgress(
+              nextProgress === null
+                ? null
+                : Math.min(Math.round(nextProgress), 95)
+            );
+          },
+          { signal: seed.signal }
+        );
 
         if (mounted) {
           setIsBibleComplete(true);
@@ -179,6 +195,7 @@ export const useAppShell = () => {
 
   const handleRetry = () => {
     setDownloadError(null);
+    setDownloadProgress(null);
 
     if (snapshot === null) {
       retrySnapshot();
@@ -193,6 +210,7 @@ export const useAppShell = () => {
     {
       areBooksReady,
       bibleStatus,
+      downloadProgress,
       isBibleComplete,
       isKnownSeeded: hasKnownSeed,
       isSnapshotReady,
