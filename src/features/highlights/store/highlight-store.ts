@@ -79,28 +79,37 @@ export const useHighlightStore = create<HighlightStore>()(
     removeManyLocal: (verseIds) => {
       set((state) => {
         const targets = new Set(verseIds);
+        const removedIds = new Set<number>();
 
-        if (!state.highlights.some((h) => targets.has(h.verseId))) {
+        for (const verseId of targets) {
+          if (state.highlightedIds.has(verseId)) {
+            removedIds.add(verseId);
+          }
+        }
+
+        for (const highlight of state.highlights) {
+          if (targets.has(highlight.verseId)) {
+            removedIds.add(highlight.verseId);
+          }
+        }
+
+        if (removedIds.size === 0) {
           return state;
         }
 
         const highlightedIds = new Set(state.highlightedIds);
 
-        for (const verseId of targets) {
+        for (const verseId of removedIds) {
           highlightedIds.delete(verseId);
         }
-
-        const removed = state.highlights.filter((h) =>
-          targets.has(h.verseId)
-        ).length;
 
         return {
           highlightedIds,
           highlights: state.highlights.filter((h) => !targets.has(h.verseId)),
           total:
-            state.total === null || removed === 0
+            state.total === null
               ? state.total
-              : Math.max(0, state.total - removed),
+              : Math.max(0, state.total - removedIds.size),
         };
       });
     },

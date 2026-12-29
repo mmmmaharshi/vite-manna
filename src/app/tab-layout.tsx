@@ -55,6 +55,10 @@ const TabLayout = ({ booting = false }: TabLayoutProps) => {
   );
   const [searchParams, setSearchParams] = useSearchParams();
 
+  const handleNavigateToReader = useCallback(() => {
+    setActiveTab("reader");
+  }, []);
+
   const handleTabChange = useCallback(
     (tab: TabId) => {
       setActiveTab(tab);
@@ -82,7 +86,7 @@ const TabLayout = ({ booting = false }: TabLayoutProps) => {
         active={activeTab === "highlights"}
         mounted={visitedTabs.has("highlights")}
       >
-        <HighlightsPage onNavigateToReader={() => setActiveTab("reader")} />
+        <HighlightsPage onNavigateToReader={handleNavigateToReader} />
       </LazyTab>
       <LazyTab
         active={activeTab === "settings"}

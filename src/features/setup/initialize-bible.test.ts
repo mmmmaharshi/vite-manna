@@ -172,6 +172,21 @@ describe(initializeBible, () => {
     );
   });
 
+  it("falls back to direct seeding when module workers are blocked", async () => {
+    stubFetch(responseWith());
+    vi.stubGlobal(
+      "Worker",
+      class {
+        constructor() {
+          throw new Error("Worker blocked");
+        }
+      }
+    );
+
+    await expect(initializeBible()).resolves.toBeTruthy();
+    await expect(isBibleSeeded()).resolves.toBeTruthy();
+  });
+
   it("refuses an empty Bible payload without destroying the seed", async () => {
     await putVerses([{ book: 1, chapter: 1, id: 1, text: "old", verse: 1 }]);
     await markBibleSeeded([[1, 1]]);

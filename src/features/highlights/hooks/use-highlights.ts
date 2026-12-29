@@ -240,22 +240,25 @@ export const useHighlights = (pageSize?: number) => {
   }, []);
 
   const remove = useCallback(async (verseId: number) => {
-    const {
-      highlights: current,
-      removeLocal,
-      upsertLocal,
-    } = useHighlightStore.getState();
+    const state = useHighlightStore.getState();
+    const prev = state.highlights.find((h) => h.verseId === verseId);
+    const wasHighlighted = state.highlightedIds.has(verseId);
+    const prevTotal = state.total;
 
-    const prev = current.find((h) => h.verseId === verseId);
-
-    removeLocal(verseId);
+    state.removeLocal(verseId);
 
     try {
       await removeHl(verseId);
     } catch {
+      const current = useHighlightStore.getState();
+
       if (prev !== undefined) {
-        upsertLocal(prev);
+        current.upsertLocal(prev);
+      } else if (wasHighlighted) {
+        current.mergeHighlightedIds([verseId]);
       }
+
+      current.setTotal(prevTotal);
 
       throw new Error(HIGHLIGHT_REMOVE_ERROR);
     }
@@ -266,23 +269,28 @@ export const useHighlights = (pageSize?: number) => {
       return;
     }
 
-    const {
-      highlights: current,
-      removeManyLocal,
-      upsertManyLocal,
-    } = useHighlightStore.getState();
-
+    const state = useHighlightStore.getState();
     const targets = new Set(verseIds);
-    const prev = current.filter((h) => targets.has(h.verseId));
+    const prevRows = state.highlights.filter((h) => targets.has(h.verseId));
+    const prevIds = [...targets].filter((id) => state.highlightedIds.has(id));
+    const prevTotal = state.total;
 
-    removeManyLocal([...targets]);
+    state.removeManyLocal([...targets]);
 
     try {
       await removeHls([...targets]);
     } catch {
-      if (prev.length > 0) {
-        upsertManyLocal(prev);
+      const current = useHighlightStore.getState();
+
+      if (prevRows.length > 0) {
+        current.upsertManyLocal(prevRows);
       }
+
+      if (prevIds.length > 0) {
+        current.mergeHighlightedIds(prevIds);
+      }
+
+      current.setTotal(prevTotal);
 
       throw new Error(HIGHLIGHT_REMOVE_ERROR);
     }

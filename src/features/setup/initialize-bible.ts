@@ -99,12 +99,18 @@ const seedInWorker = (
   options?: { signal?: AbortSignal }
 ) =>
   new Promise<boolean>((resolve, reject) => {
-    const worker = new Worker(
-      new URL("./bible-seed-worker.ts", import.meta.url),
-      {
+    let worker: Worker;
+
+    try {
+      worker = new Worker(new URL("./bible-seed-worker.ts", import.meta.url), {
         type: "module",
-      }
-    );
+      });
+    } catch {
+      seedDirect(onProgress, options).then(resolve, reject);
+
+      return;
+    }
+
     let settled = false;
 
     const finish = (settle: () => void) => {

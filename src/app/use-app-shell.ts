@@ -1,8 +1,5 @@
 import { useEffect, useState } from "react";
 
-import { useBooks } from "../features/reader/hooks/use-books";
-import { useReaderSnapshot } from "../features/reader/hooks/use-reader-snapshot";
-import { useReaderStore } from "../features/reader/store/reader-store";
 import type { BibleStatus } from "../features/setup/hooks/use-bible-status";
 import { useBibleStatus } from "../features/setup/hooks/use-bible-status";
 import type { BootStatus } from "../shared/lib/boot-status";
@@ -13,8 +10,6 @@ import {
 } from "../shared/lib/persistence";
 
 const DOWNLOAD_ERROR_MESSAGE = "Unable to load Bible data. Please try again.";
-const READ_ERROR_MESSAGE =
-  "Unable to read your Bible data on this device. Please try again.";
 
 /** The boot splash node id, mirrored by the static markup in index.html. */
 export const BOOT_SPLASH_ID = "boot-splash";
@@ -42,8 +37,6 @@ export interface ShellReadiness {
   loadError: string | null;
   isBibleComplete: boolean;
   isKnownSeeded: boolean;
-  areBooksReady: boolean;
-  isSnapshotReady: boolean;
 }
 
 /**
@@ -63,23 +56,13 @@ export const resolveShellStatus = (
     loadError,
     isBibleComplete,
     isKnownSeeded,
-    areBooksReady,
-    isSnapshotReady,
   } = readiness;
 
   if (loadError !== null) {
     return { handleRetry, kind: "error", message: loadError } as const;
   }
 
-  if (isKnownSeeded) {
-    return { kind: "ready" } as const;
-  }
-
-  if (
-    (bibleStatus === "ready" || isBibleComplete) &&
-    areBooksReady &&
-    isSnapshotReady
-  ) {
+  if (isKnownSeeded || bibleStatus === "ready" || isBibleComplete) {
     return { kind: "ready" } as const;
   }
 
@@ -87,7 +70,7 @@ export const resolveShellStatus = (
 };
 
 /**
- * Seeds Bible data and loads the first chapter while the app shell is loading.
+ * Seeds Bible data while the app shell is loading.
  *
  * @returns The current boot status.
  */
@@ -99,27 +82,6 @@ export const useAppShell = () => {
 
   const bibleStatus = useBibleStatus();
   const hasKnownSeed = isKnownSeeded && bibleStatus !== "missing";
-  const dataEnabled =
-    hasKnownSeed || bibleStatus === "ready" || isBibleComplete;
-
-  const { books, hasLoadedBooks, reloadBooks } = useBooks(dataEnabled);
-
-  const book = useReaderStore((state) => state.book);
-  const chapter = useReaderStore((state) => state.chapter);
-
-  const {
-    snapshot,
-    loadError: snapshotError,
-    retrySnapshot,
-  } = useReaderSnapshot(book, chapter, undefined, hasLoadedBooks);
-
-  const areBooksReady = hasLoadedBooks;
-  const isSnapshotReady = snapshot !== null;
-
-  const booksError =
-    areBooksReady && books.length === 0 ? READ_ERROR_MESSAGE : null;
-
-  const loadError = downloadError ?? booksError ?? snapshotError;
 
   useEffect(() => {
     if (bibleStatus === "ready" && !isKnownSeeded) {
@@ -196,25 +158,15 @@ export const useAppShell = () => {
   const handleRetry = () => {
     setDownloadError(null);
     setDownloadProgress(null);
-
-    if (snapshot === null) {
-      retrySnapshot();
-    }
-
-    if (books.length === 0) {
-      reloadBooks();
-    }
   };
 
   const status = resolveShellStatus(
     {
-      areBooksReady,
       bibleStatus,
       downloadProgress,
       isBibleComplete,
       isKnownSeeded: hasKnownSeed,
-      isSnapshotReady,
-      loadError,
+      loadError: downloadError,
     },
     handleRetry
   );

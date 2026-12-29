@@ -29,12 +29,10 @@ describe("shell status", () => {
     ({ resolveShellStatus } = await import("./use-app-shell"));
 
     ready = {
-      areBooksReady: true,
       bibleStatus: "ready",
       downloadProgress: null,
       isBibleComplete: false,
       isKnownSeeded: false,
-      isSnapshotReady: true,
       loadError: null,
     };
   });
@@ -67,27 +65,11 @@ describe("shell status", () => {
 
   it("shows the loading page while the seed is checking or downloading", () => {
     expect(
-      resolveShellStatus(
-        {
-          ...ready,
-          areBooksReady: false,
-          isSnapshotReady: false,
-          bibleStatus: "checking",
-        },
-        handleRetry
-      )
+      resolveShellStatus({ ...ready, bibleStatus: "checking" }, handleRetry)
     ).toStrictEqual({ kind: "loading", progress: null });
 
     expect(
-      resolveShellStatus(
-        {
-          ...ready,
-          areBooksReady: false,
-          isSnapshotReady: false,
-          bibleStatus: "missing",
-        },
-        handleRetry
-      )
+      resolveShellStatus({ ...ready, bibleStatus: "missing" }, handleRetry)
     ).toStrictEqual({ kind: "loading", progress: null });
   });
 
@@ -96,27 +78,15 @@ describe("shell status", () => {
       resolveShellStatus(
         {
           ...ready,
-          areBooksReady: false,
           bibleStatus: "missing",
           downloadProgress: 64,
-          isSnapshotReady: false,
         },
         handleRetry
       )
     ).toStrictEqual({ kind: "loading", progress: 64 });
   });
 
-  it("shows the loading page until books and the snapshot are ready", () => {
-    expect(
-      resolveShellStatus({ ...ready, areBooksReady: false }, handleRetry)
-    ).toStrictEqual({ kind: "loading", progress: null });
-
-    expect(
-      resolveShellStatus({ ...ready, isSnapshotReady: false }, handleRetry)
-    ).toStrictEqual({ kind: "loading", progress: null });
-  });
-
-  it("opens the app once the first seed and data are ready", () => {
+  it("opens the app once the first seed completes", () => {
     expect(
       resolveShellStatus(
         { ...ready, bibleStatus: "missing", isBibleComplete: true },
@@ -130,10 +100,8 @@ describe("shell status", () => {
       resolveShellStatus(
         {
           ...ready,
-          areBooksReady: false,
           bibleStatus: "checking",
           isKnownSeeded: true,
-          isSnapshotReady: false,
         },
         handleRetry
       )

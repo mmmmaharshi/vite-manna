@@ -58,6 +58,18 @@ describe("highlight store", () => {
 
       expect(useHighlightStore.getState().highlights).toStrictEqual([]);
     });
+
+    it("drops membership ids even when rows are not loaded", () => {
+      useHighlightStore.setState({
+        highlightedIds: new Set([7]),
+        total: 1,
+      });
+
+      useHighlightStore.getState().removeManyLocal([7]);
+
+      expect(useHighlightStore.getState().highlightedIds.has(7)).toBe(false);
+      expect(useHighlightStore.getState().total).toBe(0);
+    });
   });
 
   describe("upsertLocal", () => {
