@@ -242,7 +242,7 @@ const ReaderScreen = () => {
         </Typography.Heading>
         <PageSection
           ref={verseSectionRef}
-          className={isSelectionMode ? "pt-4 pb-24" : "py-4"}
+          className={isSelectionMode ? "pt-4 pb-32" : "py-4"}
           aria-label={
             selectedBookSummary
               ? formatReference(selectedBookSummary.id, chapter)

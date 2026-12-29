@@ -4,7 +4,7 @@ import {
   Star,
   TrashBin,
 } from "@gravity-ui/icons";
-import { Button, Surface, Tooltip } from "@heroui/react";
+import { Button, Surface } from "@heroui/react";
 import { memo, useCallback, useMemo } from "react";
 
 import type { BibleVerse } from "../../../shared/bible";
@@ -169,79 +169,62 @@ const VerseActionBarInnerComponent = ({ verses }: VerseActionBarProps) => {
   const cols = selectionGridCols(visibleButtonCount);
 
   return (
-    <div className="pb-bar-safe pointer-events-none fixed inset-x-0 bottom-14 z-40 overscroll-contain px-3 pt-3">
-      <Surface className="bg-overlay text-overlay-foreground shadow-overlay pointer-events-auto mx-auto w-full rounded-3xl px-4 py-3">
-        <div className="mb-3 flex items-center justify-between">
-          <span className="text-sm font-medium tabular-nums">
-            {selectedVerseIds.length} selected
+    <div className="bottom-bottom-spacer pointer-events-none fixed inset-x-3 z-40 mx-auto max-w-md">
+      <Surface className="bg-overlay/80 border-border shadow-overlay pointer-events-auto rounded-3xl border p-3 backdrop-blur-xl backdrop-saturate-150">
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <span className="px-1 text-sm font-medium tabular-nums">
+            {selectedVerseIds.length}{" "}
+            {selectedVerseIds.length === 1 ? "verse" : "verses"} selected
           </span>
-          <Button variant="tertiary" size="sm" onPress={clearVerseSelection}>
+          <Button variant="ghost" size="sm" onPress={clearVerseSelection}>
             Clear
           </Button>
         </div>
 
         <div className={cn("grid", cols, "gap-2")}>
           {singleSelectedId !== null && (
-            <Tooltip delay={0}>
-              <Button
-                variant="tertiary"
-                isIconOnly
-                size="lg"
-                fullWidth
-                aria-label="Copy link to verse"
-                onPress={() => {
-                  void handleCopyLink();
-                }}
-              >
-                <LinkIcon aria-hidden="true" />
-              </Button>
-              <Tooltip.Content placement="top">Copy Link</Tooltip.Content>
-            </Tooltip>
-          )}
-          <Tooltip delay={0}>
             <Button
-              variant="tertiary"
-              isIconOnly
-              size="lg"
-              fullWidth
-              aria-label="Share verses"
+              variant="secondary"
+              className="h-auto min-h-12 w-full flex-col gap-1 px-2 py-2"
+              aria-label="Copy link to verse"
               onPress={() => {
-                void handleShare();
+                void handleCopyLink();
               }}
             >
-              <ArrowUpFromSquare aria-hidden="true" />
+              <LinkIcon aria-hidden="true" />
+              <span className="text-xs leading-none">Copy link</span>
             </Button>
-            <Tooltip.Content placement="top">Share</Tooltip.Content>
-          </Tooltip>
-          <Tooltip delay={0}>
-            <Button
-              variant="tertiary"
-              isIconOnly
-              size="lg"
-              fullWidth
-              aria-label="Highlight"
-              onPress={handleHighlight}
-            >
-              <Star aria-hidden="true" />
-            </Button>
-            <Tooltip.Content placement="top">Highlight</Tooltip.Content>
-          </Tooltip>
+          )}
+          <Button
+            variant="secondary"
+            className="h-auto min-h-12 w-full flex-col gap-1 px-2 py-2"
+            aria-label="Share verses"
+            onPress={() => {
+              void handleShare();
+            }}
+          >
+            <ArrowUpFromSquare aria-hidden="true" />
+            <span className="text-xs leading-none">Share</span>
+          </Button>
+          <Button
+            variant="secondary"
+            className="h-auto min-h-12 w-full flex-col gap-1 px-2 py-2"
+            aria-label="Highlight"
+            onPress={handleHighlight}
+          >
+            <Star aria-hidden="true" />
+            <span className="text-xs leading-none">Highlight</span>
+          </Button>
           {allSelectedHighlighted && (
-            <Tooltip delay={0}>
-              <Button
-                variant="danger-soft"
-                isIconOnly
-                size="lg"
-                fullWidth
-                aria-label="Remove highlight"
-                onPress={handleRemoveHighlight}
-              >
-                <TrashBin aria-hidden="true" />
-              </Button>
-              <Tooltip.Content placement="top">
-                Remove Highlight
-              </Tooltip.Content>
-            </Tooltip>
+            <Button
+              variant="danger-soft"
+              className="h-auto min-h-12 w-full flex-col gap-1 px-2 py-2"
+              aria-label="Remove highlight"
+              onPress={handleRemoveHighlight}
+            >
+              <TrashBin aria-hidden="true" />
+              <span className="text-xs leading-none">Remove</span>
+            </Button>
           )}
         </div>
       </Surface>
