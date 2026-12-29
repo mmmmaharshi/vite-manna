@@ -5,7 +5,6 @@
     "": {
       "name": "vite-manna",
       "dependencies": {
-        "@fontsource-variable/google-sans": "^5.3.1",
         "@fontsource-variable/pliant": "^6.0.0",
         "@gravity-ui/icons": "^2.21.0",
         "@heroui/react": "^3.2.7",
@@ -281,8 +280,6 @@
     "@eslint/object-schema": ["@eslint/object-schema@2.1.7", "", {}, "sha512-VtAOaymWVfZcmZbp6E2mympDIHvyjXs/12LqWYjVw6qjrfF+VK+fyG33kChz3nnK+SU5/NeHOqrTEHS8sXO3OA=="],
 
     "@eslint/plugin-kit": ["@eslint/plugin-kit@0.4.1", "", { "dependencies": { "@eslint/core": "^0.17.0", "levn": "^0.4.1" } }, "sha512-43/qtrDUokr7LJqoF2c3+RInu/t4zfrpYdoSDfYyhg52rwLV6TnOvdG4fXm7IkSB3wErkcmJS9iEhjVtOSEjjA=="],
-
-    "@fontsource-variable/google-sans": ["@fontsource-variable/google-sans@5.3.1", "", {}, "sha512-FLB6ZktdAtYWj49W6TtmqThHb33XL5g8l6T+oKNcvmNUXou4PPdIkstt1Z/UyD6K+g/CYjiHF+j+eRMNZxYKZg=="],
 
     "@fontsource-variable/pliant": ["@fontsource-variable/pliant@6.0.0", "", {}, "sha512-l6IMuQarNQXOGOFAf4yCT83rDx0KDz6dZc+trUtB7oWeLzYv0dYuFvGGIJJjkqggeBkbdGkKqKkK3fiEg6kRPw=="],
 
