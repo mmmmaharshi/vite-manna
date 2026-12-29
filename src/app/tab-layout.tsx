@@ -28,24 +28,36 @@ const pageFallback = (
 const LazyTab = ({
   active,
   children,
+  mounted,
 }: {
   active: boolean;
   children: ReactNode;
+  mounted: boolean;
 }) => {
-  if (!active) {
+  if (!mounted) {
     return null;
   }
 
-  return <Suspense fallback={pageFallback}>{children}</Suspense>;
+  return (
+    <div className={cn(!active && "hidden")}>
+      <Suspense fallback={pageFallback}>{children}</Suspense>
+    </div>
+  );
 };
 
 const TabLayout = () => {
   const [activeTab, setActiveTab] = useState<TabId>("reader");
+  const [visitedTabs, setVisitedTabs] = useState<ReadonlySet<TabId>>(
+    () => new Set<TabId>(["reader"])
+  );
   const [searchParams, setSearchParams] = useSearchParams();
 
   const handleTabChange = useCallback(
     (tab: TabId) => {
       setActiveTab(tab);
+      setVisitedTabs((current) =>
+        current.has(tab) ? current : new Set(current).add(tab)
+      );
 
       if (tab !== "reader") {
         useReaderStore.getState().setPermalinkVerse(null);
@@ -63,13 +75,22 @@ const TabLayout = () => {
       <div className={cn(activeTab !== "reader" && "hidden")}>
         <ReaderScreen />
       </div>
-      <LazyTab active={activeTab === "search"}>
+      <LazyTab
+        active={activeTab === "search"}
+        mounted={visitedTabs.has("search")}
+      >
         <SearchPage onNavigateToReader={() => setActiveTab("reader")} />
       </LazyTab>
-      <LazyTab active={activeTab === "highlights"}>
+      <LazyTab
+        active={activeTab === "highlights"}
+        mounted={visitedTabs.has("highlights")}
+      >
         <HighlightsPage onNavigateToReader={() => setActiveTab("reader")} />
       </LazyTab>
-      <LazyTab active={activeTab === "settings"}>
+      <LazyTab
+        active={activeTab === "settings"}
+        mounted={visitedTabs.has("settings")}
+      >
         <SettingsPage />
       </LazyTab>
       <BottomNav activeTab={activeTab} onTabChange={handleTabChange} />
