@@ -119,30 +119,6 @@ html {
   touch-action: manipulation;
 }
 
-@utility splash-backdrop {
-  position: relative;
-  isolation: isolate;
-
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background:
-      radial-gradient(
-        60% 50% at 50% 0%,
-        color-mix(in oklab, var(--accent) 16%, transparent),
-        transparent 70%
-      ),
-      radial-gradient(
-        50% 45% at 50% 100%,
-        color-mix(in oklab, var(--accent) 10%, transparent),
-        transparent 70%
-      );
-  }
-}
-
 @keyframes splash-progress-slide {
   from {
     transform: translateX(-64px);
