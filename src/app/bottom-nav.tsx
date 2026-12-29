@@ -37,11 +37,11 @@ const BottomNav = ({ activeTab, onTabChange }: BottomNavProps) => (
             <Tabs.Tab
               key={id}
               id={id}
-              className="h-auto flex-1 flex-col gap-1 px-2 pt-2 pb-1.5"
+              className="data-[selected=true]:text-accent-soft-foreground h-auto flex-1 flex-col gap-1 px-2 pt-2 pb-1.5"
             >
               <Icon aria-hidden="true" className="size-5" />
               <span className="text-xs leading-none">{label}</span>
-              <Tabs.Indicator />
+              <Tabs.Indicator className="bg-accent-soft shadow-none" />
             </Tabs.Tab>
           ))}
         </Tabs.List>
