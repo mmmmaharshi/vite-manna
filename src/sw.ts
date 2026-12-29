@@ -29,6 +29,7 @@ registerRoute(
 registerRoute(
   ({ request, url }) =>
     url.origin === self.location.origin &&
+    url.pathname.startsWith("/assets/") &&
     (request.destination === "script" || request.destination === "style"),
   new CacheFirst({
     cacheName: "app-chunks",
