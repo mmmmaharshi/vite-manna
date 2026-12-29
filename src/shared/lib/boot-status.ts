@@ -1,11 +1,7 @@
 /**
- * The background boot data-loading state.
+ * The application boot and initial data-loading state.
  */
 export type BootStatus =
-  | {
-      kind: "progress";
-      message: string;
-      progress: number | null;
-    }
+  | { kind: "loading" }
   | { kind: "error"; message: string; handleRetry: () => void }
   | { kind: "ready" };

@@ -6,7 +6,6 @@ import { ReaderScreen } from "../features/reader";
 import { useReaderStore } from "../features/reader/store/reader-store";
 import InstallPrompt from "../features/update/install-prompt";
 import UpdatePrompt from "../features/update/update-prompt";
-import type { BootStatus } from "../shared/lib/boot-status";
 import { cn } from "../shared/lib/cn";
 import { URL_PARAM_VERSE } from "../shared/lib/reference";
 import { useSearchParams } from "../shared/lib/search-params";
@@ -40,11 +39,7 @@ const LazyTab = ({
   return <Suspense fallback={pageFallback}>{children}</Suspense>;
 };
 
-interface TabLayoutProps {
-  boot: BootStatus;
-}
-
-const TabLayout = ({ boot }: TabLayoutProps) => {
+const TabLayout = () => {
   const [activeTab, setActiveTab] = useState<TabId>("reader");
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -66,7 +61,7 @@ const TabLayout = ({ boot }: TabLayoutProps) => {
   return (
     <div className="page-shell mx-auto min-h-dvh">
       <div className={cn(activeTab !== "reader" && "hidden")}>
-        <ReaderScreen boot={boot} />
+        <ReaderScreen />
       </div>
       <LazyTab active={activeTab === "search"}>
         <SearchPage onNavigateToReader={() => setActiveTab("reader")} />

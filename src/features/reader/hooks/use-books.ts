@@ -4,6 +4,46 @@ import { attachBookNames, getBookSummaries } from "../../../shared/bible";
 import type { NamedBook } from "../../../shared/bible";
 import { recordLastCrash } from "../../../shared/lib/persistence";
 
+const BOOKS_CACHE_KEY = "manna.cached-books";
+
+const isRecord = (value: unknown): value is object =>
+  typeof value === "object" && value !== null;
+
+const isNamedBook = (value: unknown): value is NamedBook =>
+  isRecord(value) &&
+  "id" in value &&
+  typeof value.id === "number" &&
+  "chapterCount" in value &&
+  typeof value.chapterCount === "number" &&
+  "name" in value &&
+  typeof value.name === "string";
+
+const readStoredBooks = () => {
+  try {
+    const raw = localStorage.getItem(BOOKS_CACHE_KEY);
+
+    if (raw === null) {
+      return [];
+    }
+
+    const parsed: unknown = JSON.parse(raw);
+
+    return Array.isArray(parsed) && parsed.every(isNamedBook) ? parsed : [];
+  } catch (error) {
+    recordLastCrash("Book cache read failed", String(error));
+
+    return [];
+  }
+};
+
+const writeStoredBooks = (books: Array<NamedBook>) => {
+  try {
+    localStorage.setItem(BOOKS_CACHE_KEY, JSON.stringify(books));
+  } catch (error) {
+    recordLastCrash("Book cache write failed", String(error));
+  }
+};
+
 /**
  * The book list result.
  */
@@ -13,7 +53,7 @@ export interface UseBooksResult {
   reloadBooks: () => void;
 }
 
-let cachedBooks: Array<NamedBook> = [];
+let cachedBooks: Array<NamedBook> = readStoredBooks();
 let cachedLoaded = false;
 
 /**
@@ -24,7 +64,9 @@ let cachedLoaded = false;
  */
 export const useBooks = (enabled = true) => {
   const [books, setBooks] = useState<Array<NamedBook>>(cachedBooks);
-  const [hasLoadedBooks, setHasLoadedBooks] = useState(cachedLoaded);
+  const [hasLoadedBooks, setHasLoadedBooks] = useState(
+    cachedLoaded || cachedBooks.length > 0
+  );
   const [reloadToken, setReloadToken] = useState(0);
 
   useEffect(() => {
@@ -53,6 +95,7 @@ export const useBooks = (enabled = true) => {
 
         cachedBooks = mapped;
         cachedLoaded = true;
+        writeStoredBooks(mapped);
         setBooks(mapped);
         setHasLoadedBooks(true);
       } catch (error) {

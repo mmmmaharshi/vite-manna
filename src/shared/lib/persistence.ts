@@ -10,6 +10,7 @@ import {
 const STORAGE_KEY = "manna.reader-location";
 const FONT_SIZE_KEY = "manna.reader-font-size";
 const LAST_CRASH_KEY = "manna.last-crash";
+const BIBLE_READY_KEY = "manna.bible-ready";
 
 let didWarnStorageFailure = false;
 
@@ -234,6 +235,22 @@ export const scheduleSaveReaderLocation = (location: StoredReaderLocation) => {
 export const flushScheduledReaderLocation = () => {
   cancelScheduledSave?.();
   writePendingLocation();
+};
+
+/**
+ * Whether this device has completed a Bible seed before.
+ *
+ * @returns True once the local ready marker has been written.
+ */
+export const isBibleReady = () => readStorage(BIBLE_READY_KEY) === "true";
+
+/**
+ * Records that the Bible seed completed on this device.
+ *
+ * @returns Nothing.
+ */
+export const markBibleReady = () => {
+  writeStorage(BIBLE_READY_KEY, "true");
 };
 
 /**

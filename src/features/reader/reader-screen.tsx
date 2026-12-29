@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight } from "@gravity-ui/icons";
-import { Button, ScrollShadow, Skeleton, Typography } from "@heroui/react";
+import { Button, ScrollShadow, Typography } from "@heroui/react";
 import {
   lazy,
   Suspense,
@@ -11,8 +11,6 @@ import {
 } from "react";
 
 import { getContiguousChapterNumbers } from "../../shared/bible";
-import type { BootStatus } from "../../shared/lib/boot-status";
-import { cn } from "../../shared/lib/cn";
 import { formatReference } from "../../shared/lib/reference";
 import {
   BottomSpacer,
@@ -21,7 +19,6 @@ import {
   PageMessage,
   PageSection,
 } from "../../shared/ui";
-import SplashProgress from "../../shared/ui/splash-progress";
 import BookSelect from "./components/book-select";
 import ChapterStrip from "./components/chapter-strip";
 import VerseList from "./components/verse-list";
@@ -35,19 +32,7 @@ import { useUrlSync } from "./use-url-sync";
 
 const VerseActionBar = lazy(() => import("./components/verse-action-bar"));
 
-const SKELETON_LINES = [
-  "w-3/4",
-  "w-17/20",
-  "w-13/20",
-  "w-9/10",
-  "w-7/10",
-  "w-4/5",
-  "w-3/5",
-  "w-19/20",
-];
-
 interface ReaderStatusProps {
-  boot: BootStatus;
   snapshot: ReaderSnapshot | null;
   loadError: string | null;
   hasLoadedBooks: boolean;
@@ -55,40 +40,11 @@ interface ReaderStatusProps {
 }
 
 const ReaderStatus = ({
-  boot,
   snapshot,
   loadError,
   hasLoadedBooks,
   onRetry,
 }: ReaderStatusProps) => {
-  if (boot.kind === "error") {
-    return (
-      <PageMessage
-        title={boot.message}
-        tone="danger"
-        announce="alert"
-        className="items-center gap-2"
-      >
-        <Button variant="primary" onPress={boot.handleRetry}>
-          Retry
-        </Button>
-      </PageMessage>
-    );
-  }
-
-  if (boot.kind === "progress") {
-    return (
-      <PageMessage
-        title="Loading Bible"
-        hint={boot.message}
-        announce="live"
-        className="items-center gap-2"
-      >
-        <SplashProgress value={boot.progress} />
-      </PageMessage>
-    );
-  }
-
   if (loadError !== null && snapshot === null && hasLoadedBooks) {
     return (
       <PageMessage
@@ -100,16 +56,6 @@ const ReaderStatus = ({
         <Button variant="primary" onPress={onRetry}>
           Retry
         </Button>
-      </PageMessage>
-    );
-  }
-
-  if (snapshot === null && loadError === null) {
-    return (
-      <PageMessage announce="live" className="items-stretch gap-3">
-        {SKELETON_LINES.map((width) => (
-          <Skeleton key={width} className={cn("h-5 rounded-lg", width)} />
-        ))}
       </PageMessage>
     );
   }
@@ -127,14 +73,9 @@ const ReaderStatus = ({
   return null;
 };
 
-interface ReaderScreenProps {
-  boot: BootStatus;
-}
-
-const ReaderScreen = ({ boot }: ReaderScreenProps) => {
+const ReaderScreen = () => {
   useUrlSync();
-  const isBootReady = boot.kind === "ready";
-  const { books, hasLoadedBooks } = useBooks(isBootReady);
+  const { books, hasLoadedBooks } = useBooks();
   const book = useReaderStore((state) => state.book);
   const chapter = useReaderStore((state) => state.chapter);
   const pendingBook = useReaderStore((state) => state.pendingBook);
@@ -186,8 +127,7 @@ const ReaderScreen = ({ boot }: ReaderScreenProps) => {
   const { snapshot, loadError, retrySnapshot } = useReaderSnapshot(
     book,
     chapter,
-    selectedBookSummary?.chapterCount,
-    isBootReady && hasLoadedBooks
+    selectedBookSummary?.chapterCount
   );
 
   usePrefetchAdjacent(book, chapter, selectedBookSummary);
@@ -316,7 +256,6 @@ const ReaderScreen = ({ boot }: ReaderScreenProps) => {
         >
           {snapshot && <VerseList verses={snapshot.verses} />}
           <ReaderStatus
-            boot={boot}
             snapshot={snapshot}
             loadError={loadError}
             hasLoadedBooks={hasLoadedBooks}

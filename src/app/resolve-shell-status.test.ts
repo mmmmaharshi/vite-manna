@@ -29,9 +29,11 @@ describe("shell status", () => {
     ({ resolveShellStatus } = await import("./use-app-shell"));
 
     ready = {
+      areBooksReady: true,
       bibleStatus: "ready",
-      downloadProgress: null,
       isBibleComplete: false,
+      isKnownSeeded: false,
+      isSnapshotReady: true,
       loadError: null,
     };
   });
@@ -49,7 +51,7 @@ describe("shell status", () => {
     });
   });
 
-  it("prefers the error state over the download progress", () => {
+  it("prefers the error state over loading", () => {
     const status = resolveShellStatus(
       {
         ...ready,
@@ -62,72 +64,43 @@ describe("shell status", () => {
     expect(status.kind).toBe("error");
   });
 
-  it("runs the progress bar indeterminate without a content length", () => {
-    const status = resolveShellStatus(
-      {
-        ...ready,
-        bibleStatus: "missing",
-        downloadProgress: null,
-      },
-      handleRetry
-    );
+  it("shows the loading page while the seed is checking or downloading", () => {
+    expect(
+      resolveShellStatus(
+        {
+          ...ready,
+          areBooksReady: false,
+          isSnapshotReady: false,
+          bibleStatus: "checking",
+        },
+        handleRetry
+      )
+    ).toStrictEqual({ kind: "loading" });
 
-    expect(status.kind).toBe("progress");
-
-    expect(status).toMatchObject({
-      message: "Downloading Bible data (~12 MB, once — stay on Wi-Fi)...",
-      progress: null,
-    });
+    expect(
+      resolveShellStatus(
+        {
+          ...ready,
+          areBooksReady: false,
+          isSnapshotReady: false,
+          bibleStatus: "missing",
+        },
+        handleRetry
+      )
+    ).toStrictEqual({ kind: "loading" });
   });
 
-  it("shows the download percentage while receiving", () => {
-    const status = resolveShellStatus(
-      {
-        ...ready,
-        bibleStatus: "missing",
-        downloadProgress: 50,
-      },
-      handleRetry
-    );
+  it("shows the loading page until books and the snapshot are ready", () => {
+    expect(
+      resolveShellStatus({ ...ready, areBooksReady: false }, handleRetry)
+    ).toStrictEqual({ kind: "loading" });
 
-    expect(status).toMatchObject({
-      kind: "progress",
-      message: "Downloading Bible data (~12 MB, once — stay on Wi-Fi)... 50%",
-      progress: 50,
-    });
+    expect(
+      resolveShellStatus({ ...ready, isSnapshotReady: false }, handleRetry)
+    ).toStrictEqual({ kind: "loading" });
   });
 
-  it("holds the bar at the saving step once the download completes", () => {
-    const status = resolveShellStatus(
-      {
-        ...ready,
-        bibleStatus: "missing",
-        downloadProgress: 95,
-      },
-      handleRetry
-    );
-
-    expect(status).toMatchObject({
-      kind: "progress",
-      message: "Saving Bible for offline use...",
-      progress: 95,
-    });
-  });
-
-  it("shows the preparing message while checking storage", () => {
-    const status = resolveShellStatus(
-      { ...ready, bibleStatus: "checking" },
-      handleRetry
-    );
-
-    expect(status).toStrictEqual({
-      kind: "progress",
-      message: "Preparing Manna...",
-      progress: null,
-    });
-  });
-
-  it("opens the app once the seed completes", () => {
+  it("opens the app once the first seed and data are ready", () => {
     expect(
       resolveShellStatus(
         { ...ready, bibleStatus: "missing", isBibleComplete: true },
@@ -136,7 +109,22 @@ describe("shell status", () => {
     ).toStrictEqual({ kind: "ready" });
   });
 
-  it("reaches the reader when the Bible is already seeded", () => {
+  it("opens immediately on a device with a completed local seed", () => {
+    expect(
+      resolveShellStatus(
+        {
+          ...ready,
+          areBooksReady: false,
+          bibleStatus: "checking",
+          isKnownSeeded: true,
+          isSnapshotReady: false,
+        },
+        handleRetry
+      )
+    ).toStrictEqual({ kind: "ready" });
+  });
+
+  it("reaches the reader when everything is ready", () => {
     expect(resolveShellStatus(ready, handleRetry)).toStrictEqual({
       kind: "ready",
     });
