@@ -55,7 +55,7 @@ self.addEventListener("push", (event: PushEvent) => {
   event.waitUntil(
     self.registration.showNotification(title, {
       body,
-      icon: "/icon-192.png",
+      icon: "/icons/v2/icon-192.png",
     })
   );
 });

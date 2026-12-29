@@ -289,7 +289,7 @@ export default defineConfig({
             icons: [
               {
                 sizes: "192x192",
-                src: "icon-192.png",
+                src: "icons/v2/icon-192.png",
                 type: "image/png",
               },
             ],
@@ -302,7 +302,7 @@ export default defineConfig({
             icons: [
               {
                 sizes: "192x192",
-                src: "icon-192.png",
+                src: "icons/v2/icon-192.png",
                 type: "image/png",
               },
             ],
@@ -315,7 +315,7 @@ export default defineConfig({
             icons: [
               {
                 sizes: "192x192",
-                src: "icon-192.png",
+                src: "icons/v2/icon-192.png",
                 type: "image/png",
               },
             ],
@@ -328,49 +328,49 @@ export default defineConfig({
           {
             purpose: "any",
             sizes: "192x192",
-            src: "icon-192.png",
+            src: "icons/v2/icon-192.png",
             type: "image/png",
           },
           {
             purpose: "any",
             sizes: "384x384",
-            src: "icon-384.png",
+            src: "icons/v2/icon-384.png",
             type: "image/png",
           },
           {
             purpose: "any",
             sizes: "512x512",
-            src: "icon-512.png",
+            src: "icons/v2/icon-512.png",
             type: "image/png",
           },
           {
             purpose: "any",
             sizes: "1024x1024",
-            src: "icon-1024.png",
+            src: "icons/v2/icon-1024.png",
             type: "image/png",
           },
           {
             purpose: "maskable",
             sizes: "192x192",
-            src: "icon-maskable-192.png",
+            src: "icons/v2/icon-maskable-192.png",
             type: "image/png",
           },
           {
             purpose: "maskable",
             sizes: "384x384",
-            src: "icon-maskable-384.png",
+            src: "icons/v2/icon-maskable-384.png",
             type: "image/png",
           },
           {
             purpose: "maskable",
             sizes: "512x512",
-            src: "icon-maskable-512.png",
+            src: "icons/v2/icon-maskable-512.png",
             type: "image/png",
           },
           {
             purpose: "maskable",
             sizes: "1024x1024",
-            src: "icon-maskable-1024.png",
+            src: "icons/v2/icon-maskable-1024.png",
             type: "image/png",
           },
         ],
