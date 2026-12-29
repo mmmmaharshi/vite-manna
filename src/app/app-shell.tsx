@@ -5,6 +5,10 @@ import { useAppShell } from "./use-app-shell";
 const AppShell = () => {
   const status = useAppShell();
 
+  if (new URLSearchParams(window.location.search).has("splash")) {
+    return <SplashView />;
+  }
+
   if (status.kind === "loading") {
     return <BlankPage />;
   }
