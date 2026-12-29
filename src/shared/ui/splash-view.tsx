@@ -1,4 +1,4 @@
-import { Button } from "@heroui/react";
+import { Button, Typography } from "@heroui/react";
 import { memo } from "react";
 
 import IconSVG from "../../assets/icon";
@@ -24,19 +24,28 @@ const SplashView = ({
     <div className="flex w-full flex-col items-center justify-center">
       <IconSVG width={120} height={120} aria-hidden="true" />
 
-      <h1 className="text-4xl font-black">Manna</h1>
+      <Typography.Heading level={1}>Manna</Typography.Heading>
 
       <SplashProgress value={progress} />
 
-      <p className="text-muted mt-3 min-h-5 text-center text-sm [overflow-wrap:anywhere]">
+      <Typography.Paragraph
+        size="sm"
+        color="muted"
+        align="center"
+        className="break-anywhere mt-3 min-h-5"
+      >
         {error ? "Setup paused" : message}
-      </p>
+      </Typography.Paragraph>
 
       {error ? (
         <div className="mt-2 flex flex-col items-center gap-2">
-          <p className="text-danger text-center text-sm [overflow-wrap:anywhere]">
+          <Typography.Paragraph
+            size="sm"
+            align="center"
+            className="text-danger break-anywhere"
+          >
             {error}
-          </p>
+          </Typography.Paragraph>
 
           {onRetry && (
             <Button variant="primary" size="sm" onPress={onRetry}>
