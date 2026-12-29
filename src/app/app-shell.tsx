@@ -31,6 +31,18 @@ const AppShell = () => {
     );
   }
 
+  if (params.has("error")) {
+    return (
+      <>
+        <TabLayout booting />
+        <DownloadDialog
+          error="Unable to load Bible data. Please try again."
+          onRetry={() => {}}
+        />
+      </>
+    );
+  }
+
   if (status.kind === "loading") {
     return (
       <>
@@ -41,7 +53,12 @@ const AppShell = () => {
   }
 
   if (status.kind === "error") {
-    return <SplashView error={status.message} onRetry={status.handleRetry} />;
+    return (
+      <>
+        <TabLayout booting />
+        <DownloadDialog error={status.message} onRetry={status.handleRetry} />
+      </>
+    );
   }
 
   return <TabLayout />;
