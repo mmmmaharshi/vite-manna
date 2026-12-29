@@ -13,6 +13,8 @@ const delay = (ms: number) => {
 const APP_FONT_FACES = [
   '400 1em "Pliant Variable"',
   '900 1em "Pliant Variable"',
+  '400 1em "Google Sans Variable"',
+  '900 1em "Google Sans Variable"',
 ];
 
 /**
