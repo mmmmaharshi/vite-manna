@@ -86,16 +86,16 @@ The spacing base is `--spacing: 0.25rem`, giving the system a 4px rhythm through
 
 The base radius is `--radius: 0.5rem` (8px). The default field radius is `--field-radius: calc(var(--radius) * 1.5)` (12px).
 
-| Utility | Formula | Default value |
-| --- | --- | --- |
-| `rounded-xs` | `calc(var(--radius) * 0.25)` | 2px |
-| `rounded-sm` | `calc(var(--radius) * 0.5)` | 4px |
-| `rounded-md` | `calc(var(--radius) * 0.75)` | 6px |
-| `rounded-lg` | `calc(var(--radius) * 1)` | 8px |
-| `rounded-xl` | `calc(var(--radius) * 1.5)` | 12px |
-| `rounded-2xl` | `calc(var(--radius) * 2)` | 16px |
-| `rounded-3xl` | `calc(var(--radius) * 3)` | 24px |
-| `rounded-4xl` | `calc(var(--radius) * 4)` | 32px |
+| Utility       | Formula                      | Default value |
+| ------------- | ---------------------------- | ------------- |
+| `rounded-xs`  | `calc(var(--radius) * 0.25)` | 2px           |
+| `rounded-sm`  | `calc(var(--radius) * 0.5)`  | 4px           |
+| `rounded-md`  | `calc(var(--radius) * 0.75)` | 6px           |
+| `rounded-lg`  | `calc(var(--radius) * 1)`    | 8px           |
+| `rounded-xl`  | `calc(var(--radius) * 1.5)`  | 12px          |
+| `rounded-2xl` | `calc(var(--radius) * 2)`    | 16px          |
+| `rounded-3xl` | `calc(var(--radius) * 3)`    | 24px          |
+| `rounded-4xl` | `calc(var(--radius) * 4)`    | 32px          |
 
 Use the scale consistently. Inner media and nested surfaces should have a visibly related, usually smaller, radius than their parent.
 
@@ -143,6 +143,17 @@ Use the scale consistently. Inner media and nested surfaces should have a visibl
 - Don't make static content look interactive with hover or pressed effects.
 - Don't overuse cards, borders, badges, icons, accent color, or nested heavy surfaces.
 - Don't bypass HeroUI interaction behavior with inaccessible custom markup.
+
+## Product Extensions
+
+Manna keeps the default HeroUI theme untouched and adds only these product tokens in `src/index.css`:
+
+| Token | Utility | Purpose |
+| --- | --- | --- |
+| `--highlight`, `--highlight-border`, `--highlight-dot` | `highlight`, `highlight-card`, `hl-dot` | Theme-aware yellow verse highlight wash, card border, and indicator dot. Values are defined for both light and dark modes. |
+| `--spacing-nav-safe`, `--spacing-bar-safe`, `--spacing-bottom-spacer` | `pb-nav-safe`, `pb-bar-safe`, `h-bottom-spacer` | Safe-area spacing for the bottom navigation, verse action bar, and bottom scroll spacer. |
+| `--text-superscript` | `text-superscript` | Verse number superscript size. |
+| `--font-sans` | `font-sans` | App font stack (Google Sans Variable). |
 
 ## Source of Truth
 
