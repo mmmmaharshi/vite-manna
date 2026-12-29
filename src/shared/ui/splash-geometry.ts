@@ -3,8 +3,8 @@
  * pinned by splash-contract.test.ts.
  */
 export const SPLASH_TRACK = {
-  barWidth: 56,
-  durationMs: 1150,
-  height: 4,
-  width: 160,
+  barWidth: 64,
+  durationMs: 1100,
+  height: 6,
+  width: 180,
 } as const;

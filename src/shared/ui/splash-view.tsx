@@ -20,25 +20,27 @@ const SplashView = ({
   onRetry,
   progress,
 }: SplashViewProps) => (
-  <main className="container mx-auto flex h-svh w-full max-w-md items-center justify-center px-6 sm:max-w-lg md:max-w-xl">
-    <div className="flex w-full flex-col items-center justify-center">
-      <IconSVG width={120} height={120} aria-hidden="true" />
+  <main className="splash-backdrop flex h-svh w-full items-center justify-center overflow-hidden px-6">
+    <div className="bg-surface/75 border-border shadow-overlay flex w-full max-w-sm flex-col items-center rounded-3xl border px-6 py-8 text-center backdrop-blur-xl backdrop-saturate-150">
+      <div className="border-border bg-surface shadow-surface rounded-3xl border p-3">
+        <IconSVG width={80} height={80} aria-hidden="true" />
+      </div>
 
-      <Typography.Heading level={1}>Manna</Typography.Heading>
-
-      <SplashProgress value={progress} />
-
-      <Typography.Paragraph
-        size="sm"
-        color="muted"
-        align="center"
-        className="break-anywhere mt-3 min-h-5"
+      <Typography.Heading
+        level={1}
+        className="mt-4 text-3xl font-semibold tracking-tight"
       >
-        {error ? "Setup paused" : message}
+        Manna
+      </Typography.Heading>
+      <Typography.Paragraph size="sm" color="muted" className="mt-1 text-xs">
+        Offline Telugu Bible
       </Typography.Paragraph>
 
       {error ? (
-        <div className="mt-2 flex flex-col items-center gap-2">
+        <div role="alert" className="mt-5 flex flex-col items-center gap-2">
+          <Typography.Paragraph size="sm" color="muted">
+            Setup paused
+          </Typography.Paragraph>
           <Typography.Paragraph
             size="sm"
             align="center"
@@ -46,14 +48,25 @@ const SplashView = ({
           >
             {error}
           </Typography.Paragraph>
-
-          {onRetry && (
+          {onRetry ? (
             <Button variant="primary" size="sm" onPress={onRetry}>
               Retry
             </Button>
-          )}
+          ) : null}
         </div>
-      ) : null}
+      ) : (
+        <>
+          <SplashProgress value={progress} />
+          <Typography.Paragraph
+            size="sm"
+            color="muted"
+            align="center"
+            className="break-anywhere mt-3 min-h-5"
+          >
+            {message}
+          </Typography.Paragraph>
+        </>
+      )}
     </div>
   </main>
 );

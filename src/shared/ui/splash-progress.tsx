@@ -4,8 +4,6 @@ import type { CSSProperties } from "react";
 import { cn } from "../lib/cn";
 import { SPLASH_TRACK } from "./splash-geometry";
 
-const INDETERMINATE_WIDTH = SPLASH_TRACK.width * 0.35;
-
 const getInitialAnimationDelay = () => {
   if (typeof performance === "undefined") {
     return "0ms";
@@ -32,7 +30,7 @@ const SplashProgress = ({ value }: SplashProgressProps) => {
 
   const progressWidth =
     normalizedValue === null
-      ? INDETERMINATE_WIDTH
+      ? SPLASH_TRACK.barWidth
       : (SPLASH_TRACK.width * normalizedValue) / 100;
 
   return (
@@ -44,7 +42,7 @@ const SplashProgress = ({ value }: SplashProgressProps) => {
         aria-label="Loading Bible"
       />
       <svg
-        className="splash-progress mt-4"
+        className="splash-progress text-accent mt-5"
         width={SPLASH_TRACK.width}
         height={SPLASH_TRACK.height}
         viewBox={`0 0 ${SPLASH_TRACK.width} ${SPLASH_TRACK.height}`}
@@ -53,9 +51,9 @@ const SplashProgress = ({ value }: SplashProgressProps) => {
         <rect
           width={SPLASH_TRACK.width}
           height={SPLASH_TRACK.height}
-          rx={2}
+          rx={3}
           fill="currentColor"
-          opacity={0.14}
+          opacity={0.16}
         />
         <rect
           className={cn(
@@ -66,7 +64,7 @@ const SplashProgress = ({ value }: SplashProgressProps) => {
           x={0}
           width={progressWidth}
           height={SPLASH_TRACK.height}
-          rx={2}
+          rx={3}
           fill="currentColor"
         />
       </svg>
