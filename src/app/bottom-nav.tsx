@@ -18,7 +18,10 @@ const TABS: Array<{ id: TabId; label: string; Icon: typeof Book }> = [
 ];
 
 const BottomNav = ({ activeTab, onTabChange }: BottomNavProps) => (
-  <Surface className="bg-surface pb-nav-safe border-separator fixed inset-x-0 bottom-0 z-20 border-t">
+  <Surface
+    variant="transparent"
+    className="bg-background pb-nav-safe border-separator fixed inset-x-0 bottom-0 z-20 border-t"
+  >
     <Tabs
       className="page-shell mx-auto w-full"
       selectedKey={activeTab}
@@ -28,7 +31,7 @@ const BottomNav = ({ activeTab, onTabChange }: BottomNavProps) => (
         }
       }}
     >
-      <Tabs.ListContainer className="bg-surface">
+      <Tabs.ListContainer className="bg-background">
         <Tabs.List aria-label="Main navigation" className="w-full">
           {TABS.map(({ id, label, Icon }) => (
             <Tabs.Tab
