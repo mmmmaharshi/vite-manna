@@ -31,8 +31,6 @@ const VerseRowView = ({
 }: VerseRowProps) => {
   const fontSize = useFontSizeStore((state) => state.fontSize);
 
-  // Stable ref callback: the ref prop is a stable identifier (no inline
-  // closure per row), so memo rows keep their DOM node across parent renders.
   const rowRef = useCallback(
     (element: HTMLLIElement | null) => {
       registerRef(verse.verse, element);

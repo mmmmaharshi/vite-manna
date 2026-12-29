@@ -9,7 +9,6 @@ const IconSVG = (props: ImgHTMLAttributes<HTMLImageElement>) => {
   }
 
   return (
-    // eslint-disable-next-line react/no-unknown-property
     <img src="/icon.svg" alt="" onError={() => setFailed(true)} {...props} />
   );
 };

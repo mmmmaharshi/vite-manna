@@ -42,9 +42,6 @@ export const useHighlightStore = create<HighlightStore>()(
     hydrate: (highlights, full = true) => {
       set((state) => ({
         error: null,
-        // Window hydrates union into global membership (never subtract: a page
-        // cannot know about ids outside itself); full hydrates replace.
-        // Deletes flow through removeLocal/removeManyLocal, not hydrate.
         highlightedIds: full
           ? highlightIdsOf(highlights)
           : new Set([...state.highlightedIds, ...highlightIdsOf(highlights)]),

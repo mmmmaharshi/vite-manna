@@ -10,6 +10,7 @@ export default defineConfig({
     "**/.opencode",
     "**/public",
     "index.html",
+    "DESIGN.md",
     "src/assets/fonts",
   ],
 });

@@ -30,6 +30,56 @@ interface LegacyHighlightRow {
   verseId: number;
 }
 
+const isRecord = (value: unknown): value is object =>
+  typeof value === "object" && value !== null;
+
+const isMetaEntry = (value: unknown): value is MetaEntry =>
+  isRecord(value) &&
+  "key" in value &&
+  typeof value.key === "string" &&
+  "value" in value;
+
+const isBibleVerse = (value: unknown): value is BibleVerse =>
+  isRecord(value) &&
+  "id" in value &&
+  typeof value.id === "number" &&
+  "book" in value &&
+  typeof value.book === "number" &&
+  "chapter" in value &&
+  typeof value.chapter === "number" &&
+  "verse" in value &&
+  typeof value.verse === "number" &&
+  "text" in value &&
+  typeof value.text === "string" &&
+  (!("textSearch" in value) || typeof value.textSearch === "string");
+
+const isHighlight = (value: unknown): value is Highlight =>
+  isRecord(value) &&
+  "verseId" in value &&
+  typeof value.verseId === "number" &&
+  "book" in value &&
+  typeof value.book === "number" &&
+  "chapter" in value &&
+  typeof value.chapter === "number" &&
+  "verse" in value &&
+  typeof value.verse === "number" &&
+  "text" in value &&
+  typeof value.text === "string" &&
+  "color" in value &&
+  typeof value.color === "string" &&
+  "createdAt" in value &&
+  typeof value.createdAt === "number" &&
+  "updatedAt" in value &&
+  typeof value.updatedAt === "number";
+
+const isTrigramRow = (value: unknown): value is TrigramRow =>
+  isRecord(value) &&
+  "trigram" in value &&
+  typeof value.trigram === "string" &&
+  "ids" in value &&
+  Array.isArray(value.ids) &&
+  value.ids.every((id) => typeof id === "number");
+
 const isMigratableRow = (value: unknown): value is LegacyHighlightRow => {
   if (typeof value !== "object" || value === null) {
     return false;
@@ -253,7 +303,9 @@ export const metaGet = (key: string) =>
       .get(key);
 
     request.addEventListener("success", () => {
-      resolve(request.result ?? undefined);
+      const result: unknown = request.result;
+
+      resolve(isMetaEntry(result) ? result : undefined);
     });
     request.addEventListener("error", () => {
       reject(request.error);
@@ -453,8 +505,10 @@ export const versesMatching = (
         return;
       }
 
-      if (predicate(cursor.value)) {
-        matches.push(cursor.value);
+      const value: unknown = cursor.value;
+
+      if (isBibleVerse(value) && predicate(value)) {
+        matches.push(value);
       }
 
       scanned += 1;
@@ -607,7 +661,12 @@ export const highlightsPage = (offset: number, limit: number) =>
         return;
       }
 
-      rows.push(cursor.value);
+      const value: unknown = cursor.value;
+
+      if (isHighlight(value)) {
+        rows.push(value);
+      }
+
       cursor.continue();
     });
     request.addEventListener("error", () => {
@@ -659,7 +718,9 @@ export const trigramsGet = (trigram: string) =>
       .get(trigram);
 
     request.addEventListener("success", () => {
-      resolve(request.result ?? undefined);
+      const result: unknown = request.result;
+
+      resolve(isTrigramRow(result) ? result : undefined);
     });
     request.addEventListener("error", () => {
       reject(request.error);
@@ -706,23 +767,16 @@ export const trigramsClear = () =>
     return commit(tx);
   });
 
-/**
- * Reads verses by id in one transaction, skipping ids with no stored row.
- *
- * @param ids - The verse ids to read.
- * @returns The found verses in id order.
- */
-const getOneVerse = (
-  store: IDBObjectStore,
-  id: number
-): Promise<BibleVerse | undefined> => {
+const getOneVerse = (store: IDBObjectStore, id: number) => {
   const { promise, resolve, reject } = Promise.withResolvers<
     BibleVerse | undefined
   >();
   const request = store.get(id);
 
   request.addEventListener("success", () => {
-    resolve(request.result ?? undefined);
+    const result: unknown = request.result;
+
+    resolve(isBibleVerse(result) ? result : undefined);
   });
   request.addEventListener("error", () => {
     reject(request.error);
@@ -789,7 +843,11 @@ export const versesEachChunk = (
         return;
       }
 
-      batch.push(cursor.value);
+      const value: unknown = cursor.value;
+
+      if (isBibleVerse(value)) {
+        batch.push(value);
+      }
 
       if (batch.length >= chunkSize) {
         const full = batch;

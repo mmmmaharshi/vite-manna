@@ -67,8 +67,6 @@ const VerseActionBarInnerComponent = ({ verses }: VerseActionBarProps) => {
     [selectedVerseIds]
   );
 
-  // Eager O(S) checks only; the filtered+sorted verse list and share text
-  // are built lazily inside handlers so idle renders stay cheap.
   const singleSelectedId =
     selectedVerseIds.length === 1 ? selectedVerseIds[0] : null;
 
@@ -188,7 +186,9 @@ const VerseActionBarInnerComponent = ({ verses }: VerseActionBarProps) => {
                 size="lg"
                 fullWidth
                 aria-label="Copy link to verse"
-                onPress={handleCopyLink}
+                onPress={() => {
+                  void handleCopyLink();
+                }}
               >
                 <LinkIcon aria-hidden="true" />
               </Button>
@@ -202,7 +202,9 @@ const VerseActionBarInnerComponent = ({ verses }: VerseActionBarProps) => {
               size="lg"
               fullWidth
               aria-label="Share verses"
-              onPress={handleShare}
+              onPress={() => {
+                void handleShare();
+              }}
             >
               <ArrowUpFromSquare aria-hidden="true" />
             </Button>

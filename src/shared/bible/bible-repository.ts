@@ -231,7 +231,6 @@ const evictOldestSearch = () => {
   }
 };
 
-// Memoization write (command); searchVerses/versesTrigram memoize via this.
 const memoizeSearch = (key: string, rows: Array<BibleVerse>) => {
   searchCache.delete(key);
   searchCache.set(key, rows);
@@ -392,15 +391,6 @@ const TRIGRAM_PUT_CHUNK = 1000;
 const VERIFY_BATCH = 200;
 
 /**
- * Splits text into extended grapheme clusters for Telugu.
- *
- * Naive UTF-16/code-point splits shatter conjuncts (\u0c15\u0c4d\u0c30\u0c3f)
- * and detach matras (\u0c15\u0c40); the segmenter keeps each akshara whole.
- *
- * @param text - The text to split.
- * @returns The grapheme clusters.
- */
-/**
  * Builds the unique trigram set of normalized text, in first-seen order.
  *
  * Triples are code points, deliberately not grapheme clusters: a query sliced
@@ -429,11 +419,6 @@ export const trigramsOf = (normalized: string) => {
   return out;
 };
 
-/**
- * Whether the trigram index is built for the current version.
- *
- * @returns True when the version key matches and postings exist.
- */
 let trigramReady: boolean | null = null;
 
 export const isTrigramIndexReady = async () => {
@@ -487,7 +472,6 @@ export const buildTrigramIndex = async () => {
   const rows = [...postings].map(([trigram, ids]) => ({ ids, trigram }));
 
   for (let start = 0; start < rows.length; start += TRIGRAM_PUT_CHUNK) {
-    // eslint-disable-next-line no-await-in-loop, react-doctor/async-await-in-loop -- chunks must commit serially
     await trigramsBulkPut(rows.slice(start, start + TRIGRAM_PUT_CHUNK));
   }
 
@@ -527,10 +511,6 @@ export const versesTrigram = async (
     return executeFullScan(needle, options?.signal);
   }
 
-  // Intersect smallest-posting-first in bounded batches, verifying as we go
-  // and stopping at the limit: a common word can match thousands of verses,
-  // but the caller only ever sees 50. Postings are id-ordered, so verified
-  // hits stay in the same order a full scan would return.
   const sorted = postings
     .map((p) => p?.ids ?? [])
     .toSorted((a, b) => a.length - b.length);
@@ -544,7 +524,6 @@ export const versesTrigram = async (
     i < smallest.length && verified.length < SEARCH_RESULT_LIMIT;
     i += VERIFY_BATCH
   ) {
-    // eslint-disable-next-line no-await-in-loop, react-doctor/async-await-in-loop -- batches must verify in order
     const rows = await versesBulkGet(
       smallest
         .slice(i, i + VERIFY_BATCH)

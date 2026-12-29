@@ -34,6 +34,17 @@ const HIGHLIGHT_CARD_CLASSES =
 
 const HIGHLIGHTS_PAGE_SIZE = 50;
 
+const copyHighlight = async (hl: Highlight) => {
+  try {
+    await copyToClipboard(
+      `${formatReference(hl.book, hl.chapter, hl.verse)} ${hl.text}`
+    );
+    toast("Verse copied to clipboard", { variant: "success" });
+  } catch {
+    toast("Failed to copy verse", { variant: "danger" });
+  }
+};
+
 const HighlightsPage = ({ onNavigateToReader }: HighlightsPageProps) => {
   const [visibleCount, setVisibleCount] = useState(HIGHLIGHTS_PAGE_SIZE);
 
@@ -119,19 +130,8 @@ const HighlightsPage = ({ onNavigateToReader }: HighlightsPageProps) => {
                         size="sm"
                         variant="tertiary"
                         aria-label="Copy verse"
-                        onPress={async () => {
-                          try {
-                            await copyToClipboard(
-                              `${formatReference(hl.book, hl.chapter, hl.verse)} ${hl.text}`
-                            );
-                            toast("Verse copied to clipboard", {
-                              variant: "success",
-                            });
-                          } catch {
-                            toast("Failed to copy verse", {
-                              variant: "danger",
-                            });
-                          }
+                        onPress={() => {
+                          void copyHighlight(hl);
                         }}
                       >
                         <Copy aria-hidden="true" className="text-muted" />

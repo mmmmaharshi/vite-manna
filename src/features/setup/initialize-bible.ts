@@ -21,6 +21,10 @@ const PARSED_PERCENT = 75;
 const SAVED_PERCENT = 90;
 const DOWNLOAD_TIMEOUT_MS = 120_000;
 
+const onTrigramError = (error: unknown) => {
+  recordLastCrash("Trigram build failed", String(error));
+};
+
 /**
  * Downloads the Bible JSON once, then stores it in IndexedDB in chunks.
  *
@@ -49,9 +53,6 @@ export const initializeBible = async (
     return true;
   }
 
-  // A stalled connection must not spin the progress screen forever: abort
-  // after the timeout so the shell shows retry instead. The caller aborts via
-  // options.signal on unmount or retry, so two seeds never overlap.
   const download = new AbortController();
   const timeoutId = setTimeout(() => {
     download.abort(new DOMException("Download timed out", "TimeoutError"));
@@ -102,14 +103,10 @@ export const initializeBible = async (
   try {
     await putVerses(verses);
   } catch (singleError) {
-    // Single-txn fast path failed (notably iOS Safari abort on 31k rows):
-    // fall back to the 1000-row chunks older installs survive. The original
-    // error is preserved when the fallback also fails.
     try {
       for (let start = 0; start < verses.length; start += SEED_CHUNK_SIZE) {
         const end = Math.min(start + SEED_CHUNK_SIZE, verses.length);
 
-        // eslint-disable-next-line no-await-in-loop, react-doctor/async-await-in-loop -- chunks must commit serially
         await putVerses(verses.slice(start, end));
       }
     } catch (chunkError) {
@@ -127,9 +124,6 @@ export const initializeBible = async (
   await markBibleSeeded(chapterCounts);
 
   if (typeof window !== "undefined") {
-    const onTrigramError = (error: unknown) => {
-      recordLastCrash("Trigram build failed", String(error));
-    };
     const idle = window.requestIdleCallback?.bind(window);
 
     if (idle === undefined) {

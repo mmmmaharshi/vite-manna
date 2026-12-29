@@ -27,8 +27,6 @@ const ChapterButtonView = ({
 }: ChapterButtonProps) => {
   const isActive = visibleChapter === chapterNumber;
 
-  // Stable ref callback: the ref prop is a stable identifier (no inline
-  // closure per button), so memo buttons keep their DOM node.
   const buttonRef = useCallback(
     (element: HTMLButtonElement | null) => {
       if (element) {
@@ -69,8 +67,6 @@ const ChapterStripComponent = ({
   const bookRef = useRef(currentBook);
   const clearPendingBook = useReaderStore((state) => state.clearPendingBook);
 
-  // Direct scrollLeft restore from cache: no scrollIntoView (which forces
-  // sync layout) and no offset reads before writes.
   useLayoutEffect(() => {
     let frameId = 0;
 

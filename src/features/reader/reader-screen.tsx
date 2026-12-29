@@ -105,8 +105,6 @@ const ReaderScreen = () => {
   const setBook = useReaderStore((state) => state.setBook);
   const setChapter = useReaderStore((state) => state.setChapter);
   const selectBook = useReaderStore((state) => state.selectBook);
-  // Chapter/book switches are non-urgent: keep urgent input unblocked and
-  // let the hub skeleton cover the pending state.
   const [isChapterPending, startChapterTransition] = useTransition();
 
   const handleSelectChapter = useCallback(

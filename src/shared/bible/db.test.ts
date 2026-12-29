@@ -226,7 +226,7 @@ describe("bible database", () => {
 
     const found = await db.highlights.orderBy("updatedAt").toArray();
 
-    await expect(found).toMatchObject([
+    expect(found).toMatchObject([
       { updatedAt: 2, verseId: 7 },
       { updatedAt: 3, verseId: 8 },
     ]);

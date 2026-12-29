@@ -73,8 +73,7 @@ export const useReaderStore = create<ReaderState>((set, get) => ({
     set({ isBookSelectOpen: false });
   },
   goToVerse: (ref) => {
-    // WARNING: one set keeps navigation to one notify; three sets would
-    // re-run every subscriber per tap, like goToChapter did before its fix.
+    // WARNING: one set keeps navigation to one notify; separate sets re-run every subscriber per tap.
     const { chaptersByBook } = get();
 
     set({
@@ -89,8 +88,7 @@ export const useReaderStore = create<ReaderState>((set, get) => ({
     });
   },
   goToChapter: (book, chapter) => {
-    // WARNING: one set keeps navigation to one notify; setBook+setChapter
-    // would notify twice and flash the chapter strip through rememberChapter.
+    // WARNING: one set keeps navigation to one notify; separate sets flash the chapter strip.
     const { chaptersByBook } = get();
 
     set({

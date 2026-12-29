@@ -53,8 +53,6 @@ const SearchPage = ({ onNavigateToReader }: SearchPageProps) => {
   };
 
   const executeSearch = useCallback(async (q: string) => {
-    // Abort-then-replace is the single staleness story: a superseded search
-    // rejects with AbortError (ignored below), so it can never paint.
     abortRef.current?.abort();
 
     const controller = new AbortController();

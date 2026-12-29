@@ -22,7 +22,6 @@ Offline Telugu Bible reader. The domain is the text itself and where the reader 
 
 **Location**: Where the reader is: the current **Book** and **Chapter**, plus the **LastChapter** of every visited book. _Avoid_: reader state
 
-**LastChapter**: The chapter the reader last left in a **Book**. **Location** recalls it when the reader returns to that book; it is the app's whole notion of reading progress.
-_Avoid_: last read
+**LastChapter**: The chapter the reader last left in a **Book**. **Location** recalls it when the reader returns to that book; it is the app's whole notion of reading progress. _Avoid_: last read
 
 **Seed**: Loading the Bible text into on-device storage on first run, or again when the stored text is found incomplete. _Avoid_: import, bootstrap

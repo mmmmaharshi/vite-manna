@@ -18,10 +18,6 @@ export interface BibleResponse {
   Book: Array<BibleBookJson>;
 }
 
-interface BookHolder {
-  Book: unknown;
-}
-
 const VERSE_ID_PATTERN = /^\d+$/u;
 
 const INVALID_BIBLE = "Bible data has an unexpected shape";
@@ -50,14 +46,12 @@ const isVerseRow = (value: unknown): value is BibleVerseRow => {
   return typeof value.Verse === "string" && isVerseId(value.Verseid);
 };
 
-const hasBooks = (
-  value: BookHolder | null
-): value is BookHolder & { Book: Array<unknown> } => {
-  if (value === null) {
+const hasBooks = (value: unknown): value is { Book: Array<unknown> } => {
+  if (typeof value !== "object" || value === null) {
     return false;
   }
 
-  return Array.isArray(value.Book);
+  return "Book" in value && Array.isArray(value.Book);
 };
 
 const hasChapters = (value: unknown): value is { Chapter: Array<unknown> } => {
@@ -142,6 +136,28 @@ const collectSamples = (books: Array<unknown>) => {
   return samples;
 };
 
+const isBibleResponse = (value: unknown): value is BibleResponse => {
+  if (!hasBooks(value)) {
+    return false;
+  }
+
+  for (const book of value.Book) {
+    if (!hasChapters(book)) {
+      return false;
+    }
+
+    for (const chapter of book.Chapter) {
+      if (!hasVerses(chapter)) {
+        return false;
+      }
+    }
+  }
+
+  const samples = collectSamples(value.Book);
+
+  return samples.every(isVerseRow);
+};
+
 /**
  * Validates an already-parsed Bible payload.
  *
@@ -153,19 +169,8 @@ const collectSamples = (books: Array<unknown>) => {
  * @param payload - The parsed response body.
  * @returns The validated Bible response.
  */
-export const parseBiblePayload = (payload: BibleResponse) => {
-  if (!hasBooks(payload)) {
-    rejectBible();
-  }
-
-  const samples = collectSamples(payload.Book);
-
-  if (samples.length > 0 && !samples.every(isVerseRow)) {
-    rejectBible();
-  }
-
-  return payload;
-};
+export const parseBiblePayload = (payload: unknown) =>
+  isBibleResponse(payload) ? payload : rejectBible();
 
 /**
  * Parses and validates the downloaded Bible JSON text.

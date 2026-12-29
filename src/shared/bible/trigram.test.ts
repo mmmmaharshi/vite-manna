@@ -10,8 +10,8 @@ import {
   searchVerses,
   trigramsOf,
   versesTrigram,
-} from "../../shared/bible/bible-repository";
-import { db } from "../../shared/bible/db";
+} from "./bible-repository";
+import { db } from "./db";
 
 const normalize = (text: string) => text.normalize("NFC").toLowerCase();
 
@@ -25,8 +25,6 @@ const CONJUNCTS = [
 describe("telugu code-point trigrams", () => {
   it("splits conjuncts into code points (segmentation-independent by design)", () => {
     for (const word of CONJUNCTS) {
-      // Triples must be substrings of the word itself: any row containing a
-      // query contains its code-point triples, whatever the surrounding text.
       for (const trigram of trigramsOf(normalize(word))) {
         expect(word.includes(trigram)).toBe(true);
       }
@@ -45,7 +43,6 @@ describe("telugu code-point trigrams", () => {
   });
 
   it("normalizes NFC on both sides before comparing", () => {
-    // \u0c48 decomposes under NFD (\u0c46 + \u0c56); \u0c40 does not.
     const nfc = "\u0c15\u0c48";
     const nfd = nfc.normalize("NFD");
 
@@ -96,7 +93,6 @@ describe("versesTrigram", () => {
       },
     ]);
 
-    // No index yet: falls back to the full scan.
     await expect(isTrigramIndexReady()).resolves.toBe(false);
     await expect(versesTrigram(first)).resolves.toHaveLength(1);
 
@@ -108,10 +104,8 @@ describe("versesTrigram", () => {
 
     expect(indexed.map((v) => v.id)).toStrictEqual(scanned.map((v) => v.id));
 
-    // Short queries skip the index, like searchVerses.
     await expect(versesTrigram("\u0c05")).resolves.toStrictEqual([]);
 
-    // buildTrigramIndex is idempotent: rebuilding changes nothing.
     await buildTrigramIndex();
     const again = await versesTrigram(first);
 
@@ -142,8 +136,6 @@ describe("versesTrigram", () => {
     ]);
     await buildTrigramIndex();
 
-    // Raw 6-code-unit slices can split a grapheme cluster; the index must
-    // still agree with the full scan on every slice of a real verse.
     for (let end = 2; end <= Math.min(12, verseText.length); end += 1) {
       const query = verseText.slice(0, end);
       const indexed = await versesTrigram(query);
@@ -153,9 +145,9 @@ describe("versesTrigram", () => {
       await buildTrigramIndex();
 
       expect(
-        indexed.map((v) => v.id).sort(),
+        indexed.map((v) => v.id).sort((a, b) => a - b),
         `query ${JSON.stringify(query)}`
-      ).toStrictEqual(scanned.map((v) => v.id).sort());
+      ).toStrictEqual(scanned.map((v) => v.id).sort((a, b) => a - b));
     }
   });
 });

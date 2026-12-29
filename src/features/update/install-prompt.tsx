@@ -20,7 +20,14 @@ const InstallPrompt = () => {
         </div>
         <CloseButton aria-label="Dismiss" onPress={dismiss} />
       </div>
-      <Button className="mt-3" size="sm" variant="primary" onPress={install}>
+      <Button
+        className="mt-3"
+        size="sm"
+        variant="primary"
+        onPress={() => {
+          void install();
+        }}
+      >
         Install
       </Button>
     </Surface>

@@ -106,7 +106,6 @@ describe(readBible, () => {
   });
 
   it("stores textSearch NFC-normalized and lowercased", () => {
-    // \u0c48 decomposes under NFD (\u0c46 + \u0c56); \u0c40 does not.
     const nfd = "\u0c15\u0c48".normalize("NFD");
     const { verses } = readBible(
       parseBibleResponse(

@@ -42,7 +42,10 @@ const BottomNav = ({ activeTab, onTabChange }: BottomNavProps) => (
           >
             <Icon aria-hidden="true" />
             <span
-              className={cn("text-xs leading-none", isActive && "font-semibold")}
+              className={cn(
+                "text-xs leading-none",
+                isActive && "font-semibold"
+              )}
             >
               {label}
             </span>

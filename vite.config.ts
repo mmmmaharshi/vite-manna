@@ -35,10 +35,6 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        // Pinned vp 1.7 / core 8.3.8000 (Rolldown era): the function form is still
-        // honored (build passes, chunks verified in dist). Switch to
-        // codeSplitting.groups only when vp documents it.
-        // shortcut: manualChunks deprecated in Vite 8, upgrade to codeSplitting.groups when vp upgrades.
         manualChunks(id) {
           const lazyChunk = lazyHeroUIChunk(id);
 
@@ -67,6 +63,7 @@ export default defineConfig({
       "**/.opencode",
       "**/public",
       "index.html",
+      "DESIGN.md",
       "src/assets/fonts",
     ],
   },
@@ -223,9 +220,6 @@ export default defineConfig({
       },
       filename: "sw.ts",
       injectManifest: {
-        // bible.json is runtime-cached on first seed (11 MB is too big to precache).
-        // Every JS/CSS chunk precaches, including heroui-lazy: offline-first
-        // beats 57 kB, because a first offline tap must never hit the network.
         globIgnores: ["**/bible.json"],
         globPatterns: ["**/*.{css,js,html,svg,woff2}"],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,

@@ -9,9 +9,6 @@ precacheAndRoute(self.__WB_MANIFEST);
 
 cleanupOutdatedCaches();
 
-// NOTE: registerType is "prompt", so the new worker must stay waiting until the
-// user taps Update (SKIP_WAITING below). Auto-skipping here would activate
-// immediately and the update prompt would never fire.
 self.addEventListener("activate", () => {
   void self.clients.claim();
 });
@@ -29,12 +26,6 @@ registerRoute(
   })
 );
 
-// Tier0: chunks excluded from the precache (heroui-lazy, route splits) are
-// cached on first use. Hashed filenames are immutable, so CacheFirst is safe.
-// Precached shell files are served by precacheAndRoute first; this only
-// matches the non-precached remainder.
-// shortcut: subset-fonts script skipped (fonts ship from @fontsource, a
-// <40-line wrapper is not worth it yet); revisit if the font payload grows.
 registerRoute(
   ({ request, url }) =>
     url.origin === self.location.origin &&
@@ -51,7 +42,14 @@ registerRoute(
 );
 
 self.addEventListener("message", (event: ExtendableMessageEvent) => {
-  if (event.data?.type === "SKIP_WAITING") {
+  const data: unknown = event.data;
+
+  if (
+    typeof data === "object" &&
+    data !== null &&
+    "type" in data &&
+    data.type === "SKIP_WAITING"
+  ) {
     void self.skipWaiting();
   }
 });

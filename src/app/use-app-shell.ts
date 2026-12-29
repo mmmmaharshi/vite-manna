@@ -201,8 +201,6 @@ export const useAppShell = () => {
   useEffect(() => {
     let mounted = true;
 
-    // Aborting here stops a hung seed when the user retries or leaves boot,
-    // so two seeds never write over each other.
     const seed = new AbortController();
 
     const initialize = async () => {
@@ -236,7 +234,6 @@ export const useAppShell = () => {
           setIsBibleComplete(true);
         }
       } catch (error) {
-        // A superseded or timed-out seed is not a failure worth reporting.
         if (error instanceof DOMException && error.name === "AbortError") {
           return;
         }
