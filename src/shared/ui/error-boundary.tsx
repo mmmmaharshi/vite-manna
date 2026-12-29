@@ -31,10 +31,17 @@ class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
     if (this.state.hasError) {
       return (
         <main className="flex min-h-dvh flex-col items-center justify-center gap-4 px-4 text-center">
-          <Typography.Heading level={1} className="text-2xl">
+          <Typography.Heading
+            level={1}
+            className="text-2xl leading-tight font-semibold tracking-tight text-balance"
+          >
             Something went wrong
           </Typography.Heading>
-          <Typography.Paragraph color="muted" size="sm" className="max-w-xs">
+          <Typography.Paragraph
+            color="muted"
+            size="sm"
+            className="max-w-xs text-pretty"
+          >
             An unexpected error occurred.
           </Typography.Paragraph>
           <div className="flex gap-2">

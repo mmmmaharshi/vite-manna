@@ -247,7 +247,9 @@ const ReaderScreen = ({ booting = false }: ReaderScreenProps) => {
         </Typography.Heading>
         <PageSection
           ref={verseSectionRef}
-          className={isSelectionMode ? "pt-4 pb-32" : "py-4"}
+          className={
+            isSelectionMode ? "touch-pan-y pt-4 pb-32" : "touch-pan-y py-4"
+          }
           aria-label={
             selectedBookSummary
               ? formatReference(selectedBookSummary.id, chapter)

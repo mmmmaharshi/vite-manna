@@ -95,7 +95,7 @@ const DownloadDialog = ({
             <Typography.Heading
               id="download-dialog-title"
               level={2}
-              className="text-center text-lg font-semibold"
+              className="text-center text-lg leading-tight font-semibold tracking-tight text-balance"
             >
               {"Couldn’t download the Bible"}
             </Typography.Heading>
@@ -165,7 +165,7 @@ const DownloadDialog = ({
           <Typography.Heading
             id="download-dialog-title"
             level={2}
-            className="text-center text-lg font-semibold"
+            className="text-center text-lg leading-tight font-semibold tracking-tight text-balance"
           >
             Getting your Bible ready
           </Typography.Heading>

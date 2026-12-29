@@ -5,6 +5,7 @@ import type { BibleVerse } from "../../../shared/bible";
 import { cn } from "../../../shared/lib/cn";
 import { fontSizeStyle } from "../../../shared/lib/font-size";
 import { useFontSizeStore } from "../../../shared/lib/font-size-store";
+import { prefersReducedMotion } from "../../../shared/lib/motion";
 import { useHighlightIds } from "../../highlights/hooks/use-highlights";
 import { useReaderStore } from "../store/reader-store";
 
@@ -128,7 +129,10 @@ const VerseListComponent = ({ verses }: VerseListProps) => {
     }
 
     target.scrollIntoView({
-      behavior: hasScrolledOnceRef.current ? "smooth" : "instant",
+      behavior:
+        hasScrolledOnceRef.current && !prefersReducedMotion()
+          ? "smooth"
+          : "instant",
       block: "nearest",
     });
     hasScrolledOnceRef.current = true;

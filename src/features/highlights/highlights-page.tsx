@@ -236,7 +236,9 @@ const HighlightsPage = ({ onNavigateToReader }: HighlightsPageProps) => {
                 <AlertDialog.CloseTrigger />
                 <AlertDialog.Header>
                   <AlertDialog.Icon status="danger" />
-                  <AlertDialog.Heading>Remove highlight?</AlertDialog.Heading>
+                  <AlertDialog.Heading className="leading-tight tracking-tight text-balance">
+                    Remove highlight?
+                  </AlertDialog.Heading>
                 </AlertDialog.Header>
                 <AlertDialog.Body>
                   <p>

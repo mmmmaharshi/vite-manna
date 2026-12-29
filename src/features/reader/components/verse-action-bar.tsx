@@ -4,8 +4,8 @@ import {
   Star,
   TrashBin,
 } from "@gravity-ui/icons";
-import { Button, Surface } from "@heroui/react";
-import { memo, useCallback, useMemo } from "react";
+import { AlertDialog, Button, Surface } from "@heroui/react";
+import { memo, useCallback, useMemo, useState } from "react";
 
 import type { BibleVerse } from "../../../shared/bible";
 import { canNativeShare, copyToClipboard } from "../../../shared/lib/browser";
@@ -47,6 +47,7 @@ const selectionGridCols = (buttonCount: number) => {
 };
 
 const VerseActionBarInnerComponent = ({ verses }: VerseActionBarProps) => {
+  const [isRemoveDialogOpen, setIsRemoveDialogOpen] = useState(false);
   const selectedVerseIds = useReaderStore((state) => state.selectedVerseIds);
 
   const clearVerseSelection = useReaderStore(
@@ -161,8 +162,11 @@ const VerseActionBarInnerComponent = ({ verses }: VerseActionBarProps) => {
   };
 
   const handleRemoveHighlight = () => {
+    const toRemove = getSelectedVerses();
+
+    setIsRemoveDialogOpen(false);
     clearVerseSelection();
-    void deleteHighlights(getSelectedVerses());
+    void deleteHighlights(toRemove);
   };
 
   const visibleButtonCount =
@@ -171,69 +175,118 @@ const VerseActionBarInnerComponent = ({ verses }: VerseActionBarProps) => {
   const cols = selectionGridCols(visibleButtonCount);
 
   return (
-    <div className="bottom-bottom-spacer pointer-events-none fixed inset-x-3 z-40 mx-auto max-w-md">
-      <Surface className="bg-overlay text-overlay-foreground border-border shadow-overlay pointer-events-auto rounded-3xl border p-3">
-        <div className="mb-2 flex items-center justify-between gap-2">
-          <span
-            aria-live="polite"
-            className="px-1 text-sm font-medium tabular-nums"
-          >
-            {selectedVerseIds.length}{" "}
-            {selectedVerseIds.length === 1 ? "verse" : "verses"} selected
-          </span>
-          <Button variant="ghost" size="sm" onPress={clearVerseSelection}>
-            Clear
-          </Button>
-        </div>
+    <>
+      <div className="bottom-bottom-spacer pointer-events-none fixed inset-x-3 z-40 mx-auto max-w-md">
+        <Surface className="bg-overlay text-overlay-foreground border-border shadow-overlay pointer-events-auto rounded-3xl border p-3">
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <span
+              aria-live="polite"
+              className="px-1 text-sm font-medium tabular-nums"
+            >
+              {selectedVerseIds.length}{" "}
+              {selectedVerseIds.length === 1 ? "verse" : "verses"} selected
+            </span>
+            <Button variant="ghost" size="sm" onPress={clearVerseSelection}>
+              Clear
+            </Button>
+          </div>
 
-        <div className={cn("grid", cols, "gap-2")}>
-          {singleSelectedId !== null && (
+          <div className={cn("grid", cols, "gap-2")}>
+            {singleSelectedId !== null && (
+              <Button
+                variant="secondary"
+                className="h-auto min-h-12 w-full flex-col gap-1 px-2 py-2"
+                aria-label="Copy link to verse"
+                onPress={() => {
+                  void handleCopyLink();
+                }}
+              >
+                <LinkIcon aria-hidden="true" />
+                <span className="text-xs leading-none">Copy link</span>
+              </Button>
+            )}
             <Button
               variant="secondary"
               className="h-auto min-h-12 w-full flex-col gap-1 px-2 py-2"
-              aria-label="Copy link to verse"
+              aria-label="Share verses"
               onPress={() => {
-                void handleCopyLink();
+                void handleShare();
               }}
             >
-              <LinkIcon aria-hidden="true" />
-              <span className="text-xs leading-none">Copy link</span>
+              <ArrowUpFromSquare aria-hidden="true" />
+              <span className="text-xs leading-none">Share</span>
             </Button>
-          )}
-          <Button
-            variant="secondary"
-            className="h-auto min-h-12 w-full flex-col gap-1 px-2 py-2"
-            aria-label="Share verses"
-            onPress={() => {
-              void handleShare();
-            }}
-          >
-            <ArrowUpFromSquare aria-hidden="true" />
-            <span className="text-xs leading-none">Share</span>
-          </Button>
-          <Button
-            variant="secondary"
-            className="h-auto min-h-12 w-full flex-col gap-1 px-2 py-2"
-            aria-label="Highlight"
-            onPress={handleHighlight}
-          >
-            <Star aria-hidden="true" />
-            <span className="text-xs leading-none">Highlight</span>
-          </Button>
-          {allSelectedHighlighted && (
             <Button
-              variant="danger-soft"
+              variant="secondary"
               className="h-auto min-h-12 w-full flex-col gap-1 px-2 py-2"
-              aria-label="Remove highlight"
-              onPress={handleRemoveHighlight}
+              aria-label="Highlight"
+              onPress={handleHighlight}
             >
-              <TrashBin aria-hidden="true" />
-              <span className="text-xs leading-none">Remove</span>
+              <Star aria-hidden="true" />
+              <span className="text-xs leading-none">Highlight</span>
             </Button>
-          )}
-        </div>
-      </Surface>
-    </div>
+            {allSelectedHighlighted && (
+              <Button
+                variant="danger-soft"
+                className="h-auto min-h-12 w-full flex-col gap-1 px-2 py-2"
+                aria-label="Remove highlight"
+                onPress={() => {
+                  setIsRemoveDialogOpen(true);
+                }}
+              >
+                <TrashBin aria-hidden="true" />
+                <span className="text-xs leading-none">Remove</span>
+              </Button>
+            )}
+          </div>
+        </Surface>
+      </div>
+
+      <AlertDialog.Backdrop
+        isOpen={isRemoveDialogOpen}
+        onOpenChange={setIsRemoveDialogOpen}
+      >
+        <AlertDialog.Container>
+          <AlertDialog.Dialog className="sm:max-w-sm">
+            {({ close }) => (
+              <>
+                <AlertDialog.CloseTrigger />
+                <AlertDialog.Header>
+                  <AlertDialog.Icon status="danger" />
+                  <AlertDialog.Heading className="leading-tight tracking-tight text-balance">
+                    Remove highlight?
+                  </AlertDialog.Heading>
+                </AlertDialog.Header>
+                <AlertDialog.Body>
+                  <p>
+                    Remove highlight from{" "}
+                    {selectedVerseIds.length === 1
+                      ? "this verse"
+                      : `${selectedVerseIds.length} verses`}
+                    ?
+                  </p>
+                </AlertDialog.Body>
+                <AlertDialog.Footer>
+                  <Button slot="close" variant="tertiary">
+                    Cancel
+                  </Button>
+                  <Button
+                    variant="danger"
+                    onPress={() => {
+                      handleRemoveHighlight();
+                      close();
+                    }}
+                  >
+                    <TrashBin aria-hidden="true" className="h-4 w-4" />
+                    Remove
+                  </Button>
+                </AlertDialog.Footer>
+              </>
+            )}
+          </AlertDialog.Dialog>
+        </AlertDialog.Container>
+      </AlertDialog.Backdrop>
+    </>
   );
 };
 

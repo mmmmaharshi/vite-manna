@@ -114,10 +114,64 @@
   }
 }
 
+@layer base {
+  html {
+    font-optical-sizing: auto;
+  }
+
+  h1,
+  h2,
+  h3 {
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  h2,
+  h3 {
+    letter-spacing: -0.015em;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+}
+
 html {
   overflow: hidden;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+}
+
+.glass-header,
+.glass-nav {
+  border: 0;
+  box-shadow:
+    inset 0 1px 0 0 var(--glass-edge-highlight),
+    var(--overlay-shadow);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  backdrop-filter: blur(20px) saturate(1.5);
+}
+
+.glass-header {
+  background-color: color-mix(in oklab, var(--surface) 66%, transparent);
+}
+
+.glass-nav {
+  background-color: color-mix(in oklab, var(--surface) 78%, transparent);
+  -webkit-backdrop-filter: blur(28px) saturate(1.6);
+  backdrop-filter: blur(28px) saturate(1.6);
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .glass-header,
+  .glass-nav {
+    border: 1px solid var(--border);
+    background-color: var(--surface);
+    box-shadow: var(--overlay-shadow);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 @media (pointer: fine) {
@@ -183,6 +237,7 @@ html {
   /* Manna product extensions: highlight palette (light and dark below). */
   --highlight: oklch(92% 0.12 95 / 0.45);
   --highlight-dot: oklch(85% 0.12 95);
+  --glass-edge-highlight: oklch(100% 0 0 / 0.7);
 
   --font-sans:
     "Pliant Variable", "Google Sans Variable", ui-sans-serif, system-ui,
@@ -191,6 +246,7 @@ html {
 
 .dark,
 [data-theme="dark"] {
+  --glass-edge-highlight: oklch(100% 0 0 / 0.16);
   --highlight: oklch(75% 0.13 92 / 0.35);
   --highlight-dot: oklch(82% 0.14 95);
 }

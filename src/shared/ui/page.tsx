@@ -37,16 +37,16 @@ export const PageHeader = ({
 }: PageHeaderProps) => (
   <div className="top-header-float mt-header-float sticky z-30 px-3">
     <Surface
-      className={cn(
-        "border-border bg-surface/70 shadow-overlay mx-auto max-w-md rounded-3xl border backdrop-blur-xl backdrop-saturate-150",
-        className
-      )}
+      className={cn("glass-header mx-auto max-w-md rounded-3xl", className)}
     >
       <div
         className={cn("page-shell mx-auto w-full px-3 py-3", innerClassName)}
       >
         {title !== undefined && (
-          <Typography.Heading level={1} className="text-xl">
+          <Typography.Heading
+            level={1}
+            className="text-xl leading-tight tracking-tight text-balance"
+          >
             {title}
           </Typography.Heading>
         )}

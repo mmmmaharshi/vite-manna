@@ -20,6 +20,7 @@ import {
 import type { FontSize } from "../../shared/lib/font-size";
 import { useFontSizeStore } from "../../shared/lib/font-size-store";
 import { clearLastCrash, readLastCrash } from "../../shared/lib/persistence";
+import { showToast } from "../../shared/lib/toast";
 import { BottomSpacer, Page, PageHeader, PageSection } from "../../shared/ui";
 
 const FONT_SIZE_LABELS: Record<FontSize, string> = {
@@ -51,6 +52,24 @@ const SettingsPage = () => {
   const setFontSize = useFontSizeStore((state) => state.setFontSize);
   const [lastCrash, setLastCrash] = useState(readLastCrash);
 
+  const handleResetSize = () => {
+    const previous = fontSize;
+
+    if (previous === "sm") {
+      return;
+    }
+
+    setFontSize("sm");
+    showToast("Font size reset", {
+      actionProps: {
+        children: "Undo",
+        onPress: () => {
+          setFontSize(previous);
+        },
+      },
+    });
+  };
+
   return (
     <Page>
       <PageHeader title="Settings" />
@@ -61,11 +80,7 @@ const SettingsPage = () => {
             <div className="mb-2 flex items-center justify-between">
               <Typography className="text-sm font-medium">Font Size</Typography>
               <Tooltip>
-                <Button
-                  variant="tertiary"
-                  size="sm"
-                  onPress={() => setFontSize("sm")}
-                >
+                <Button variant="tertiary" size="sm" onPress={handleResetSize}>
                   <ArrowRotateLeft aria-hidden="true" className="h-3 w-3" />
                   Reset size
                 </Button>

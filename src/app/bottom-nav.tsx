@@ -40,7 +40,7 @@ const buildTabHref = (id: TabId) => {
 };
 
 const BottomNav = ({ activeTab, onTabChange }: BottomNavProps) => (
-  <Surface className="bg-surface/70 border-border shadow-overlay bottom-nav-float fixed inset-x-3 z-20 mx-auto max-w-md rounded-full border backdrop-blur-xl backdrop-saturate-150">
+  <Surface className="glass-nav bottom-nav-float fixed inset-x-3 z-20 mx-auto max-w-md rounded-full">
     <nav
       aria-label="Main navigation"
       className="flex w-full items-center gap-1 p-1"
@@ -53,10 +53,10 @@ const BottomNav = ({ activeTab, onTabChange }: BottomNavProps) => (
             key={id}
             href={buildTabHref(id)}
             aria-current={isActive ? "page" : undefined}
-            className={`flex h-auto min-h-11 flex-1 flex-col items-center justify-center gap-1 rounded-full px-2 pt-2 pb-1.5 text-xs font-medium ${
+            className={`flex h-auto min-h-11 flex-1 flex-col items-center justify-center gap-1 rounded-full px-2 pt-2 pb-1.5 text-xs font-medium transition-[scale,background-color,color] duration-150 ease-out active:scale-[0.96] motion-reduce:transition-none ${
               isActive
                 ? "bg-accent-soft text-accent-soft-foreground"
-                : "text-muted hover:bg-default hover:text-foreground"
+                : "text-muted hover:bg-default hover:text-foreground active:bg-default active:text-foreground"
             }`}
             onClick={(event: MouseEvent<HTMLAnchorElement>) => {
               if (

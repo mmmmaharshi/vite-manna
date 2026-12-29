@@ -31,7 +31,7 @@ const SplashView = ({
 
       <Typography.Heading
         level={1}
-        className="mt-4 text-3xl font-semibold tracking-tight"
+        className="mt-4 text-3xl leading-tight font-semibold tracking-tight text-balance"
       >
         Manna
       </Typography.Heading>
