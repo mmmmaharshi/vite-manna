@@ -4,7 +4,7 @@ import {
   Star,
   TrashBin,
 } from "@gravity-ui/icons";
-import { Button, Surface, toast, Tooltip } from "@heroui/react";
+import { Button, Surface, Tooltip } from "@heroui/react";
 import { memo, useCallback, useMemo } from "react";
 
 import type { BibleVerse } from "../../../shared/bible";
@@ -14,6 +14,7 @@ import {
   buildPermalinkUrl,
   formatReference,
 } from "../../../shared/lib/reference";
+import { showToast } from "../../../shared/lib/toast";
 import { useHighlights } from "../../highlights/hooks/use-highlights";
 import { selectIsSelectionMode, useReaderStore } from "../store/reader-store";
 
@@ -88,7 +89,9 @@ const VerseActionBarInnerComponent = ({ verses }: VerseActionBarProps) => {
     }
 
     if (!canNativeShare()) {
-      toast("Sharing isn't supported on this device", { variant: "warning" });
+      showToast("Sharing isn't supported on this device", {
+        variant: "warning",
+      });
 
       return;
     }
@@ -102,7 +105,7 @@ const VerseActionBarInnerComponent = ({ verses }: VerseActionBarProps) => {
         return;
       }
 
-      toast("Failed to share verses", { variant: "danger" });
+      showToast("Failed to share verses", { variant: "danger" });
     }
   };
 
@@ -122,9 +125,9 @@ const VerseActionBarInnerComponent = ({ verses }: VerseActionBarProps) => {
 
     try {
       await copyToClipboard(link);
-      toast("Verse permalink copied", { variant: "success" });
+      showToast("Verse permalink copied", { variant: "success" });
     } catch {
-      toast("Failed to copy link", { variant: "danger" });
+      showToast("Failed to copy link", { variant: "danger" });
     }
   };
 
@@ -132,7 +135,7 @@ const VerseActionBarInnerComponent = ({ verses }: VerseActionBarProps) => {
     try {
       await addHighlights(verseList);
     } catch {
-      toast("Failed to save highlight", { variant: "danger" });
+      showToast("Failed to save highlight", { variant: "danger" });
     }
   };
 
@@ -149,9 +152,9 @@ const VerseActionBarInnerComponent = ({ verses }: VerseActionBarProps) => {
     try {
       await removeHighlights(verseList.map((verse) => verse.id));
 
-      toast("Highlight removed", { variant: "success" });
+      showToast("Highlight removed", { variant: "success" });
     } catch {
-      toast("Failed to remove highlight", { variant: "danger" });
+      showToast("Failed to remove highlight", { variant: "danger" });
     }
   };
 

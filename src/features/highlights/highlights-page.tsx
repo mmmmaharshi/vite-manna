@@ -5,7 +5,6 @@ import {
   ScrollShadow,
   Skeleton,
   Surface,
-  toast,
   Tooltip,
   Typography,
 } from "@heroui/react";
@@ -15,6 +14,7 @@ import type { Highlight } from "../../shared/bible";
 import { copyToClipboard } from "../../shared/lib/browser";
 import { formatReference } from "../../shared/lib/reference";
 import type { VerseRef } from "../../shared/lib/reference";
+import { showToast } from "../../shared/lib/toast";
 import {
   BottomSpacer,
   Page,
@@ -39,9 +39,9 @@ const copyHighlight = async (hl: Highlight) => {
     await copyToClipboard(
       `${formatReference(hl.book, hl.chapter, hl.verse)} ${hl.text}`
     );
-    toast("Verse copied to clipboard", { variant: "success" });
+    showToast("Verse copied to clipboard", { variant: "success" });
   } catch {
-    toast("Failed to copy verse", { variant: "danger" });
+    showToast("Failed to copy verse", { variant: "danger" });
   }
 };
 
@@ -62,9 +62,9 @@ const HighlightsPage = ({ onNavigateToReader }: HighlightsPageProps) => {
     try {
       await remove(hl.verseId);
 
-      toast("Highlight removed", { variant: "success" });
+      showToast("Highlight removed", { variant: "success" });
     } catch {
-      toast("Failed to remove highlight", { variant: "danger" });
+      showToast("Failed to remove highlight", { variant: "danger" });
     }
   };
 
