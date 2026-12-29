@@ -16,7 +16,7 @@ const DownloadDialog = ({ progress = null }: DownloadDialogProps) => {
         aria-labelledby="download-dialog-title"
         className="border-border shadow-overlay flex w-full max-w-xs flex-col items-center gap-3 rounded-3xl border p-6 text-center"
       >
-        <div className="relative flex size-14 items-center justify-center">
+        <div className="relative flex size-16 items-center justify-center">
           <ProgressCircle
             aria-label="Downloading Bible data"
             color="accent"
@@ -24,13 +24,16 @@ const DownloadDialog = ({ progress = null }: DownloadDialogProps) => {
             size="lg"
             value={clamped ?? undefined}
           >
-            <ProgressCircle.Track className="size-14">
-              <ProgressCircle.TrackCircle />
-              <ProgressCircle.FillCircle />
+            <ProgressCircle.Track className="size-16">
+              <ProgressCircle.TrackCircle strokeWidth={3} />
+              <ProgressCircle.FillCircle strokeWidth={3} />
             </ProgressCircle.Track>
           </ProgressCircle>
           {clamped !== null && (
-            <span className="text-xs font-medium tabular-nums">
+            <span
+              aria-hidden="true"
+              className="text-base font-semibold tracking-tight tabular-nums"
+            >
               {Math.round(clamped)}%
             </span>
           )}
