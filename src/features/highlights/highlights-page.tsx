@@ -30,7 +30,7 @@ interface HighlightsPageProps {
 }
 
 const HIGHLIGHT_CARD_CLASSES =
-  "flex flex-col gap-2 rounded-2xl border p-3 highlight-card";
+  "border-border bg-surface shadow-surface flex flex-col gap-3 rounded-2xl border p-3";
 
 const HIGHLIGHTS_PAGE_SIZE = 50;
 
@@ -106,11 +106,15 @@ const HighlightsPage = ({ onNavigateToReader }: HighlightsPageProps) => {
 
             {highlights.map((hl) => (
               <Surface key={hl.verseId} className={HIGHLIGHT_CARD_CLASSES}>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1">
+                  <span
+                    aria-hidden="true"
+                    className="highlight-marker ms-1 h-4 w-1 shrink-0 rounded-full"
+                  />
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="min-w-0 flex-1 justify-start px-2 text-left"
+                    className="min-w-0 flex-1 justify-start px-1 text-left"
                     onPress={() =>
                       navigateToVerse({
                         book: hl.book,
@@ -159,7 +163,7 @@ const HighlightsPage = ({ onNavigateToReader }: HighlightsPageProps) => {
 
                 <Typography.Paragraph
                   size="sm"
-                  className="leading-reader line-clamp-4 break-words sm:line-clamp-3"
+                  className="leading-reader line-clamp-4 px-1 break-words sm:line-clamp-3"
                 >
                   {hl.text}
                 </Typography.Paragraph>

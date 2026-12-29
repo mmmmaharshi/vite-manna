@@ -93,9 +93,8 @@
   background-color: var(--highlight);
 }
 
-@utility highlight-card {
-  border-color: var(--highlight-border);
-  background-color: var(--highlight);
+@utility highlight-marker {
+  background-color: var(--highlight-dot);
 }
 
 @utility verse-row {
@@ -168,7 +167,6 @@ html {
 
   /* Manna product extensions: highlight palette (light and dark below). */
   --highlight: oklch(92% 0.12 95 / 0.45);
-  --highlight-border: oklch(85.2% 0.199 91.936 / 0.4);
   --highlight-dot: oklch(85% 0.12 95);
   --hl-dot-size: 6px;
 
@@ -180,7 +178,6 @@ html {
 .dark,
 [data-theme="dark"] {
   --highlight: oklch(75% 0.13 92 / 0.35);
-  --highlight-border: oklch(85% 0.15 92 / 0.55);
   --highlight-dot: oklch(82% 0.14 95);
 }
 
