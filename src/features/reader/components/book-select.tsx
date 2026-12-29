@@ -19,7 +19,6 @@ import { useReaderStore } from "../store/reader-store";
 interface BookSelectProps {
   books: Array<NamedBook>;
   value: number;
-  visibleBookSummary: NamedBook | undefined;
   className?: string;
 }
 
@@ -33,12 +32,7 @@ const renderBookItem = (book: NamedBook) => (
   </ListBox.Item>
 );
 
-const BookSelectComponent = ({
-  books,
-  value,
-  visibleBookSummary,
-  className,
-}: BookSelectProps) => {
+const BookSelectComponent = ({ books, value, className }: BookSelectProps) => {
   const isBookSelectOpen = useReaderStore((state) => state.isBookSelectOpen);
   const openBookSelect = useReaderStore((state) => state.openBookSelect);
   const closeBookSelect = useReaderStore((state) => state.closeBookSelect);
@@ -89,23 +83,14 @@ const BookSelectComponent = ({
         selectBook(Number(bookId));
       }}
     >
-      <Select.Trigger>
+      <Select.Trigger className="h-11 items-center">
         <Select.Value>
           {({ isPlaceholder }) => {
             if (isPlaceholder) {
               return null;
             }
 
-            return (
-              <span className="flex flex-col gap-1">
-                <span>{getBibleBookName(value)}</span>
-                {visibleBookSummary && (
-                  <span className="text-muted text-xs">
-                    {visibleBookSummary.chapterCount} అధ్యాయాలు
-                  </span>
-                )}
-              </span>
-            );
+            return <span className="truncate">{getBibleBookName(value)}</span>;
           }}
         </Select.Value>
         <Select.Indicator />

@@ -213,12 +213,7 @@ const ReaderScreen = () => {
           >
             <ChevronLeft />
           </Button>
-          <BookSelect
-            books={books}
-            value={visibleBook}
-            visibleBookSummary={visibleBookSummary}
-            className="flex-1"
-          />
+          <BookSelect books={books} value={visibleBook} className="flex-1" />
           <Button
             variant="tertiary"
             isIconOnly
