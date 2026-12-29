@@ -36,7 +36,10 @@ export const PageHeader = ({
   innerClassName,
 }: PageHeaderProps) => (
   <Surface
-    className={cn("border-separator sticky top-0 z-30 border-b", className)}
+    className={cn(
+      "border-separator shadow-surface pt-header-safe sticky top-0 z-30 border-b",
+      className
+    )}
   >
     <div className={cn("page-shell mx-auto w-full px-2", innerClassName)}>
       {title !== undefined && (

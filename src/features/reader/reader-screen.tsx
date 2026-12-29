@@ -201,7 +201,7 @@ const ReaderScreen = () => {
 
   return (
     <Page>
-      <PageHeader className="py-3" innerClassName="flex flex-col gap-2">
+      <PageHeader className="pb-3" innerClassName="flex flex-col gap-2">
         <div className="flex items-stretch gap-1">
           <Button
             variant="tertiary"
@@ -209,7 +209,7 @@ const ReaderScreen = () => {
             aria-label="Previous book"
             isDisabled={isFirstBook}
             onPress={handlePrevBook}
-            className="h-auto self-stretch"
+            className="h-auto min-w-11 self-stretch"
           >
             <ChevronLeft />
           </Button>
@@ -225,7 +225,7 @@ const ReaderScreen = () => {
             aria-label="Next book"
             isDisabled={isLastBook}
             onPress={handleNextBook}
-            className="h-auto self-stretch"
+            className="h-auto min-w-11 self-stretch"
           >
             <ChevronRight />
           </Button>

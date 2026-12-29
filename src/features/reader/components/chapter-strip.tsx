@@ -44,6 +44,7 @@ const ChapterButtonView = ({
       aria-label={`${chapterNumber}వ అధ్యాయం`}
       size="sm"
       variant={isActive ? "primary" : "secondary"}
+      className="min-h-11 min-w-11"
       onPress={() => onSelectChapter(chapterNumber)}
     >
       {chapterNumber}
