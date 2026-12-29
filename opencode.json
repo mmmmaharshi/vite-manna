@@ -4,7 +4,7 @@
   "mcp": {
     "heroui-react": {
       "type": "local",
-      "command": ["bun", "x", "@heroui/react-mcp@1.1.2"],
+      "command": ["bun", "x", "@heroui/react-mcp@latest"],
       "enabled": true,
       "timeout": 30000
     }
