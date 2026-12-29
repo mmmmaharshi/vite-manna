@@ -24,6 +24,19 @@ const isBeforeInstallPromptEvent = (
 ): event is BeforeInstallPromptEvent =>
   "prompt" in event && "userChoice" in event;
 
+const isIosDevice = () => {
+  if (typeof navigator === "undefined") {
+    return false;
+  }
+
+  const { maxTouchPoints, userAgent } = navigator;
+
+  return (
+    /iPad|iPhone|iPod/u.test(userAgent) ||
+    (/Macintosh/u.test(userAgent) && maxTouchPoints > 1)
+  );
+};
+
 /**
  * Tracks PWA install availability and dismissal.
  *
@@ -78,6 +91,8 @@ export const useInstallPrompt = () => {
   }, []);
 
   const isInstallable = !isStandalone && !dismissed && deferredPrompt !== null;
+  const isIosInstallable =
+    !isStandalone && !dismissed && deferredPrompt === null && isIosDevice();
 
-  return { dismiss, install, isInstallable };
+  return { dismiss, install, isInstallable, isIosInstallable };
 };

@@ -8,6 +8,7 @@ import {
   markBibleReady,
   recordLastCrash,
 } from "../shared/lib/persistence";
+import { requestPersistentStorage } from "../shared/lib/persistent-storage";
 
 const DOWNLOAD_ERROR_MESSAGE = "Unable to load Bible data. Please try again.";
 
@@ -170,6 +171,12 @@ export const useAppShell = () => {
     },
     handleRetry
   );
+
+  useEffect(() => {
+    if (status.kind === "ready") {
+      void requestPersistentStorage();
+    }
+  }, [status.kind]);
 
   useEffect(() => {
     document.querySelector(BOOT_SPLASH_SELECTOR)?.remove();

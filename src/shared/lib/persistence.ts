@@ -12,6 +12,7 @@ import type { Theme } from "./theme";
 const STORAGE_KEY = "manna.reader-location";
 const FONT_SIZE_KEY = "manna.reader-font-size";
 const THEME_KEY = THEME_STORAGE_KEY;
+const KEEP_SCREEN_ON_KEY = "manna.keep-screen-on";
 const LAST_CRASH_KEY = "manna.last-crash";
 const BIBLE_READY_KEY = "manna.bible-ready";
 
@@ -296,6 +297,24 @@ export const loadTheme = () => {
  */
 export const setStoredTheme = (theme: Theme) => {
   writeStorage(THEME_KEY, theme);
+};
+
+/**
+ * Loads the keep-screen-on preference.
+ *
+ * @returns True when the reader should keep the screen awake.
+ */
+export const loadKeepScreenOn = () =>
+  readStorage(KEEP_SCREEN_ON_KEY) === "true";
+
+/**
+ * Persists the keep-screen-on preference.
+ *
+ * @param enabled - Whether to keep the screen awake.
+ * @returns Nothing.
+ */
+export const setStoredKeepScreenOn = (enabled: boolean) => {
+  writeStorage(KEEP_SCREEN_ON_KEY, enabled ? "true" : "false");
 };
 
 /**

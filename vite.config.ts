@@ -271,6 +271,51 @@ export default defineConfig({
         background_color: "#f7f7f7",
         description: "Offline Telugu Bible reader",
         display: "standalone",
+        handle_links: "preferred",
+        launch_handler: {
+          client_mode: "focus-existing",
+        },
+        shortcuts: [
+          {
+            description: "Continue reading the Bible",
+            icons: [
+              {
+                sizes: "192x192",
+                src: "icon-192.png",
+                type: "image/png",
+              },
+            ],
+            name: "Continue Reading",
+            short_name: "Read",
+            url: "/",
+          },
+          {
+            description: "Open saved highlights",
+            icons: [
+              {
+                sizes: "192x192",
+                src: "icon-192.png",
+                type: "image/png",
+              },
+            ],
+            name: "Highlights",
+            short_name: "Highlights",
+            url: "/?tab=highlights",
+          },
+          {
+            description: "Open app settings",
+            icons: [
+              {
+                sizes: "192x192",
+                src: "icon-192.png",
+                type: "image/png",
+              },
+            ],
+            name: "Settings",
+            short_name: "Settings",
+            url: "/?tab=settings",
+          },
+        ],
         icons: [
           {
             purpose: "any",

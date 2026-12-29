@@ -9,6 +9,7 @@ import UpdatePrompt from "../features/update/update-prompt";
 import { cn } from "../shared/lib/cn";
 import { URL_PARAM_VERSE } from "../shared/lib/reference";
 import { useSearchParams } from "../shared/lib/search-params";
+import { useWakeLock } from "../shared/lib/use-wake-lock";
 import BottomNav from "./bottom-nav";
 import type { TabId } from "./bottom-nav";
 
@@ -90,6 +91,8 @@ const TabLayout = ({ booting = false }: TabLayoutProps) => {
   const handleNavigateToReader = useCallback(() => {
     handleTabChange("reader");
   }, [handleTabChange]);
+
+  useWakeLock(!booting && activeTab === "reader");
 
   return (
     <div className="page-shell mx-auto min-h-dvh">

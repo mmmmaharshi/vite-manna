@@ -28,6 +28,8 @@ import {
 import { applyTheme, isTheme, THEMES } from "../../shared/lib/theme";
 import type { Theme } from "../../shared/lib/theme";
 import { showToast } from "../../shared/lib/toast";
+import { isWakeLockSupported } from "../../shared/lib/use-wake-lock";
+import { useWakeLockStore } from "../../shared/lib/wake-lock-store";
 import { BottomSpacer, Page, PageHeader, PageSection } from "../../shared/ui";
 
 const FONT_SIZE_LABELS: Record<FontSize, string> = {
@@ -64,6 +66,9 @@ const SettingsPage = () => {
   const fontSize = useFontSizeStore((state) => state.fontSize);
   const setFontSize = useFontSizeStore((state) => state.setFontSize);
   const [theme, setTheme] = useState<Theme>(loadTheme);
+  const keepScreenOn = useWakeLockStore((state) => state.keepScreenOn);
+  const setKeepScreenOn = useWakeLockStore((state) => state.setKeepScreenOn);
+  const canKeepScreenOn = isWakeLockSupported();
   const [lastCrash, setLastCrash] = useState(readLastCrash);
 
   const handleThemeChange = (nextTheme: Theme) => {
@@ -163,6 +168,34 @@ const SettingsPage = () => {
                 </ToggleButton>
               ))}
             </ToggleButtonGroup>
+          </Surface>
+
+          <Surface className="border-border rounded-2xl border p-3">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <Typography className="text-sm font-medium">
+                  Keep screen on
+                </Typography>
+                <Typography.Paragraph
+                  size="sm"
+                  color="muted"
+                  className="text-xs"
+                >
+                  {canKeepScreenOn
+                    ? "Prevent sleep while reading"
+                    : "Not supported in this browser"}
+                </Typography.Paragraph>
+              </div>
+              <Button
+                variant={keepScreenOn ? "primary" : "secondary"}
+                size="sm"
+                aria-pressed={keepScreenOn}
+                isDisabled={!canKeepScreenOn}
+                onPress={() => setKeepScreenOn(!keepScreenOn)}
+              >
+                {keepScreenOn ? "On" : "Off"}
+              </Button>
+            </div>
           </Surface>
 
           <Surface className="border-border rounded-2xl border p-3">

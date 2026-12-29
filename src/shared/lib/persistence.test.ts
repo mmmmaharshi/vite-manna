@@ -11,6 +11,7 @@ import {
   clearLastCrash,
   loadFontSize,
   loadInitialState,
+  loadKeepScreenOn,
   loadTheme,
   readLastCrash,
   recordLastCrash,
@@ -18,6 +19,7 @@ import {
   resolveReaderLocation,
   saveReaderLocation,
   setStoredFontSize,
+  setStoredKeepScreenOn,
   setStoredTheme,
 } from "./persistence";
 
@@ -167,6 +169,14 @@ describe("stored reader state", () => {
     localStorage.setItem("manna.theme", "sepia");
 
     expect(loadTheme()).toBe("system");
+  });
+
+  it("round-trips the keep-screen-on preference", () => {
+    expect(loadKeepScreenOn()).toBe(false);
+
+    setStoredKeepScreenOn(true);
+
+    expect(loadKeepScreenOn()).toBe(true);
   });
 });
 
