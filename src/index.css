@@ -159,8 +159,8 @@ html {
   --highlight-dot: oklch(85% 0.12 95);
 
   --font-sans:
-    "Google Sans Flex Variable", "Google Sans Variable", ui-sans-serif,
-    system-ui, sans-serif;
+    "Pliant Variable", "Google Sans Variable", ui-sans-serif, system-ui,
+    sans-serif;
 }
 
 .dark,

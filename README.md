@@ -51,7 +51,7 @@ bun install && bun run dev
 
 ## Stack
 
-React 19 · TypeScript 6 · Vite+ 1.3 (Vite 8) · HeroUI v3 · Tailwind v4 · Zustand · Dexie · React Router 8 · Workbox PWA · Google Sans Flex
+React 19 · TypeScript 6 · Vite+ 1.3 (Vite 8) · HeroUI v3 · Tailwind v4 · Zustand · Dexie · React Router 8 · Workbox PWA · Pliant
 
 ## Deploy
 
