@@ -56,7 +56,7 @@ const VerseRowView = ({
           isPermalink && "motion-safe:animate-permalink-flash"
         )}
       >
-        <span className={cn(fontSizeClass(fontSize), "leading-relaxed")}>
+        <span className={cn(fontSizeClass(fontSize), "leading-reader")}>
           <sup className="text-muted text-superscript me-1">{verse.verse}</sup>
           {verse.text}
           {isHighlighted && (

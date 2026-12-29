@@ -45,6 +45,7 @@
   --spacing-bar-safe: max(0.75rem, env(safe-area-inset-bottom));
   --spacing-bottom-spacer: calc(5rem + env(safe-area-inset-bottom));
   --text-superscript: 0.65em;
+  --leading-reader: 1.8;
 }
 
 /*
