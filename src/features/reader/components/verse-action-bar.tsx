@@ -170,7 +170,7 @@ const VerseActionBarInnerComponent = ({ verses }: VerseActionBarProps) => {
 
   return (
     <div className="bottom-bottom-spacer pointer-events-none fixed inset-x-3 z-40 mx-auto max-w-md">
-      <Surface className="bg-overlay/80 border-border shadow-overlay pointer-events-auto rounded-3xl border p-3 backdrop-blur-xl backdrop-saturate-150">
+      <Surface className="bg-overlay text-overlay-foreground border-border shadow-overlay pointer-events-auto rounded-3xl border p-3">
         <div className="mb-2 flex items-center justify-between gap-2">
           <span className="px-1 text-sm font-medium tabular-nums">
             {selectedVerseIds.length}{" "}
