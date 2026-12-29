@@ -47,11 +47,16 @@ const DownloadDialog = ({ progress = null }: DownloadDialogProps) => {
           <Typography.Heading
             id="download-dialog-title"
             level={2}
-            className="text-lg font-semibold"
+            className="text-center text-lg font-semibold"
           >
             Getting your Bible ready
           </Typography.Heading>
-          <Typography.Paragraph size="sm" color="muted">
+          <Typography.Paragraph
+            size="sm"
+            color="muted"
+            align="center"
+            className="text-center"
+          >
             One-time download · about 12 MB
           </Typography.Paragraph>
         </div>
