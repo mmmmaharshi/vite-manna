@@ -70,7 +70,7 @@ const HighlightsPage = ({ onNavigateToReader }: HighlightsPageProps) => {
 
   return (
     <Page>
-      <PageHeader title="Highlights" className="pb-3" />
+      <PageHeader title="Highlights" />
 
       <ScrollShadow hideScrollBar className="flex-1">
         {error !== null && (

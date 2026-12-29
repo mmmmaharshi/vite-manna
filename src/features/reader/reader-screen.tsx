@@ -201,7 +201,7 @@ const ReaderScreen = () => {
 
   return (
     <Page>
-      <PageHeader className="pb-3" innerClassName="flex flex-col gap-2">
+      <PageHeader innerClassName="flex flex-col gap-2">
         <div className="flex items-stretch gap-1">
           <Button
             variant="tertiary"

@@ -40,7 +40,7 @@
 @theme {
   /* Safe-area insets and the verse superscript size, as tokens so no utility
      needs an arbitrary value. */
-  --spacing-header-safe: max(0.75rem, env(safe-area-inset-top));
+  --spacing-header-float: max(0.5rem, env(safe-area-inset-top));
   --spacing-nav-float: max(0.5rem, env(safe-area-inset-bottom));
   --spacing-bar-safe: max(0.75rem, env(safe-area-inset-bottom));
   --spacing-bottom-spacer: calc(5rem + env(safe-area-inset-bottom));

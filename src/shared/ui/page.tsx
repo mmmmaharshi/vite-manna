@@ -35,21 +35,25 @@ export const PageHeader = ({
   className,
   innerClassName,
 }: PageHeaderProps) => (
-  <Surface
-    className={cn(
-      "border-separator shadow-surface pt-header-safe sticky top-0 z-30 border-b",
-      className
-    )}
-  >
-    <div className={cn("page-shell mx-auto w-full px-2", innerClassName)}>
-      {title !== undefined && (
-        <Typography.Heading level={1} className="text-xl">
-          {title}
-        </Typography.Heading>
+  <div className="top-header-float mt-header-float sticky z-30 px-3">
+    <Surface
+      className={cn(
+        "border-border bg-surface/70 shadow-overlay mx-auto max-w-md rounded-3xl border backdrop-blur-xl backdrop-saturate-150",
+        className
       )}
-      {children}
-    </div>
-  </Surface>
+    >
+      <div
+        className={cn("page-shell mx-auto w-full px-3 py-3", innerClassName)}
+      >
+        {title !== undefined && (
+          <Typography.Heading level={1} className="text-xl">
+            {title}
+          </Typography.Heading>
+        )}
+        {children}
+      </div>
+    </Surface>
+  </div>
 );
 
 interface PageSectionProps {

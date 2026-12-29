@@ -40,7 +40,7 @@ const SettingsPage = () => {
 
   return (
     <Page>
-      <PageHeader title="Settings" className="pb-3" />
+      <PageHeader title="Settings" />
 
       <ScrollShadow hideScrollBar className="flex-1">
         <PageSection className="flex flex-col gap-2 py-4">
