@@ -1,5 +1,5 @@
 import "./assets/fonts/pliant-latin.css";
-import "./assets/fonts/anek-telugu.css";
+import "./assets/fonts/google-sans-telugu-latin.css";
 import { createRoot } from "react-dom/client";
 
 import { RootRoutes } from "./app";
