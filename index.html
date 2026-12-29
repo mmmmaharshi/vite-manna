@@ -6,8 +6,7 @@
         <link rel="apple-touch-icon" href="/icon-192.png" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
         <meta name="description" content="మన్నా - తెలుగు బైబిల్ ఆఫ్‌లైన్ రీడర్. Manna is an offline Telugu Bible reader application." />
-        <meta name="theme-color" media="(prefers-color-scheme: light)" content="oklch(0.9702 0 0)" />
-        <meta name="theme-color" media="(prefers-color-scheme: dark)" content="oklch(12% 0.005 285.823)" />
+        <meta name="theme-color" content="oklch(0.9702 0 0)" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta property="og:title" content="మన్నా - తెలుగు బైబిల్" />
@@ -35,7 +34,34 @@
           (() => {
             const query = window.matchMedia("(prefers-color-scheme: dark)");
             const apply = () => {
-              document.documentElement.classList.toggle("dark", query.matches);
+              let theme = "system";
+
+              try {
+                const stored = localStorage.getItem("manna.theme");
+
+                if (
+                  stored === "light" ||
+                  stored === "dark" ||
+                  stored === "system"
+                ) {
+                  theme = stored;
+                }
+              } catch {
+                // Storage can be blocked; fall back to the device theme.
+              }
+
+              const dark =
+                theme === "dark" || (theme === "system" && query.matches);
+
+              document.documentElement.classList.toggle("dark", dark);
+              document
+                .querySelector('meta[name="theme-color"]')
+                ?.setAttribute(
+                  "content",
+                  dark
+                    ? "oklch(12% 0.005 285.823)"
+                    : "oklch(0.9702 0 0)"
+                );
             };
             apply();
             query.addEventListener("change", apply);

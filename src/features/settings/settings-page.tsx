@@ -19,7 +19,14 @@ import {
 } from "../../shared/lib/font-size";
 import type { FontSize } from "../../shared/lib/font-size";
 import { useFontSizeStore } from "../../shared/lib/font-size-store";
-import { clearLastCrash, readLastCrash } from "../../shared/lib/persistence";
+import {
+  clearLastCrash,
+  loadTheme,
+  readLastCrash,
+  setStoredTheme,
+} from "../../shared/lib/persistence";
+import { applyTheme, isTheme, THEMES } from "../../shared/lib/theme";
+import type { Theme } from "../../shared/lib/theme";
 import { showToast } from "../../shared/lib/toast";
 import { BottomSpacer, Page, PageHeader, PageSection } from "../../shared/ui";
 
@@ -39,6 +46,12 @@ const FONT_SIZE_NAMES: Record<FontSize, string> = {
   xl: "Extra large",
 };
 
+const THEME_LABELS: Record<Theme, string> = {
+  dark: "Dark",
+  light: "Light",
+  system: "System",
+};
+
 const CRASH_TIME_FORMAT = new Intl.DateTimeFormat(undefined, {
   dateStyle: "medium",
   timeStyle: "short",
@@ -50,7 +63,14 @@ const PREVIEW_TEXT =
 const SettingsPage = () => {
   const fontSize = useFontSizeStore((state) => state.fontSize);
   const setFontSize = useFontSizeStore((state) => state.setFontSize);
+  const [theme, setTheme] = useState<Theme>(loadTheme);
   const [lastCrash, setLastCrash] = useState(readLastCrash);
+
+  const handleThemeChange = (nextTheme: Theme) => {
+    setTheme(nextTheme);
+    setStoredTheme(nextTheme);
+    applyTheme(nextTheme);
+  };
 
   const handleResetSize = () => {
     const previous = fontSize;
@@ -120,6 +140,29 @@ const SettingsPage = () => {
                 {PREVIEW_TEXT}
               </span>
             </div>
+          </Surface>
+
+          <Surface className="border-border rounded-2xl border p-3">
+            <Typography className="mb-2 text-sm font-medium">Theme</Typography>
+            <ToggleButtonGroup
+              fullWidth
+              aria-label="Theme"
+              selectionMode="single"
+              selectedKeys={new Set([theme])}
+              onSelectionChange={(keys) => {
+                const [value] = [...keys];
+
+                if (value !== undefined && isTheme(value)) {
+                  handleThemeChange(value);
+                }
+              }}
+            >
+              {THEMES.map((value) => (
+                <ToggleButton key={value} id={value}>
+                  {THEME_LABELS[value]}
+                </ToggleButton>
+              ))}
+            </ToggleButtonGroup>
           </Surface>
 
           <Surface className="border-border rounded-2xl border p-3">

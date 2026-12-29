@@ -11,12 +11,14 @@ import {
   clearLastCrash,
   loadFontSize,
   loadInitialState,
+  loadTheme,
   readLastCrash,
   recordLastCrash,
   rememberChapter,
   resolveReaderLocation,
   saveReaderLocation,
   setStoredFontSize,
+  setStoredTheme,
 } from "./persistence";
 
 interface StoredFixture {
@@ -152,6 +154,20 @@ describe("stored reader state", () => {
 
     expect(loadFontSize()).toBe("sm");
   });
+
+  it("defaults the theme to system and round-trips a stored one", () => {
+    expect(loadTheme()).toBe("system");
+
+    setStoredTheme("dark");
+
+    expect(loadTheme()).toBe("dark");
+  });
+
+  it("ignores a stored theme that is not a theme", () => {
+    localStorage.setItem("manna.theme", "sepia");
+
+    expect(loadTheme()).toBe("system");
+  });
 });
 
 describe("storage failures", () => {
@@ -176,8 +192,10 @@ describe("storage failures", () => {
 
     expect(persistence.loadInitialState().book).toBe(1);
     expect(persistence.loadFontSize()).toBe("sm");
+    expect(persistence.loadTheme()).toBe("system");
     persistence.saveReaderLocation({ book: 1, chapter: 1, chaptersByBook: {} });
     persistence.setStoredFontSize("lg");
+    persistence.setStoredTheme("dark");
     expect(persistence.resolveReaderLocation("", "not json").book).toBe(1);
   });
 });

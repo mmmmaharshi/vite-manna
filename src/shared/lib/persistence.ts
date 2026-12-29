@@ -6,9 +6,12 @@ import {
   URL_PARAM_CHAPTER,
   URL_PARAM_VERSE,
 } from "./reference";
+import { isTheme, THEME_STORAGE_KEY } from "./theme";
+import type { Theme } from "./theme";
 
 const STORAGE_KEY = "manna.reader-location";
 const FONT_SIZE_KEY = "manna.reader-font-size";
+const THEME_KEY = THEME_STORAGE_KEY;
 const LAST_CRASH_KEY = "manna.last-crash";
 const BIBLE_READY_KEY = "manna.bible-ready";
 
@@ -272,6 +275,27 @@ export const loadFontSize = () => {
  */
 export const setStoredFontSize = (fontSize: FontSize) => {
   writeStorage(FONT_SIZE_KEY, fontSize);
+};
+
+/**
+ * Loads the stored theme preference, defaulting to the device theme.
+ *
+ * @returns The stored theme, or `"system"`.
+ */
+export const loadTheme = () => {
+  const stored = readStorage(THEME_KEY);
+
+  return stored !== null && isTheme(stored) ? stored : "system";
+};
+
+/**
+ * Persists the theme preference.
+ *
+ * @param theme - The theme preference to store.
+ * @returns Nothing.
+ */
+export const setStoredTheme = (theme: Theme) => {
+  writeStorage(THEME_KEY, theme);
 };
 
 /**
