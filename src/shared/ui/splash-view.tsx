@@ -12,7 +12,7 @@ interface SplashViewProps {
 }
 
 /** The loading message shown before the app boots, mirrored in index.html. */
-export const SPLASH_DEFAULT_MESSAGE = "Preparing Manna...";
+export const SPLASH_DEFAULT_MESSAGE = "Preparing Manna…";
 
 const SplashView = ({
   error,

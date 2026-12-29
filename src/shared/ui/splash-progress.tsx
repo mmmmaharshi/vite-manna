@@ -28,10 +28,7 @@ const SplashProgress = ({ value }: SplashProgressProps) => {
       ? null
       : Math.min(Math.max(value, 0), 100);
 
-  const progressWidth =
-    normalizedValue === null
-      ? SPLASH_TRACK.barWidth
-      : (SPLASH_TRACK.width * normalizedValue) / 100;
+  const isDeterminate = normalizedValue !== null;
 
   return (
     <>
@@ -58,11 +55,18 @@ const SplashProgress = ({ value }: SplashProgressProps) => {
         <rect
           className={cn(
             "splash-progress__bar",
-            normalizedValue !== null && "splash-progress__bar--determinate"
+            isDeterminate && "splash-progress__bar--determinate"
           )}
-          style={INDETERMINATE_STYLE}
+          style={
+            isDeterminate
+              ? {
+                  transform: `scaleX(${(normalizedValue ?? 0) / 100})`,
+                  transformOrigin: "left center",
+                }
+              : INDETERMINATE_STYLE
+          }
           x={0}
-          width={progressWidth}
+          width={isDeterminate ? SPLASH_TRACK.width : SPLASH_TRACK.barWidth}
           height={SPLASH_TRACK.height}
           rx={3}
           fill="currentColor"

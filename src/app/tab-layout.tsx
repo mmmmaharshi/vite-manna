@@ -20,7 +20,7 @@ const SettingsPage = lazy(() => import("../features/settings/settings-page"));
 
 const pageFallback = (
   <div className="flex min-h-dvh items-center justify-center">
-    <Spinner size="lg" aria-label="Loading" />
+    <Spinner size="lg" aria-label="Loading…" />
   </div>
 );
 
@@ -48,34 +48,48 @@ interface TabLayoutProps {
   booting?: boolean;
 }
 
-const TabLayout = ({ booting = false }: TabLayoutProps) => {
-  const [activeTab, setActiveTab] = useState<TabId>("reader");
-  const [visitedTabs, setVisitedTabs] = useState<ReadonlySet<TabId>>(
-    () => new Set<TabId>(["reader"])
-  );
-  const [searchParams, setSearchParams] = useSearchParams();
+const TAB_PARAM = "tab";
 
-  const handleNavigateToReader = useCallback(() => {
-    setActiveTab("reader");
-  }, []);
+const isTabId = (value: string | null): value is TabId =>
+  value === "reader" || value === "highlights" || value === "settings";
+
+const getTabFromParams = (params: URLSearchParams) => {
+  const value = params.get(TAB_PARAM);
+
+  return isTabId(value) ? value : "reader";
+};
+
+const TabLayout = ({ booting = false }: TabLayoutProps) => {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeTab = getTabFromParams(searchParams);
+  const [visitedTabs, setVisitedTabs] = useState<ReadonlySet<TabId>>(
+    () => new Set<TabId>([activeTab])
+  );
 
   const handleTabChange = useCallback(
     (tab: TabId) => {
-      setActiveTab(tab);
       setVisitedTabs((current) =>
         current.has(tab) ? current : new Set(current).add(tab)
       );
 
-      if (tab !== "reader") {
-        useReaderStore.getState().setPermalinkVerse(null);
+      const next = new URLSearchParams(window.location.search);
 
-        const next = new URLSearchParams(searchParams);
+      if (tab === "reader") {
+        next.delete(TAB_PARAM);
+      } else {
+        useReaderStore.getState().setPermalinkVerse(null);
+        next.set(TAB_PARAM, tab);
         next.delete(URL_PARAM_VERSE);
-        setSearchParams(next, { replace: true });
       }
+
+      setSearchParams(next, { replace: true });
     },
-    [searchParams, setSearchParams]
+    [setSearchParams]
   );
+
+  const handleNavigateToReader = useCallback(() => {
+    handleTabChange("reader");
+  }, [handleTabChange]);
 
   return (
     <div className="page-shell mx-auto min-h-dvh">
@@ -84,13 +98,13 @@ const TabLayout = ({ booting = false }: TabLayoutProps) => {
       </div>
       <LazyTab
         active={activeTab === "highlights"}
-        mounted={visitedTabs.has("highlights")}
+        mounted={activeTab === "highlights" || visitedTabs.has("highlights")}
       >
         <HighlightsPage onNavigateToReader={handleNavigateToReader} />
       </LazyTab>
       <LazyTab
         active={activeTab === "settings"}
-        mounted={visitedTabs.has("settings")}
+        mounted={activeTab === "settings" || visitedTabs.has("settings")}
       >
         <SettingsPage />
       </LazyTab>

@@ -117,10 +117,22 @@
 html {
   overflow: hidden;
   touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (pointer: fine) {
+  html {
+    overscroll-behavior: none;
+  }
 }
 
 @utility reader-text-inherit {
   font-size: inherit;
+}
+
+@utility highlight-row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 130px;
 }
 
 .splash-logo {
@@ -152,9 +164,15 @@ html {
 
 .splash-progress__bar--determinate {
   animation: none;
-  transform: none;
-  transition: width 180ms ease-out;
-  will-change: width;
+  transform-box: fill-box;
+  transform-origin: left center;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .splash-progress__bar--determinate {
+    transition: transform 180ms ease-out;
+  }
 }
 
 :root {

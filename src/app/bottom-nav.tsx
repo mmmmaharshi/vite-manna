@@ -1,5 +1,8 @@
 import { Book, Gear, Star } from "@gravity-ui/icons";
-import { Surface, Tabs } from "@heroui/react";
+import { Surface } from "@heroui/react";
+import type { MouseEvent } from "react";
+
+import { URL_PARAM_VERSE } from "../shared/lib/reference";
 
 /**
  * The bottom navigation tab.
@@ -17,33 +20,65 @@ const TABS: Array<{ id: TabId; label: string; Icon: typeof Book }> = [
   { Icon: Gear, id: "settings", label: "Settings" },
 ];
 
+const buildTabHref = (id: TabId) => {
+  if (typeof window === "undefined") {
+    return "";
+  }
+
+  const params = new URLSearchParams(window.location.search);
+
+  if (id === "reader") {
+    params.delete("tab");
+  } else {
+    params.set("tab", id);
+    params.delete(URL_PARAM_VERSE);
+  }
+
+  const query = params.toString();
+
+  return `${window.location.pathname}${query === "" ? "" : `?${query}`}${window.location.hash}`;
+};
+
 const BottomNav = ({ activeTab, onTabChange }: BottomNavProps) => (
   <Surface className="bg-surface/70 border-border shadow-overlay bottom-nav-float fixed inset-x-3 z-20 mx-auto max-w-md rounded-full border backdrop-blur-xl backdrop-saturate-150">
-    <Tabs
-      className="w-full"
-      selectedKey={activeTab}
-      onSelectionChange={(key) => {
-        if (key === "reader" || key === "highlights" || key === "settings") {
-          onTabChange(key);
-        }
-      }}
+    <nav
+      aria-label="Main navigation"
+      className="flex w-full items-center gap-1 p-1"
     >
-      <Tabs.ListContainer className="rounded-full bg-transparent">
-        <Tabs.List aria-label="Main navigation" className="w-full">
-          {TABS.map(({ id, label, Icon }) => (
-            <Tabs.Tab
-              key={id}
-              id={id}
-              className="data-[selected=true]:text-accent-soft-foreground h-auto flex-1 flex-col gap-1 px-2 pt-2 pb-1.5"
-            >
-              <Icon aria-hidden="true" className="size-5" />
-              <span className="text-xs leading-none">{label}</span>
-              <Tabs.Indicator className="bg-accent-soft shadow-none" />
-            </Tabs.Tab>
-          ))}
-        </Tabs.List>
-      </Tabs.ListContainer>
-    </Tabs>
+      {TABS.map(({ id, label, Icon }) => {
+        const isActive = id === activeTab;
+
+        return (
+          <a
+            key={id}
+            href={buildTabHref(id)}
+            aria-current={isActive ? "page" : undefined}
+            className={`flex h-auto min-h-11 flex-1 flex-col items-center justify-center gap-1 rounded-full px-2 pt-2 pb-1.5 text-xs font-medium ${
+              isActive
+                ? "bg-accent-soft text-accent-soft-foreground"
+                : "text-muted hover:bg-default hover:text-foreground"
+            }`}
+            onClick={(event: MouseEvent<HTMLAnchorElement>) => {
+              if (
+                event.button !== 0 ||
+                event.metaKey ||
+                event.ctrlKey ||
+                event.shiftKey ||
+                event.altKey
+              ) {
+                return;
+              }
+
+              event.preventDefault();
+              onTabChange(id);
+            }}
+          >
+            <Icon aria-hidden="true" className="size-5" />
+            <span className="leading-none">{label}</span>
+          </a>
+        );
+      })}
+    </nav>
   </Surface>
 );
 

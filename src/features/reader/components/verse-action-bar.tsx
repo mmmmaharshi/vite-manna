@@ -89,7 +89,7 @@ const VerseActionBarInnerComponent = ({ verses }: VerseActionBarProps) => {
     }
 
     if (!canNativeShare()) {
-      showToast("Sharing isn't supported on this device", {
+      showToast("Sharing isn’t supported on this device", {
         variant: "warning",
       });
 
@@ -105,7 +105,7 @@ const VerseActionBarInnerComponent = ({ verses }: VerseActionBarProps) => {
         return;
       }
 
-      showToast("Failed to share verses", { variant: "danger" });
+      showToast("Failed to share verses. Try again.", { variant: "danger" });
     }
   };
 
@@ -127,7 +127,7 @@ const VerseActionBarInnerComponent = ({ verses }: VerseActionBarProps) => {
       await copyToClipboard(link);
       showToast("Verse permalink copied", { variant: "success" });
     } catch {
-      showToast("Failed to copy link", { variant: "danger" });
+      showToast("Failed to copy link. Try again.", { variant: "danger" });
     }
   };
 
@@ -135,7 +135,7 @@ const VerseActionBarInnerComponent = ({ verses }: VerseActionBarProps) => {
     try {
       await addHighlights(verseList);
     } catch {
-      showToast("Failed to save highlight", { variant: "danger" });
+      showToast("Failed to save highlight. Try again.", { variant: "danger" });
     }
   };
 
@@ -154,7 +154,9 @@ const VerseActionBarInnerComponent = ({ verses }: VerseActionBarProps) => {
 
       showToast("Highlight removed", { variant: "success" });
     } catch {
-      showToast("Failed to remove highlight", { variant: "danger" });
+      showToast("Failed to remove highlight. Try again.", {
+        variant: "danger",
+      });
     }
   };
 
@@ -172,7 +174,10 @@ const VerseActionBarInnerComponent = ({ verses }: VerseActionBarProps) => {
     <div className="bottom-bottom-spacer pointer-events-none fixed inset-x-3 z-40 mx-auto max-w-md">
       <Surface className="bg-overlay text-overlay-foreground border-border shadow-overlay pointer-events-auto rounded-3xl border p-3">
         <div className="mb-2 flex items-center justify-between gap-2">
-          <span className="px-1 text-sm font-medium tabular-nums">
+          <span
+            aria-live="polite"
+            className="px-1 text-sm font-medium tabular-nums"
+          >
             {selectedVerseIds.length}{" "}
             {selectedVerseIds.length === 1 ? "verse" : "verses"} selected
           </span>

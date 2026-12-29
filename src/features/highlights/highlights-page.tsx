@@ -30,7 +30,7 @@ interface HighlightsPageProps {
 }
 
 const HIGHLIGHT_CARD_CLASSES =
-  "border-border bg-surface shadow-surface flex flex-col gap-3 rounded-2xl border p-3";
+  "highlight-row border-border bg-surface shadow-surface flex flex-col gap-3 rounded-2xl border p-3";
 
 const HIGHLIGHTS_PAGE_SIZE = 50;
 
@@ -41,7 +41,7 @@ const copyHighlight = async (hl: Highlight) => {
     );
     showToast("Verse copied to clipboard", { variant: "success" });
   } catch {
-    showToast("Failed to copy verse", { variant: "danger" });
+    showToast("Failed to copy verse. Try again.", { variant: "danger" });
   }
 };
 
@@ -146,7 +146,9 @@ const HighlightsPage = ({ onNavigateToReader }: HighlightsPageProps) => {
 
       showToast("Highlight removed", { variant: "success" });
     } catch {
-      showToast("Failed to remove highlight", { variant: "danger" });
+      showToast("Failed to remove highlight. Try again.", {
+        variant: "danger",
+      });
     }
   };
 

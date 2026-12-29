@@ -30,6 +30,19 @@ const FONT_SIZE_LABELS: Record<FontSize, string> = {
   xl: "XL",
 };
 
+const FONT_SIZE_NAMES: Record<FontSize, string> = {
+  "2xl": "Double extra large",
+  base: "Medium",
+  lg: "Large",
+  sm: "Small",
+  xl: "Extra large",
+};
+
+const CRASH_TIME_FORMAT = new Intl.DateTimeFormat(undefined, {
+  dateStyle: "medium",
+  timeStyle: "short",
+});
+
 const PREVIEW_TEXT =
   "ఆదియందు దేవుడు ఆకాశమును భూమిని సృష్టించెను. భూమి నిరాకారముగా నిర్జనముగా ఉండెను. అగాధజలముల మీదను అంధకారము కమ్ముకొని యుండెను. దేవుని ఆత్మ జలముల మీద కదలాడుచుండెను. అప్పుడు దేవుడు వెలుగు కలుగునని చెప్పగా వెలుగు కలిగెను.";
 
@@ -54,7 +67,7 @@ const SettingsPage = () => {
                   onPress={() => setFontSize("sm")}
                 >
                   <ArrowRotateLeft aria-hidden="true" className="h-3 w-3" />
-                  Reset
+                  Reset size
                 </Button>
                 <Tooltip.Content showArrow placement="top">
                   <Tooltip.Arrow />
@@ -64,6 +77,7 @@ const SettingsPage = () => {
             </div>
             <ToggleButtonGroup
               fullWidth
+              aria-label="Font size"
               selectionMode="single"
               className="mb-3"
               selectedKeys={new Set([fontSize])}
@@ -76,7 +90,11 @@ const SettingsPage = () => {
               }}
             >
               {FONT_SIZES.map((value) => (
-                <ToggleButton key={value} id={value}>
+                <ToggleButton
+                  key={value}
+                  id={value}
+                  aria-label={FONT_SIZE_NAMES[value]}
+                >
                   {FONT_SIZE_LABELS[value]}
                 </ToggleButton>
               ))}
@@ -132,7 +150,7 @@ const SettingsPage = () => {
               </div>
               <Typography className="text-muted break-anywhere text-xs">
                 Last crash: {lastCrash.message} ·{" "}
-                {new Date(lastCrash.time).toISOString()}
+                {CRASH_TIME_FORMAT.format(lastCrash.time)}
               </Typography>
             </Surface>
           )}

@@ -3,6 +3,50 @@ import react from "@vitejs/plugin-react";
 import ultracite from "ultracite/oxfmt";
 import { VitePWA } from "vite-plugin-pwa";
 import { defineConfig, lazyPlugins } from "vite-plus";
+import type { Plugin } from "vite-plus";
+
+const FONT_PRELOAD_FILES = [
+  "pliant-latin-wght-normal",
+  "google-sans-telugu-wght-normal",
+];
+
+const FONT_PRELOAD_DEV_URLS = [
+  "/node_modules/@fontsource-variable/pliant/files/pliant-latin-wght-normal.woff2",
+  "/node_modules/@fontsource-variable/google-sans/files/google-sans-telugu-wght-normal.woff2",
+];
+
+const fontPreloadPlugin: () => Plugin = () => ({
+  name: "manna-font-preload",
+  transformIndexHtml: {
+    order: "post",
+    handler(html, ctx) {
+      const links = ctx.bundle
+        ? Object.entries(ctx.bundle)
+            .filter(
+              ([fileName, item]) =>
+                item.type === "asset" &&
+                FONT_PRELOAD_FILES.some((name) => fileName.includes(name))
+            )
+            .map(
+              ([fileName]) =>
+                `<link rel="preload" as="font" type="font/woff2" crossorigin href="/${fileName}">`
+            )
+        : FONT_PRELOAD_DEV_URLS.map(
+            (href) =>
+              `<link rel="preload" as="font" type="font/woff2" crossorigin href="${href}">`
+          );
+
+      if (links.length === 0) {
+        return html;
+      }
+
+      return html.replace(
+        "</head>",
+        `    ${links.join("\n    ")}\n    </head>`
+      );
+    },
+  },
+});
 
 const LAZY_HEROUI_COMPONENTS = new Set([
   "toast",
@@ -209,6 +253,7 @@ export default defineConfig({
     },
   },
   plugins: lazyPlugins(() => [
+    fontPreloadPlugin(),
     tailwindcss(),
     react(),
     VitePWA({

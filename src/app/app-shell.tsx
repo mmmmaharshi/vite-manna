@@ -8,7 +8,9 @@ const AppShell = () => {
 
   return (
     <>
-      <TabLayout booting={booting} />
+      <div inert={booting}>
+        <TabLayout booting={booting} />
+      </div>
       {status.kind === "loading" && (
         <DownloadDialog progress={status.progress} />
       )}

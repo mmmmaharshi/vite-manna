@@ -1,5 +1,61 @@
 import { ArrowRotateRight, CircleExclamation } from "@gravity-ui/icons";
 import { Button, ProgressCircle, Surface, Typography } from "@heroui/react";
+import { useEffect, useRef } from "react";
+
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+const useDialogFocus = () => {
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+
+    if (!dialog) {
+      return;
+    }
+
+    dialog.focus();
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Tab") {
+        return;
+      }
+
+      const focusable = [
+        ...dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
+      ];
+      const first = focusable[0];
+      const last = focusable.at(-1);
+
+      if (first === undefined || last === undefined) {
+        event.preventDefault();
+        dialog.focus();
+
+        return;
+      }
+
+      if (
+        event.shiftKey &&
+        (document.activeElement === first || document.activeElement === dialog)
+      ) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, []);
+
+  return dialogRef;
+};
 
 interface DownloadDialogProps {
   error?: string | null;
@@ -12,13 +68,16 @@ const DownloadDialog = ({
   onRetry,
   progress = null,
 }: DownloadDialogProps) => {
+  const dialogRef = useDialogFocus();
   const clamped =
     progress === null ? null : Math.min(Math.max(progress, 0), 100);
 
   if (error !== null) {
     return (
-      <div className="bg-backdrop fixed inset-0 z-50 flex items-center justify-center p-6">
+      <div className="bg-backdrop fixed inset-0 z-50 flex items-center justify-center overscroll-contain p-6">
         <Surface
+          ref={dialogRef}
+          tabIndex={-1}
           role="alertdialog"
           aria-modal="true"
           aria-labelledby="download-dialog-title"
@@ -38,7 +97,7 @@ const DownloadDialog = ({
               level={2}
               className="text-center text-lg font-semibold"
             >
-              {"Couldn't download the Bible"}
+              {"Couldn’t download the Bible"}
             </Typography.Heading>
             <Typography.Paragraph
               id="download-dialog-description"
@@ -66,8 +125,10 @@ const DownloadDialog = ({
   }
 
   return (
-    <div className="bg-backdrop fixed inset-0 z-50 flex items-center justify-center p-6">
+    <div className="bg-backdrop fixed inset-0 z-50 flex items-center justify-center overscroll-contain p-6">
       <Surface
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="download-dialog-title"
@@ -114,7 +175,7 @@ const DownloadDialog = ({
             align="center"
             className="text-center"
           >
-            One-time download · about 12 MB
+            {"One-time download · about 12\u00A0MB"}
           </Typography.Paragraph>
         </div>
       </Surface>
