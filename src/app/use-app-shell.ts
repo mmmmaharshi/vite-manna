@@ -1,22 +1,16 @@
 import { useEffect, useState } from "react";
 
-import { useBooks } from "../features/reader/hooks/use-books";
-import { useReaderSnapshot } from "../features/reader/hooks/use-reader-snapshot";
-import { useReaderStore } from "../features/reader/store/reader-store";
 import type { BibleStatus } from "../features/setup/hooks/use-bible-status";
 import { useBibleStatus } from "../features/setup/hooks/use-bible-status";
+import type { BootStatus } from "../shared/lib/boot-status";
 import { recordLastCrash } from "../shared/lib/persistence";
-import { waitForFonts } from "../shared/lib/wait-for-fonts";
 
-const MINIMUM_SPLASH_DURATION_MS = 500;
 const PROGRESS_MESSAGE_DOWNLOADING =
   "Downloading Bible data (~12 MB, once — stay on Wi-Fi)...";
 const PROGRESS_MESSAGE_PREPARING = "Preparing Bible data...";
 const PROGRESS_MESSAGE_SAVING = "Saving Bible for offline use...";
+const BOOT_CHECK_MESSAGE = "Preparing Manna...";
 const DOWNLOAD_ERROR_MESSAGE = "Unable to load Bible data. Please try again.";
-
-const READ_ERROR_MESSAGE =
-  "Unable to read your Bible data on this device. Please try again.";
 
 const PROGRESS_CAP = 95;
 
@@ -35,16 +29,7 @@ const loadInitializeBible = async () => {
 /**
  * The boot UI state.
  */
-export type ShellStatus =
-  | { kind: "splash" }
-  | {
-      kind: "progress";
-      message: string;
-      progress: number | null;
-      handleRetry: () => void;
-    }
-  | { kind: "error"; message: string; handleRetry: () => void }
-  | { kind: "ready" };
+export type ShellStatus = BootStatus;
 
 const progressMessage = (progress: number | null) => {
   if (progress === null) {
@@ -69,134 +54,57 @@ export interface ShellReadiness {
   bibleStatus: BibleStatus;
   loadError: string | null;
   isBibleComplete: boolean;
-  areFontsReady: boolean;
-  areBooksReady: boolean;
-  isSnapshotReady: boolean;
-  isMinSplashElapsed: boolean;
   downloadProgress: number | null;
 }
 
-type BootInputs = Pick<
-  ShellReadiness,
-  "bibleStatus" | "isBibleComplete" | "areBooksReady" | "isSnapshotReady"
->;
-
 /**
- * Whether every boot gate has passed. Fonts are deliberately not a gate:
- * the stylesheet uses font-display: swap, so the reader paints with a
- * fallback face and swaps when the variable font arrives.
- *
- * @param inputs - The boot inputs.
- * @returns True when the reader can mount.
- */
-export const isBootReady = (inputs: BootInputs) => {
-  if (inputs.bibleStatus !== "ready" && !inputs.isBibleComplete) {
-    return false;
-  }
-
-  return inputs.areBooksReady && inputs.isSnapshotReady;
-};
-
-/**
- * Maps boot inputs to the screen the shell should show.
- *
- * Pure so the boot routing (including error paths) is unit-testable.
+ * Maps boot inputs to the data-loading status shown in the app.
  *
  * @param readiness - The boot inputs.
- * @param handleRetry - The retry action for error and progress states.
- * @returns The shell status.
+ * @param handleRetry - The retry action for the error and progress states.
+ * @returns The boot status.
  */
 export const resolveShellStatus = (
   readiness: ShellReadiness,
   handleRetry: () => void
 ) => {
-  const {
-    bibleStatus,
-    loadError,
-    isBibleComplete,
-    isMinSplashElapsed,
-    downloadProgress,
-  } = readiness;
-
-  const isShellReady = isBootReady(readiness);
-
-  const isDownloading = bibleStatus === "missing" && !isBibleComplete;
-  const isPreparing = !isShellReady || !isMinSplashElapsed;
+  const { bibleStatus, loadError, isBibleComplete, downloadProgress } =
+    readiness;
 
   if (loadError !== null) {
-    return { handleRetry, kind: "error", message: loadError };
+    return { handleRetry, kind: "error", message: loadError } as const;
   }
 
-  if (bibleStatus === "missing" && isPreparing) {
+  if (bibleStatus === "ready" || isBibleComplete) {
+    return { kind: "ready" } as const;
+  }
+
+  if (bibleStatus === "missing") {
     return {
-      handleRetry,
       kind: "progress",
-      message: isDownloading
-        ? progressMessage(downloadProgress)
-        : PROGRESS_MESSAGE_SAVING,
-      progress: isDownloading ? downloadProgress : PROGRESS_CAP,
-    };
+      message: progressMessage(downloadProgress),
+      progress: downloadProgress,
+    } as const;
   }
 
-  if (isPreparing) {
-    return { kind: "splash" };
-  }
-
-  return { kind: "ready" };
+  return {
+    kind: "progress",
+    message: BOOT_CHECK_MESSAGE,
+    progress: null,
+  } as const;
 };
 
 /**
- * Orchestrates boot: fonts, seeding, books, the first snapshot, and the splash timer.
+ * Seeds Bible data in the background while the app shell opens immediately.
  *
- * @returns The current shell status.
+ * @returns The current boot status.
  */
 export const useAppShell = () => {
-  const [areFontsReady, setAreFontsReady] = useState(false);
-  const [isMinSplashElapsed, setIsMinSplashElapsed] = useState(false);
   const [downloadProgress, setDownloadProgress] = useState<number | null>(0);
   const [downloadError, setDownloadError] = useState<string | null>(null);
   const [isBibleComplete, setIsBibleComplete] = useState(false);
 
   const bibleStatus = useBibleStatus();
-
-  const { books, hasLoadedBooks, reloadBooks } = useBooks(
-    bibleStatus === "ready" || isBibleComplete
-  );
-
-  const book = useReaderStore((state) => state.book);
-  const chapter = useReaderStore((state) => state.chapter);
-
-  const {
-    snapshot,
-    loadError: snapshotError,
-    retrySnapshot,
-  } = useReaderSnapshot(book, chapter, undefined, hasLoadedBooks);
-
-  const areBooksReady = hasLoadedBooks;
-  const isSnapshotReady = snapshot !== null;
-
-  const booksError =
-    areBooksReady && books.length === 0 ? READ_ERROR_MESSAGE : null;
-
-  const loadError = downloadError ?? booksError ?? snapshotError;
-
-  useEffect(() => {
-    let mounted = true;
-
-    const prepare = async () => {
-      await waitForFonts();
-
-      if (mounted) {
-        setAreFontsReady(true);
-      }
-    };
-
-    void prepare();
-
-    return () => {
-      mounted = false;
-    };
-  }, []);
 
   useEffect(() => {
     let mounted = true;
@@ -204,7 +112,7 @@ export const useAppShell = () => {
     const seed = new AbortController();
 
     const initialize = async () => {
-      if (bibleStatus !== "missing" || loadError !== null) {
+      if (bibleStatus !== "missing" || downloadError !== null) {
         return;
       }
 
@@ -260,52 +168,26 @@ export const useAppShell = () => {
       mounted = false;
       seed.abort();
     };
-  }, [bibleStatus, loadError]);
+  }, [bibleStatus, downloadError]);
 
   const handleRetry = () => {
     setDownloadError(null);
     setDownloadProgress(0);
-
-    if (snapshot === null) {
-      retrySnapshot();
-    }
-
-    if (books.length === 0) {
-      reloadBooks();
-    }
   };
 
-  const readiness: ShellReadiness = {
-    areBooksReady,
-    areFontsReady,
-    bibleStatus,
-    downloadProgress,
-    isBibleComplete,
-    isMinSplashElapsed,
-    isSnapshotReady,
-    loadError,
-  };
+  const status = resolveShellStatus(
+    {
+      bibleStatus,
+      downloadProgress,
+      isBibleComplete,
+      loadError: downloadError,
+    },
+    handleRetry
+  );
 
   useEffect(() => {
-    const timeoutId = setTimeout(
-      () => setIsMinSplashElapsed(true),
-      MINIMUM_SPLASH_DURATION_MS
-    );
-
-    return () => {
-      clearTimeout(timeoutId);
-    };
+    document.querySelector(BOOT_SPLASH_SELECTOR)?.remove();
   }, []);
-
-  const status = resolveShellStatus(readiness, handleRetry);
-
-  const isBootSplashVisible = status.kind === "splash";
-
-  useEffect(() => {
-    if (!isBootSplashVisible) {
-      document.querySelector(BOOT_SPLASH_SELECTOR)?.remove();
-    }
-  }, [isBootSplashVisible]);
 
   return status;
 };

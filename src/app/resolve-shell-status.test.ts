@@ -29,18 +29,14 @@ describe("shell status", () => {
     ({ resolveShellStatus } = await import("./use-app-shell"));
 
     ready = {
-      areBooksReady: true,
-      areFontsReady: true,
       bibleStatus: "ready",
       downloadProgress: null,
       isBibleComplete: false,
-      isMinSplashElapsed: true,
-      isSnapshotReady: true,
       loadError: null,
     };
   });
 
-  it("routes load failures to the error screen", () => {
+  it("routes load failures to the error state", () => {
     const status = resolveShellStatus(
       { ...ready, loadError: "Unable to read your Bible data" },
       handleRetry
@@ -53,12 +49,11 @@ describe("shell status", () => {
     });
   });
 
-  it("prefers the error screen over the download progress", () => {
+  it("prefers the error state over the download progress", () => {
     const status = resolveShellStatus(
       {
         ...ready,
         bibleStatus: "missing",
-        isMinSplashElapsed: false,
         loadError: "boom",
       },
       handleRetry
@@ -71,11 +66,8 @@ describe("shell status", () => {
     const status = resolveShellStatus(
       {
         ...ready,
-        areBooksReady: false,
         bibleStatus: "missing",
         downloadProgress: null,
-        isMinSplashElapsed: false,
-        isSnapshotReady: false,
       },
       handleRetry
     );
@@ -92,11 +84,8 @@ describe("shell status", () => {
     const status = resolveShellStatus(
       {
         ...ready,
-        areBooksReady: false,
         bibleStatus: "missing",
         downloadProgress: 50,
-        isMinSplashElapsed: false,
-        isSnapshotReady: false,
       },
       handleRetry
     );
@@ -112,12 +101,8 @@ describe("shell status", () => {
     const status = resolveShellStatus(
       {
         ...ready,
-        areBooksReady: false,
         bibleStatus: "missing",
-        downloadProgress: 100,
-        isBibleComplete: true,
-        isMinSplashElapsed: false,
-        isSnapshotReady: false,
+        downloadProgress: 95,
       },
       handleRetry
     );
@@ -129,31 +114,29 @@ describe("shell status", () => {
     });
   });
 
-  it("shows the splash until the minimum duration elapses", () => {
+  it("shows the preparing message while checking storage", () => {
     const status = resolveShellStatus(
-      { ...ready, isMinSplashElapsed: false },
+      { ...ready, bibleStatus: "checking" },
       handleRetry
     );
 
-    expect(status).toStrictEqual({ kind: "splash" });
+    expect(status).toStrictEqual({
+      kind: "progress",
+      message: "Preparing Manna...",
+      progress: null,
+    });
   });
 
-  it("shows the splash while the snapshot loads", () => {
-    const status = resolveShellStatus(
-      { ...ready, isSnapshotReady: false },
-      handleRetry
-    );
-
-    expect(status).toStrictEqual({ kind: "splash" });
-  });
-
-  it("reaches the reader without waiting for fonts", () => {
+  it("opens the app once the seed completes", () => {
     expect(
-      resolveShellStatus({ ...ready, areFontsReady: false }, handleRetry)
+      resolveShellStatus(
+        { ...ready, bibleStatus: "missing", isBibleComplete: true },
+        handleRetry
+      )
     ).toStrictEqual({ kind: "ready" });
   });
 
-  it("reaches the reader when everything is ready", () => {
+  it("reaches the reader when the Bible is already seeded", () => {
     expect(resolveShellStatus(ready, handleRetry)).toStrictEqual({
       kind: "ready",
     });
