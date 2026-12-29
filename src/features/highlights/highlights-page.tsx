@@ -156,7 +156,7 @@ const HighlightsPage = ({ onNavigateToReader }: HighlightsPageProps) => {
     <Page>
       <PageHeader title="Highlights" />
 
-      <ScrollShadow hideScrollBar className="flex-1">
+      <ScrollShadow hideScrollBar className="flex-1 overscroll-contain">
         {error !== null && (
           <PageMessage
             title={error}

@@ -94,7 +94,7 @@ const SettingsPage = () => {
     <Page>
       <PageHeader title="Settings" />
 
-      <ScrollShadow hideScrollBar className="flex-1">
+      <ScrollShadow hideScrollBar className="flex-1 overscroll-contain">
         <PageSection className="flex flex-col gap-3 py-4">
           <Surface className="border-border rounded-2xl border p-3">
             <div className="mb-2 flex items-center justify-between">

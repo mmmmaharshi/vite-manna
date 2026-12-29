@@ -62,7 +62,7 @@ const BookSelectComponent = ({ books, value, className }: BookSelectProps) => {
   return (
     <Select
       aria-label="Select book"
-      className={cn("overflow-auto", className)}
+      className={cn("overflow-auto overscroll-contain", className)}
       isDisabled={books.length === 0}
       isOpen={isBookSelectOpen}
       value={value}
@@ -95,7 +95,7 @@ const BookSelectComponent = ({ books, value, className }: BookSelectProps) => {
         </Select.Value>
         <Select.Indicator />
       </Select.Trigger>
-      <Select.Popover>
+      <Select.Popover className="overscroll-contain">
         <ListBox>
           <ListBox.Section>
             <Header>Old Testament</Header>

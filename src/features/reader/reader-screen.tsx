@@ -239,7 +239,11 @@ const ReaderScreen = ({ booting = false }: ReaderScreenProps) => {
         />
       </PageHeader>
 
-      <ScrollShadow ref={scrollRef} hideScrollBar className="flex-1">
+      <ScrollShadow
+        ref={scrollRef}
+        hideScrollBar
+        className="flex-1 overscroll-contain"
+      >
         <Typography.Heading level={1} className="sr-only">
           {selectedBookSummary
             ? formatReference(selectedBookSummary.id, chapter)

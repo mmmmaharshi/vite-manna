@@ -127,6 +127,7 @@ const ChapterStripComponent = ({
         ref={chapterStripRef}
         hideScrollBar
         orientation="horizontal"
+        className="overscroll-contain"
         onScroll={rememberChapterStripScroll}
       >
         <div className="flex gap-2 py-1">

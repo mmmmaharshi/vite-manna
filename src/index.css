@@ -40,10 +40,10 @@
 @theme {
   /* Safe-area insets and the verse superscript size, as tokens so no utility
      needs an arbitrary value. */
-  --spacing-header-float: max(0.5rem, env(safe-area-inset-top));
-  --spacing-nav-float: max(0.5rem, env(safe-area-inset-bottom));
-  --spacing-bar-safe: max(0.75rem, env(safe-area-inset-bottom));
-  --spacing-bottom-spacer: calc(5rem + env(safe-area-inset-bottom));
+  --spacing-header-float: max(0.5rem, env(safe-area-inset-top, 0px));
+  --spacing-nav-float: max(0.5rem, env(safe-area-inset-bottom, 0px));
+  --spacing-bar-safe: max(0.75rem, env(safe-area-inset-bottom, 0px));
+  --spacing-bottom-spacer: calc(5rem + env(safe-area-inset-bottom, 0px));
   --text-superscript: 0.65em;
   --leading-reader: 1.8;
 }
@@ -141,6 +141,38 @@ html {
   overflow: hidden;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+}
+
+body {
+  overscroll-behavior: none;
+}
+
+button,
+a,
+[role="button"],
+[role="option"],
+[role="radio"],
+[role="tab"] {
+  touch-action: manipulation;
+}
+
+input,
+textarea,
+select {
+  font-size: 16px;
+}
+
+button,
+[role="button"],
+[role="option"],
+[role="radio"],
+[role="tab"],
+nav a {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .glass-header,
@@ -171,12 +203,6 @@ html {
     box-shadow: var(--overlay-shadow);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-  }
-}
-
-@media (pointer: fine) {
-  html {
-    overscroll-behavior: none;
   }
 }
 
@@ -249,6 +275,18 @@ html {
   --glass-edge-highlight: oklch(100% 0 0 / 0.16);
   --highlight: oklch(75% 0.13 92 / 0.35);
   --highlight-dot: oklch(82% 0.14 95);
+}
+
+/* HeroUI reveals the toast close button on :hover without a hover-capability
+   query; keep it hidden on touch-only devices until the toast is expanded. */
+@media (hover: none), (pointer: coarse) {
+  .toast[data-frontmost="true"]:not([data-expanded="true"]):hover
+    .toast__close-button,
+  .toast[data-frontmost="true"]:not([data-expanded="true"])[data-hovered="true"]
+    .toast__close-button {
+    pointer-events: none;
+    opacity: 0;
+  }
 }
 
 /* Fallback focus style for native elements; HeroUI components provide their
