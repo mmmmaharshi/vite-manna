@@ -44,7 +44,11 @@ const LazyTab = ({
   );
 };
 
-const TabLayout = () => {
+interface TabLayoutProps {
+  booting?: boolean;
+}
+
+const TabLayout = ({ booting = false }: TabLayoutProps) => {
   const [activeTab, setActiveTab] = useState<TabId>("reader");
   const [visitedTabs, setVisitedTabs] = useState<ReadonlySet<TabId>>(
     () => new Set<TabId>(["reader"])
@@ -72,7 +76,7 @@ const TabLayout = () => {
   return (
     <div className="page-shell mx-auto min-h-dvh">
       <div className={cn(activeTab !== "reader" && "hidden")}>
-        <ReaderScreen />
+        <ReaderScreen booting={booting} />
       </div>
       <LazyTab
         active={activeTab === "highlights"}

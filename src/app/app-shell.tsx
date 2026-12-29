@@ -1,6 +1,16 @@
-import { LoadingView, SplashView } from "../shared/ui";
+import { DownloadDialog, SplashView } from "../shared/ui";
 import TabLayout from "./tab-layout";
 import { useAppShell } from "./use-app-shell";
+
+const parseLoadingPreview = (raw: string) => {
+  if (raw === "") {
+    return null;
+  }
+
+  const parsed = Number(raw);
+
+  return Number.isFinite(parsed) ? parsed : null;
+};
 
 const AppShell = () => {
   const status = useAppShell();
@@ -11,19 +21,23 @@ const AppShell = () => {
   }
 
   if (params.has("loading")) {
-    const raw = params.get("loading");
-
-    if (raw === "") {
-      return <LoadingView />;
-    }
-
-    const parsed = Number(raw);
-
-    return <LoadingView progress={Number.isFinite(parsed) ? parsed : null} />;
+    return (
+      <>
+        <TabLayout booting />
+        <DownloadDialog
+          progress={parseLoadingPreview(params.get("loading") ?? "")}
+        />
+      </>
+    );
   }
 
   if (status.kind === "loading") {
-    return <LoadingView progress={status.progress} />;
+    return (
+      <>
+        <TabLayout booting />
+        <DownloadDialog progress={status.progress} />
+      </>
+    );
   }
 
   if (status.kind === "error") {

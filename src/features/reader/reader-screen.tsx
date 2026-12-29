@@ -73,9 +73,13 @@ const ReaderStatus = ({
   return null;
 };
 
-const ReaderScreen = () => {
+interface ReaderScreenProps {
+  booting?: boolean;
+}
+
+const ReaderScreen = ({ booting = false }: ReaderScreenProps) => {
   useUrlSync();
-  const { books, hasLoadedBooks } = useBooks();
+  const { books, hasLoadedBooks } = useBooks(!booting);
   const book = useReaderStore((state) => state.book);
   const chapter = useReaderStore((state) => state.chapter);
   const pendingBook = useReaderStore((state) => state.pendingBook);
@@ -127,7 +131,8 @@ const ReaderScreen = () => {
   const { snapshot, loadError, retrySnapshot } = useReaderSnapshot(
     book,
     chapter,
-    selectedBookSummary?.chapterCount
+    selectedBookSummary?.chapterCount,
+    !booting
   );
 
   usePrefetchAdjacent(book, chapter, selectedBookSummary);
