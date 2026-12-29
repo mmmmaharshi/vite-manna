@@ -128,7 +128,6 @@ export const useReaderStore = create<ReaderState>((set, get) => ({
     set({
       book: bookId,
       chapter: rememberChapter(chaptersByBook, bookId),
-      isBookSelectOpen: true,
       pendingBook: bookId,
       permalinkVerse: null,
       selectedVerseIds: [],

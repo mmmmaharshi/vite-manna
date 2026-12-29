@@ -124,7 +124,25 @@ describe("reader store", () => {
   });
 
   describe("book select transition", () => {
+    it("does not open the select when navigating by arrows", () => {
+      useReaderStore.getState().selectBook(5);
+
+      expect(useReaderStore.getState()).toMatchObject({
+        book: 5,
+        isBookSelectOpen: false,
+        pendingBook: 5,
+      });
+
+      useReaderStore.getState().clearPendingBook();
+
+      expect(useReaderStore.getState()).toMatchObject({
+        isBookSelectOpen: false,
+        pendingBook: null,
+      });
+    });
+
     it("stays open while a book is pending and closes when cleared", () => {
+      useReaderStore.getState().openBookSelect();
       useReaderStore.getState().selectBook(5);
 
       expect(useReaderStore.getState()).toMatchObject({

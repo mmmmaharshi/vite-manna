@@ -85,6 +85,7 @@ const BookSelectComponent = ({
           return;
         }
 
+        openBookSelect();
         selectBook(Number(bookId));
       }}
     >
