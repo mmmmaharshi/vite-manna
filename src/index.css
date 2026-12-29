@@ -73,17 +73,6 @@
   border-radius: inherit;
 }
 
-@utility hl-dot {
-  display: inline-block;
-  width: var(--hl-dot-size);
-  height: var(--hl-dot-size);
-  border-radius: 9999px;
-  margin-left: 2px;
-  vertical-align: super;
-  flex-shrink: 0;
-  background-color: var(--highlight-dot);
-}
-
 @utility break-anywhere {
   overflow-wrap: anywhere;
 }
@@ -168,7 +157,6 @@ html {
   /* Manna product extensions: highlight palette (light and dark below). */
   --highlight: oklch(92% 0.12 95 / 0.45);
   --highlight-dot: oklch(85% 0.12 95);
-  --hl-dot-size: 6px;
 
   --font-sans:
     "Google Sans Flex Variable", "Google Sans Variable", ui-sans-serif,

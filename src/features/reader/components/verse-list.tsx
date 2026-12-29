@@ -43,28 +43,29 @@ const VerseRowView = ({
   }, [onToggle, verse.id]);
 
   return (
-    <li ref={rowRef} className="verse-row relative">
+    <li ref={rowRef} className="verse-row relative rounded-xl">
       {isHighlighted && (
-        <div aria-hidden="true" className="highlight-strip highlight" />
+        <>
+          <div aria-hidden="true" className="highlight-strip highlight" />
+          <div
+            aria-hidden="true"
+            className="highlight-marker pointer-events-none absolute inset-y-1.5 start-0 z-10 w-1 rounded-full"
+          />
+        </>
       )}
       <ToggleButton
         isSelected={isSelected}
         variant="ghost"
         onChange={handleSelectedChange}
         className={cn(
-          "h-auto min-h-11 w-full justify-start rounded-md px-2 py-2 text-left font-normal whitespace-normal",
+          "h-auto min-h-11 w-full justify-start rounded-xl px-2 py-2 ps-3 text-left font-normal whitespace-normal",
           isPermalink && "motion-safe:animate-permalink-flash"
         )}
       >
         <span className={cn(fontSizeClass(fontSize), "leading-reader")}>
           <sup className="text-muted text-superscript me-1">{verse.verse}</sup>
           {verse.text}
-          {isHighlighted && (
-            <>
-              <span aria-hidden="true" className="hl-dot" />
-              <span className="sr-only"> (highlighted)</span>
-            </>
-          )}
+          {isHighlighted && <span className="sr-only"> (highlighted)</span>}
         </span>
       </ToggleButton>
     </li>
