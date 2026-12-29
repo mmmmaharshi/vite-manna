@@ -1,7 +1,5 @@
 import { Book, Gear, Star } from "@gravity-ui/icons";
-import { Button, Surface } from "@heroui/react";
-
-import { cn } from "../shared/lib/cn";
+import { Surface, Tabs } from "@heroui/react";
 
 /**
  * The bottom navigation tab.
@@ -21,37 +19,31 @@ const TABS: Array<{ id: TabId; label: string; Icon: typeof Book }> = [
 
 const BottomNav = ({ activeTab, onTabChange }: BottomNavProps) => (
   <Surface className="pb-nav-safe border-separator fixed inset-x-0 bottom-0 z-20 border-t">
-    <nav
-      aria-label="Main navigation"
-      className="page-shell mx-auto flex items-stretch"
+    <Tabs
+      className="page-shell mx-auto w-full"
+      selectedKey={activeTab}
+      onSelectionChange={(key) => {
+        if (key === "reader" || key === "highlights" || key === "settings") {
+          onTabChange(key);
+        }
+      }}
     >
-      {TABS.map(({ id, label, Icon }) => {
-        const isActive = id === activeTab;
-
-        return (
-          <Button
-            key={id}
-            variant="ghost"
-            aria-current={isActive ? "page" : undefined}
-            className={cn(
-              "h-auto flex-1 flex-col gap-1 rounded-none px-2 pt-2 pb-1.5",
-              isActive ? "text-accent" : "text-muted"
-            )}
-            onPress={() => onTabChange(id)}
-          >
-            <Icon aria-hidden="true" />
-            <span
-              className={cn(
-                "text-xs leading-none",
-                isActive && "font-semibold"
-              )}
+      <Tabs.ListContainer>
+        <Tabs.List aria-label="Main navigation" className="w-full">
+          {TABS.map(({ id, label, Icon }) => (
+            <Tabs.Tab
+              key={id}
+              id={id}
+              className="h-auto flex-1 flex-col gap-1 px-2 pt-2 pb-1.5"
             >
-              {label}
-            </span>
-          </Button>
-        );
-      })}
-    </nav>
+              <Icon aria-hidden="true" className="size-5" />
+              <span className="text-xs leading-none">{label}</span>
+              <Tabs.Indicator />
+            </Tabs.Tab>
+          ))}
+        </Tabs.List>
+      </Tabs.ListContainer>
+    </Tabs>
   </Surface>
 );
 
