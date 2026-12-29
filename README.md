@@ -1,4 +1,4 @@
-# మన్నా · Manna
+# మన్నా · Manna - Telugu Bible
 
 Offline-first Telugu Bible reader. All 66 books, works with no internet. React 19 + HeroUI v3 + Tailwind v4.
 

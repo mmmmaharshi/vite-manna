@@ -13,7 +13,7 @@ const InstallPrompt = () => {
     <Surface className="border-border shadow-overlay mx-auto max-w-md rounded-xl border p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <p className="text-sm font-medium">Install Manna</p>
+          <p className="text-sm font-medium">Install Manna - Telugu Bible</p>
           <p className="text-muted text-xs">
             Add to your home screen for quick access
           </p>

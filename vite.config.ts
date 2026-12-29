@@ -299,7 +299,7 @@ export default defineConfig({
         ],
         lang: "te",
         name: "Manna - Telugu Bible",
-        short_name: "Manna",
+        short_name: "Manna - Telugu Bible",
         theme_color: "#f7f7f7",
       },
       registerType: "prompt",

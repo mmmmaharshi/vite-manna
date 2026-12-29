@@ -12,7 +12,7 @@ interface SplashViewProps {
 }
 
 /** The loading message shown before the app boots, mirrored in index.html. */
-export const SPLASH_DEFAULT_MESSAGE = "Preparing Manna…";
+export const SPLASH_DEFAULT_MESSAGE = "Preparing Manna - Telugu Bible…";
 
 const SplashView = ({
   error,
@@ -33,7 +33,7 @@ const SplashView = ({
         level={1}
         className="mt-4 text-3xl leading-tight font-semibold tracking-tight text-balance"
       >
-        Manna
+        Manna - Telugu Bible
       </Typography.Heading>
       <Typography.Paragraph size="sm" color="muted" className="mt-1 text-xs">
         Offline Telugu Bible

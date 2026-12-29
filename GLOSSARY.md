@@ -1,4 +1,4 @@
-# Manna
+# Manna - Telugu Bible
 
 Offline Telugu Bible reader. The domain is the text itself and where the reader is in it.
 

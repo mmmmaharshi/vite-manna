@@ -167,7 +167,9 @@ const SettingsPage = () => {
 
           <Surface className="border-border rounded-2xl border p-3">
             <Typography className="mb-2 text-sm font-medium">About</Typography>
-            <Typography className="text-muted text-xs">మన్నా · Manna</Typography>
+            <Typography className="text-muted text-xs">
+              మన్నా · Manna - Telugu Bible
+            </Typography>
             <Typography className="text-muted mt-1 text-xs">
               Offline Telugu Bible reader
             </Typography>
