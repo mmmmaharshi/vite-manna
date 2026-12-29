@@ -268,7 +268,7 @@ export default defineConfig({
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
       },
       manifest: {
-        background_color: "#f7f7f7",
+        background_color: "#f5f5f5",
         description: "Offline Telugu Bible reader",
         display: "standalone",
         file_handlers: [
@@ -403,7 +403,7 @@ export default defineConfig({
           },
         },
         short_name: "Manna Telugu",
-        theme_color: "#f7f7f7",
+        theme_color: "#f5f5f5",
       },
       registerType: "prompt",
       srcDir: "src",

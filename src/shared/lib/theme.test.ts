@@ -40,16 +40,10 @@ describe(applyTheme, () => {
 
     expect(applyTheme("dark")).toBe("dark");
     expect(toggle).toHaveBeenCalledWith("dark", true);
-    expect(setAttribute).toHaveBeenCalledWith(
-      "content",
-      "oklch(12% 0.005 285.823)"
-    );
+    expect(setAttribute).toHaveBeenCalledWith("content", "#060607");
 
     applyTheme("light");
     expect(toggle).toHaveBeenLastCalledWith("dark", false);
-    expect(setAttribute).toHaveBeenLastCalledWith(
-      "content",
-      "oklch(0.9702 0 0)"
-    );
+    expect(setAttribute).toHaveBeenLastCalledWith("content", "#f5f5f5");
   });
 });

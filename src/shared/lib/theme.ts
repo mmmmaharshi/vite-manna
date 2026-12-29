@@ -11,8 +11,8 @@ export type Theme = (typeof THEMES)[number];
 /** Mirrored by the inline bootstrap script in index.html. */
 export const THEME_STORAGE_KEY = "manna.theme";
 
-const DARK_THEME_COLOR = "oklch(12% 0.005 285.823)";
-const LIGHT_THEME_COLOR = "oklch(0.9702 0 0)";
+const DARK_THEME_COLOR = "#060607";
+const LIGHT_THEME_COLOR = "#f5f5f5";
 
 /**
  * Whether a value is a known theme preference.
