@@ -402,7 +402,7 @@ export default defineConfig({
             url: "url",
           },
         },
-        short_name: "Manna Telugu",
+        short_name: "Bible Telugu",
         theme_color: "#f5f5f5",
       },
       registerType: "prompt",
