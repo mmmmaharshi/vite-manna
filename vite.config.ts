@@ -269,8 +269,12 @@ export default defineConfig({
       },
       manifest: {
         background_color: "#f5f5f5",
-        description: "Offline Telugu Bible reader",
+        categories: ["books", "education", "lifestyle"],
+        description:
+          "Read all 66 books of the Telugu Bible offline with highlights, verse sharing, adjustable text size, dark mode and more.",
+        dir: "ltr",
         display: "standalone",
+        display_override: ["window-controls-overlay", "standalone"],
         file_handlers: [
           {
             accept: {
@@ -280,9 +284,17 @@ export default defineConfig({
           },
         ],
         handle_links: "preferred",
+        id: "/",
         launch_handler: {
           client_mode: "focus-existing",
         },
+        prefer_related_applications: false,
+        protocol_handlers: [
+          {
+            protocol: "web+manna",
+            url: "/?url=%s",
+          },
+        ],
         shortcuts: [
           {
             description: "Continue reading the Bible",
@@ -373,6 +385,12 @@ export default defineConfig({
             src: "icons/v2/icon-maskable-1024.png",
             type: "image/png",
           },
+          {
+            purpose: "monochrome",
+            sizes: "512x512",
+            src: "icons/v2/icon-monochrome.png",
+            type: "image/png",
+          },
         ],
         lang: "te",
         name: "Manna - Telugu Bible",
@@ -400,10 +418,24 @@ export default defineConfig({
             type: "image/png",
           },
           {
+            form_factor: "narrow",
+            label: "Comfortable reading in dark mode",
+            sizes: "780x1688",
+            src: "screenshots/reader-narrow-dark.png",
+            type: "image/png",
+          },
+          {
             form_factor: "wide",
             label: "Read the Telugu Bible offline",
             sizes: "1280x800",
             src: "screenshots/reader-wide.png",
+            type: "image/png",
+          },
+          {
+            form_factor: "wide",
+            label: "Comfortable reading in dark mode",
+            sizes: "1280x800",
+            src: "screenshots/reader-wide-dark.png",
             type: "image/png",
           },
         ],
