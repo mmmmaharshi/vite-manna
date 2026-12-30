@@ -380,14 +380,28 @@ export default defineConfig({
         screenshots: [
           {
             form_factor: "narrow",
-            label: "Reading the Telugu Bible",
+            label: "Read the Telugu Bible offline",
             sizes: "780x1688",
             src: "screenshots/reader-narrow.png",
             type: "image/png",
           },
           {
+            form_factor: "narrow",
+            label: "Keep your favorite verses highlighted",
+            sizes: "780x1688",
+            src: "screenshots/highlights-narrow.png",
+            type: "image/png",
+          },
+          {
+            form_factor: "narrow",
+            label: "Adjust font size, theme, and reading preferences",
+            sizes: "780x1688",
+            src: "screenshots/settings-narrow.png",
+            type: "image/png",
+          },
+          {
             form_factor: "wide",
-            label: "Reading the Telugu Bible",
+            label: "Read the Telugu Bible offline",
             sizes: "1280x800",
             src: "screenshots/reader-wide.png",
             type: "image/png",
