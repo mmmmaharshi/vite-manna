@@ -125,7 +125,7 @@ const ReaderScreen = ({ booting = false }: ReaderScreenProps) => {
   useEffect(() => {
     document.title = selectedBookSummary
       ? `మన్నా - ${formatReference(selectedBookSummary.id, chapter)}`
-      : "మన్నా - తెలుగు బైబిల్";
+      : "మన్నా - తెలుగు బైబిల్ | Manna - Telugu Bible";
   }, [selectedBookSummary, chapter]);
 
   const { snapshot, loadError, retrySnapshot } = useReaderSnapshot(
@@ -193,7 +193,7 @@ const ReaderScreen = ({ booting = false }: ReaderScreenProps) => {
 
   if (hasLoadedBooks && books.length === 0) {
     return (
-      <main className="flex min-h-dvh flex-col items-center justify-center gap-4 px-4 pb-16">
+      <main className="flex min-h-dvh flex-col items-center justify-center gap-4 pt-[max(1rem,env(safe-area-inset-top,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))] pb-[max(4rem,env(safe-area-inset-bottom,0px))] pl-[max(1rem,env(safe-area-inset-left,0px))]">
         <Typography role="alert" className="text-center">
           Unable to load Bible books. Please try again.
         </Typography>
@@ -216,7 +216,7 @@ const ReaderScreen = ({ booting = false }: ReaderScreenProps) => {
             onPress={handlePrevBook}
             className="h-auto min-w-11 self-stretch"
           >
-            <ChevronLeft />
+            <ChevronLeft aria-hidden="true" />
           </Button>
           <BookSelect books={books} value={visibleBook} className="flex-1" />
           <Button
@@ -227,7 +227,7 @@ const ReaderScreen = ({ booting = false }: ReaderScreenProps) => {
             onPress={handleNextBook}
             className="h-auto min-w-11 self-stretch"
           >
-            <ChevronRight />
+            <ChevronRight aria-hidden="true" />
           </Button>
         </div>
         <ChapterStrip

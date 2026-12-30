@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
-Sitemap: https://holymanna.vercel.app/sitemap.xml
+
+Sitemap: https://holymanna.maharshi.work/sitemap.xml

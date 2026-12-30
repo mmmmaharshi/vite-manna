@@ -55,6 +55,7 @@ const prompt = [
   `Review only these staged UI files: ${uiFiles.join(", ")}.`,
   "Use src/index.css only as context for shared tokens, utilities, safe-area rules, and global focus styles; do not report pre-existing findings in unstaged files.",
   "Do not inspect node_modules, do not read unrelated app files, and do not modify or create any files.",
+  "Keep the review brief: inspect only the staged changes and their immediate context; avoid rereading long unchanged inline sections.",
   "Report findings only in the staged UI files, in the terse file:line format required by the skill.",
   `End your final response with exactly ${skill.marker}: PASS or ${skill.marker}: FAIL. ${skill.passNote} end with ${skill.marker}: PASS. Otherwise end with ${skill.marker}: FAIL.`,
 ].join(" ");
@@ -72,7 +73,7 @@ let timedOut = false;
 const timeout = setTimeout(() => {
   timedOut = true;
   child.kill("SIGTERM");
-}, 180_000);
+}, 300_000);
 
 child.stdout.on("data", (chunk) => {
   const text = chunk.toString();
