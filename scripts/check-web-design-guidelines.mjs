@@ -27,8 +27,8 @@ if (uiFiles.length === 0) {
 const prompt = [
   "Use the @web-design-guidelines skill from .agents/skills/web-design-guidelines/SKILL.md.",
   "Fetch the latest guidelines from https://raw.githubusercontent.com/vercel-labs/web-interface-guidelines/main/command.md.",
-  `Review only these staged UI files: ${uiFiles.join(", ")}.`,
-  "Do not inspect node_modules, do not read unrelated files, and do not modify or create any files.",
+  `Review only these staged UI files, using src/index.css for shared tokens, utilities, safe-area rules, and global focus styles: ${uiFiles.join(", ")}.`,
+  "Do not inspect node_modules, do not read unrelated app files, and do not modify or create any files.",
   "Output findings in the terse file:line format from the skill. If and only if there are zero findings, end your final response with exactly: WEB_DESIGN_GUIDELINES: PASS",
   "If there are any findings, end your final response with exactly: WEB_DESIGN_GUIDELINES: FAIL",
 ].join(" ");

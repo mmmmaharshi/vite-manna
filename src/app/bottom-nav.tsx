@@ -15,7 +15,7 @@ interface BottomNavProps {
 }
 
 const TABS: Array<{ id: TabId; label: string; Icon: typeof Book }> = [
-  { Icon: Book, id: "reader", label: "Reading" },
+  { Icon: Book, id: "reader", label: "Read" },
   { Icon: Star, id: "highlights", label: "Highlights" },
   { Icon: Gear, id: "settings", label: "Settings" },
 ];
@@ -53,7 +53,7 @@ const BottomNav = ({ activeTab, onTabChange }: BottomNavProps) => (
             key={id}
             href={buildTabHref(id)}
             aria-current={isActive ? "page" : undefined}
-            className={`flex h-auto min-h-11 flex-1 flex-col items-center justify-center gap-1 rounded-full px-2 pt-2 pb-1.5 text-xs font-medium transition-[scale,background-color,color] duration-150 ease-out active:scale-[0.96] motion-reduce:transition-none ${
+            className={`flex h-auto min-h-11 flex-1 flex-col items-center justify-center gap-1 rounded-full px-2 pt-2 pb-1.5 text-xs font-medium transition-[scale] duration-150 ease-out active:scale-[0.96] motion-reduce:transition-none ${
               isActive
                 ? "bg-accent-soft text-accent-soft-foreground"
                 : "text-muted hover:bg-default hover:text-foreground active:bg-default active:text-foreground"
