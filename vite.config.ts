@@ -269,7 +269,13 @@ export default defineConfig({
       },
       manifest: {
         background_color: "#f5f5f5",
-        categories: ["books", "education", "lifestyle"],
+        categories: [
+          "books",
+          "education",
+          "lifestyle",
+          "devotional",
+          "spiritual",
+        ],
         description:
           "Read all 66 books of the Telugu Bible offline with highlights, verse sharing, adjustable text size, dark mode and more.",
         dir: "ltr",
@@ -291,7 +297,7 @@ export default defineConfig({
         prefer_related_applications: false,
         protocol_handlers: [
           {
-            protocol: "web+manna",
+            protocol: "web+manna-telugu-bible",
             url: "/?url=%s",
           },
         ],
