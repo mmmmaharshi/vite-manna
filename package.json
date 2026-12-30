@@ -14,8 +14,9 @@
     "check": "ultracite check",
     "fix": "ultracite fix",
     "pwa-check": "bun run build && node scripts/run-pwa-check.mjs",
-    "web-design-guidelines": "node scripts/check-web-design-guidelines.mjs",
-    "precommit": "bunx oxlint . && bun run pwa-check && bun run web-design-guidelines"
+    "web-design-guidelines": "node scripts/check-ui-skill.mjs web-design-guidelines",
+    "precommit": "bunx oxlint . && bun run pwa-check && bun run web-design-guidelines && bun run mobile-native",
+    "mobile-native": "node scripts/check-ui-skill.mjs mobile-native"
   },
   "dependencies": {
     "@fontsource-variable/google-sans": "^5.3.1",
