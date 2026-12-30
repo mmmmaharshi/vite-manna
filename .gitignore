@@ -16,7 +16,7 @@ dist-ssr
 
 # Tooling state
 .opencode/
-.vite-hooks/
+.vite-hooks/_/
 
 # Editor directories and files
 .vscode/*
