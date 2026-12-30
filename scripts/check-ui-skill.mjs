@@ -61,20 +61,9 @@ const prompt = [
 ].join(" ");
 
 const opencodeBin = process.env.OPENCODE_BIN ?? "opencode";
-const designModel = process.env.DESIGN_MODEL ?? "opencode-go/hy4-flash";
 const child = spawn(
   opencodeBin,
-  [
-    "run",
-    "--standalone",
-    "--auto",
-    "--archived",
-    "--agent",
-    "plan",
-    "--model",
-    designModel,
-    prompt,
-  ],
+  ["run", "--standalone", "--auto", "--archived", "--agent", "plan", prompt],
   { cwd: root, env: process.env, stdio: ["ignore", "pipe", "pipe"] }
 );
 
