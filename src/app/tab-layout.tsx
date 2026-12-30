@@ -1,9 +1,10 @@
-import { Spinner } from "@heroui/react";
-import { lazy, Suspense, useCallback, useState } from "react";
+import { useCallback, useState } from "react";
 import type { ReactNode } from "react";
 
+import HighlightsPage from "../features/highlights/highlights-page";
 import { ReaderScreen } from "../features/reader";
 import { useReaderStore } from "../features/reader/store/reader-store";
+import SettingsPage from "../features/settings/settings-page";
 import InstallPrompt from "../features/update/install-prompt";
 import UpdatePrompt from "../features/update/update-prompt";
 import { cn } from "../shared/lib/cn";
@@ -13,19 +14,7 @@ import { useWakeLock } from "../shared/lib/use-wake-lock";
 import BottomNav from "./bottom-nav";
 import type { TabId } from "./bottom-nav";
 
-const HighlightsPage = lazy(
-  () => import("../features/highlights/highlights-page")
-);
-
-const SettingsPage = lazy(() => import("../features/settings/settings-page"));
-
-const pageFallback = (
-  <div className="flex min-h-dvh items-center justify-center">
-    <Spinner size="lg" aria-label="Loading…" />
-  </div>
-);
-
-const LazyTab = ({
+const TabPanel = ({
   active,
   children,
   mounted,
@@ -38,11 +27,7 @@ const LazyTab = ({
     return null;
   }
 
-  return (
-    <div className={cn(!active && "hidden")}>
-      <Suspense fallback={pageFallback}>{children}</Suspense>
-    </div>
-  );
+  return <div className={cn(!active && "hidden")}>{children}</div>;
 };
 
 interface TabLayoutProps {
@@ -99,18 +84,18 @@ const TabLayout = ({ booting = false }: TabLayoutProps) => {
       <div className={cn(activeTab !== "reader" && "hidden")}>
         <ReaderScreen booting={booting} />
       </div>
-      <LazyTab
+      <TabPanel
         active={activeTab === "highlights"}
         mounted={activeTab === "highlights" || visitedTabs.has("highlights")}
       >
         <HighlightsPage onNavigateToReader={handleNavigateToReader} />
-      </LazyTab>
-      <LazyTab
+      </TabPanel>
+      <TabPanel
         active={activeTab === "settings"}
         mounted={activeTab === "settings" || visitedTabs.has("settings")}
       >
         <SettingsPage />
-      </LazyTab>
+      </TabPanel>
       <BottomNav activeTab={activeTab} onTabChange={handleTabChange} />
       {!booting && (
         <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex flex-col gap-2 p-4 pb-24">
