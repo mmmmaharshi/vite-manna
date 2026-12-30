@@ -279,14 +279,14 @@ export const setStoredFontSize = (fontSize: FontSize) => {
 };
 
 /**
- * Loads the stored theme preference, defaulting to the device theme.
+ * Loads the stored theme preference, defaulting to light.
  *
- * @returns The stored theme, or `"system"`.
+ * @returns The stored theme, or `"light"`.
  */
 export const loadTheme = () => {
   const stored = readStorage(THEME_KEY);
 
-  return stored !== null && isTheme(stored) ? stored : "system";
+  return stored !== null && isTheme(stored) ? stored : "light";
 };
 
 /**

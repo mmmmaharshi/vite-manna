@@ -157,8 +157,8 @@ describe("stored reader state", () => {
     expect(loadFontSize()).toBe("sm");
   });
 
-  it("defaults the theme to system and round-trips a stored one", () => {
-    expect(loadTheme()).toBe("system");
+  it("defaults the theme to light and round-trips a stored one", () => {
+    expect(loadTheme()).toBe("light");
 
     setStoredTheme("dark");
 
@@ -168,7 +168,7 @@ describe("stored reader state", () => {
   it("ignores a stored theme that is not a theme", () => {
     localStorage.setItem("manna.theme", "sepia");
 
-    expect(loadTheme()).toBe("system");
+    expect(loadTheme()).toBe("light");
   });
 
   it("round-trips the keep-screen-on preference", () => {
@@ -202,7 +202,7 @@ describe("storage failures", () => {
 
     expect(persistence.loadInitialState().book).toBe(1);
     expect(persistence.loadFontSize()).toBe("sm");
-    expect(persistence.loadTheme()).toBe("system");
+    expect(persistence.loadTheme()).toBe("light");
     persistence.saveReaderLocation({ book: 1, chapter: 1, chaptersByBook: {} });
     persistence.setStoredFontSize("lg");
     persistence.setStoredTheme("dark");
